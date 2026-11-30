@@ -118,7 +118,7 @@ describe("optimize", () => {
         [markers.reference, "folder"],
       ]);
       const parent = {};
-      const expected = [ops.scope, "test.ori/_refs", [ops.literal, "folder"]];
+      const expected = [ops.scope, "test.ori/_refs", "folder"];
       const globals = {};
       assertCodeEqual(
         optimize(code, { cachePath: "test.ori", globals, parent }),
@@ -136,7 +136,7 @@ describe("optimize", () => {
       ]);
       const parent = {};
       const expected = [
-        [ops.scope, "test.ori/_refs", [ops.literal, "src/"]],
+        [ops.scope, "test.ori/_refs", "src/"],
         [ops.literal, "templates/"],
         [ops.literal, "page.ori"],
       ];
@@ -154,10 +154,7 @@ describe("optimize", () => {
         [ops.literal, "world"],
       ]);
       const parent = {};
-      const expected = [
-        [ops.scope, "test.ori/_refs", [ops.literal, "greet.ori/"]],
-        "world",
-      ];
+      const expected = [[ops.scope, "test.ori/_refs", "greet.ori/"], "world"];
       const globals = {};
       assertCodeEqual(
         optimize(code, { cachePath: "test.ori", globals, parent }),
@@ -181,10 +178,7 @@ describe("optimize", () => {
         "/folder/test.ori/",
         [
           "(posts)",
-          [
-            ops.getter,
-            [ops.scope, "/folder/test.ori/_refs", [ops.literal, "posts.txt"]],
-          ],
+          [ops.getter, [ops.scope, "/folder/test.ori/_refs", "posts.txt"]],
         ],
       ];
       const globals = {};
@@ -300,7 +294,7 @@ describe("optimize", () => {
       const globals = {};
       const parent = {};
       const expected = [
-        [ops.scope, "test.ori/_refs", [ops.literal, "package.json/"]],
+        [ops.scope, "test.ori/_refs", "package.json/"],
         [ops.literal, "name"],
       ];
       assertCodeEqual(

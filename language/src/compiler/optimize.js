@@ -241,8 +241,7 @@ function compoundReference(key, globals, locals, location) {
 
 function externalReference(key, location, cachePath) {
   const refCachePath = SystemCacheMap.joinPath(cachePath, "_refs");
-  const literal = annotate([ops.literal, key], location);
-  return annotate([ops.scope, refCachePath, literal], location);
+  return annotate([ops.scope, refCachePath, key], location);
 }
 
 // Cache an explicit files: call (an angle bracket path, Windows path)

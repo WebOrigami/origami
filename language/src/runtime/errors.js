@@ -174,7 +174,7 @@ export function reconstructTraversalKeys(code) {
       return keys;
 
     case ops.scope:
-      return [args[1][1]];
+      return [args[1]];
 
     case ops.unpack:
       return reconstructTraversalKeys(code[1]);
@@ -183,7 +183,7 @@ export function reconstructTraversalKeys(code) {
   if (op instanceof Array) {
     if (op[0] === ops.scope) {
       // Traversal starting with external scope reference
-      const head = op[2][1];
+      const head = op[2];
       const tail = args.map((code) => code[1]);
       const keys = [head, ...tail];
       return keys;
