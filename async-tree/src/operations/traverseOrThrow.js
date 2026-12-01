@@ -70,7 +70,7 @@ export default async function traverseOrThrow(maplike, ...keys) {
 
   // If last key ended in a slash and value is unpackable, unpack it.
   if (key && trailingSlash.has(key) && !isMaplike(value)) {
-    value = await unpackOrThrow(value, maplike, lastValue, keys, position);
+    value = await unpackOrThrow(value, maplike, lastValue, keys, position + 1);
   }
 
   return value;

@@ -7,6 +7,7 @@ import {
   Tree,
 } from "@weborigami/async-tree";
 import { reconstructTraversalKeys } from "./errors.js";
+import { ops } from "./internal.js";
 import { typos } from "./typos.js";
 
 /**
@@ -29,7 +30,11 @@ export default async function explainTraverseError(code, error) {
     return null;
   }
 
-  let problemKey = reconstructedKeys[position];
+  // Figure out the position of the key that caused the error
+  const [op] = code;
+  const keyPosition = op === ops.path ? position - 1 : position;
+
+  let problemKey = reconstructedKeys[keyPosition];
   const path = pathFromKeys(reconstructedKeys);
   let message = `Tried to traverse path:  ${path}\nStopped unexpectedly at: ${problemKey}`;
 
@@ -56,7 +61,7 @@ export default async function explainTraverseError(code, error) {
       // See if the string version of the key is present
       if (lastValueKeys.includes(keyAsNumber)) {
         const suggestedKeys = reconstructedKeys?.slice(0);
-        suggestedKeys[position] = `(${keyAsNumber})`;
+        suggestedKeys[keyPosition] = `(${keyAsNumber})`;
         const suggestedPath = pathFromKeys(suggestedKeys);
         message += `\nSlash-separated keys are searched as strings. Here there's no string "${key}" key, but there is a number ${keyAsNumber} key.
 To get the value for that number key, use parentheses: ${suggestedPath}`;

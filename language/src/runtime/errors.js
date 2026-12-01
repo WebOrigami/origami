@@ -163,19 +163,23 @@ export function maybeOrigamiSourceCode(text) {
 
 // Return the keys traversed by the given code, or null if undetermined.
 export function reconstructTraversalKeys(code) {
-  const [op, ...args] = code;
+  if (!(code instanceof Array)) {
+    return [];
+  }
 
+  const [op, ...args] = code;
   switch (op) {
+    case ops.homeDirectory:
+      return "~";
+
+    case ops.files:
     case ops.literal:
       return [args[0]];
 
     case ops.scope:
       return [args[1]];
-
-    case ops.unpack:
-      return reconstructTraversalKeys(args[0]);
   }
 
-  const keys = args.flatMap((arg) => reconstructTraversalKeys(arg));
+  const keys = code.flatMap(reconstructTraversalKeys);
   return keys;
 }

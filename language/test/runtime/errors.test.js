@@ -263,7 +263,7 @@ evaluating: \x1B[31mfile.foo/\x1B[0m`,
       );
     });
 
-    test.only("identifies when data was already unpacked", async () => {
+    test("identifies when data was already unpacked", async () => {
       const parent = new ObjectMap(
         {
           a: {

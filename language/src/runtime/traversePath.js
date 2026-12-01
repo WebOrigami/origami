@@ -55,7 +55,11 @@ export default async function traversePath(map, ...keys) {
       // Hit a file, traverse into it with remaining keys
       const remainingKeys = keys.slice(position);
       return Tree.traverseOrThrow(value, ...remainingKeys);
-    } else if (value === undefined && trailingSlash.has(keys.at(-1))) {
+    } else if (
+      value === undefined &&
+      trailingSlash.has(keys.at(-1)) &&
+      parent instanceof FileMap
+    ) {
       // We tried to find a folder that doesn't exist yet. The last argument has
       // a slash, so create map for the not-yet-existing directory.
       const result = mapForNewDirectory(parent, keys);
@@ -65,7 +69,8 @@ export default async function traversePath(map, ...keys) {
 
   // If last key ended in a slash and value is unpackable, unpack it.
   if (key && trailingSlash.has(key) && !Tree.isMaplike(value)) {
-    value = await unpackOrThrow(value, map, lastValue, keys, position);
+    // Add a 1 to position since function's first argument is the map
+    value = await unpackOrThrow(value, map, lastValue, keys, position + 1);
   }
 
   return value;

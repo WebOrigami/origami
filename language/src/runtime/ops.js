@@ -469,8 +469,8 @@ export async function params(depth) {
 }
 addOpLabel(params, "«ops.params»");
 
-export function path(...keys) {
-  return traversePath(...keys);
+export function path(map, ...keys) {
+  return traversePath(map, ...keys);
 }
 addOpLabel(path, "«ops.path»");
 
@@ -570,8 +570,9 @@ export async function scope(baseCachePath, key) {
   }
   const scopeMap = new ScopeMap(parent);
   const cachePath = SystemCacheMap.joinPath(baseCachePath, key);
-  const result = systemCache.getOrInsertComputedAsync(cachePath, async () =>
-    scopeMap.get(key),
+  const result = await systemCache.getOrInsertComputedAsync(
+    cachePath,
+    async () => scopeMap.get(key),
   );
   return result;
 }
