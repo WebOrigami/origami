@@ -160,7 +160,7 @@ addOpLabel(exponentiation, "«ops.exponentiation»");
 export async function files(path) {
   // Absolutely-determined paths are the same for all project source files, so
   // the file path is the cache path.
-  const result = systemCache.getOrInsertComputedAsync(path, async () => {
+  const result = await systemCache.getOrInsertComputedAsync(path, async () => {
     const tree = new OrigamiFileMap(path);
     await tree.initializeGlobals();
     return tree;
@@ -200,10 +200,13 @@ addOpLabel(greaterThanOrEqual, "«ops.greaterThanOrEqual»");
 /**
  * Files tree for the user's home directory.
  */
-export async function homeDirectory(...keys) {
-  const tree = new OrigamiFileMap(os.homedir());
-  await tree.initializeGlobals();
-  return keys.length > 0 ? Tree.traverse(tree, ...keys) : tree;
+export async function homeDirectory() {
+  const result = await systemCache.getOrInsertComputedAsync("~", async () => {
+    const tree = new OrigamiFileMap(os.homedir());
+    await tree.initializeGlobals();
+    return tree;
+  });
+  return result;
 }
 addOpLabel(homeDirectory, "«ops.homeDirectory»");
 

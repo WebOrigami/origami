@@ -354,7 +354,7 @@ function reference(code, globals, locals, cachePath) {
 
 // Handle an external scope reference
 function scopeReference(key, location, cachePath) {
-  if (key === "~") {
+  if (trailingSlash.remove(key) === "~") {
     // Home directory is a special case
     return annotate([ops.homeDirectory], location);
   }
