@@ -166,21 +166,6 @@ describe("optimize", () => {
       );
     });
 
-    test.skip("external reference with implied unpack", () => {
-      // Compilation of `greet.ori("world")`
-      const code = createCode([
-        [markers.traverse, [markers.reference, "greet.ori"]],
-        [ops.literal, "world"],
-      ]);
-      const parent = {};
-      const expected = [[ops.scope, "test.ori/_refs", "greet.ori/"], "world"];
-      const globals = {};
-      assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
-        expected,
-      );
-    });
-
     test("external reference inside object with matching key", () => {
       // Compilation of `{ (posts) = posts.txt }`
       const code = createCode([

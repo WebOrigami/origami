@@ -146,11 +146,6 @@ export default function optimize(code, options = {}) {
     code.location,
   );
 
-  // if (optimized[0] instanceof Array) {
-  //   // An external reference in function position implies unpacking
-  //   optimized = impliedUnpack(optimized);
-  // }
-
   return annotate(optimized, code.location);
 }
 
@@ -269,24 +264,6 @@ function getPropertyNames(entries) {
 function globalReference(key, globals) {
   const normalized = trailingSlash.remove(key);
   return globals[normalized];
-}
-
-// The code starts with a cached external reference in function position. If the
-// key for the file doesn't end in a trailing slash, add one to force unpacking.
-function impliedUnpack(code) {
-  const [opCache, cachePath, refCode] = code[0];
-  if (cachePath.endsWith("/")) {
-    // Will already be unpacked
-    return code;
-  }
-  const modifiedPath = cachePath + "/";
-  const modifiedRefCode = annotate([ops.unpack, refCode], code[0].location);
-  const unpacked = annotate(
-    [opCache, modifiedPath, modifiedRefCode],
-    code[0].location,
-  );
-  const modified = annotate([unpacked, ...code.slice(1)], code.location);
-  return modified;
 }
 
 function inheritedReference(key, depth, location) {
