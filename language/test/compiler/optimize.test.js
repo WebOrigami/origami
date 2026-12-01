@@ -147,6 +147,25 @@ describe("optimize", () => {
       );
     });
 
+    test("external reference with path with trailing slash", () => {
+      const code = createCode([
+        markers.traverse,
+        [markers.reference, "src/"],
+        [ops.literal, "assets/"],
+      ]);
+      const parent = {};
+      const expected = [
+        ops.path,
+        [ops.scope, "test.ori/_refs", "src/"],
+        [ops.literal, "assets/"],
+      ];
+      const globals = {};
+      assertCodeEqual(
+        optimize(code, { cachePath: "test.ori", globals, parent }),
+        expected,
+      );
+    });
+
     test.skip("external reference with implied unpack", () => {
       // Compilation of `greet.ori("world")`
       const code = createCode([
@@ -248,33 +267,24 @@ describe("optimize", () => {
   describe("caches files calls", () => {
     test("home directory", () => {
       // Compilation of `<~>`
-      const code = createCode([ops.path, [ops.literal, "~"]]);
-      const expected = [
-        ops.cache,
-        "test.ori/_refs/~",
-        [ops.path, [ops.literal, "~"]],
-      ];
+      const code = createCode([markers.traverse, [markers.scope, "~"]]);
+      const expected = [ops.homeDirectory];
       assertCodeEqual(optimize(code, { cachePath: "test.ori" }), expected);
     });
 
     test("angle bracket path", () => {
       // `<path/to/file>`
       const code = createCode([
-        ops.path,
-        [ops.literal, "path/"],
+        markers.traverse,
+        [markers.scope, "path/"],
         [ops.literal, "to/"],
         [ops.literal, "file"],
       ]);
       const parent = {};
       const expected = [
-        ops.cache,
-        "test.ori/_refs/path/to/file",
-        [
-          ops.path,
-          [ops.literal, "path/"],
-          [ops.literal, "to/"],
-          [ops.literal, "file"],
-        ],
+        [ops.scope, "test.ori/_refs", "path/"],
+        [ops.literal, "to/"],
+        [ops.literal, "file"],
       ];
       assertCodeEqual(
         optimize(code, { cachePath: "test.ori", parent }),

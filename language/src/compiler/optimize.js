@@ -12,7 +12,7 @@ import { annotate, markers, spanLocations } from "./parserHelpers.js";
 export const REFERENCE_PARAM = 1;
 export const REFERENCE_INHERITED = 2;
 export const REFERENCE_GLOBAL = 3;
-export const REFERENCE_EXTERNAL = 4;
+export const REFERENCE_SCOPE = 4;
 
 /**
  * Optimize an Origami code instruction:
@@ -53,10 +53,7 @@ export default function optimize(code, options = {}) {
       return globals[args[0]];
 
     case markers.traverse:
-      return resolvePath(code, globals, locals, cachePath);
-
-    case ops.path:
-      return filesCall(code, cachePath);
+      return traversePath(code, globals, locals, cachePath);
 
     case ops.lambda:
       const parameters = args[1];
@@ -239,21 +236,6 @@ function compoundReference(key, globals, locals, location) {
   return { type: headReference.type, result };
 }
 
-function externalReference(key, location, cachePath) {
-  const refCachePath = SystemCacheMap.joinPath(cachePath, "_refs");
-  return annotate([ops.scope, refCachePath, key], location);
-}
-
-// Cache an explicit files: call (an angle bracket path, Windows path)
-function filesCall(code, cachePath) {
-  const keys = code.slice(1).map((c) => inlineLiteral(c));
-  const path = keys.join("");
-  return annotate(
-    [ops.cache, `${cachePath}/_refs/${path}`, code],
-    code.location,
-  );
-}
-
 function findLocalDetails(key, locals) {
   const normalized = trailingSlash.remove(key);
   let paramDepth = 0;
@@ -325,9 +307,10 @@ function keyFromCode(code) {
     case ops.homeDirectory:
       return "~";
 
-    case markers.external:
     case markers.global:
     case markers.reference:
+    case markers.scope:
+    case ops.files:
     case ops.literal:
       return code[1];
 
@@ -385,35 +368,62 @@ function reference(code, globals, locals, cachePath) {
     return compound;
   }
 
-  // Must be external
+  // External scope reference
   return {
-    type: REFERENCE_EXTERNAL,
-    result: externalReference(key, location, cachePath),
+    type: REFERENCE_SCOPE,
+    result: scopeReference(key, location, cachePath),
   };
 }
 
-function resolvePath(code, globals, locals, cachePath) {
+// Handle an external scope reference
+function scopeReference(key, location, cachePath) {
+  if (key === "~") {
+    // Home directory is a special case
+    return annotate([ops.homeDirectory], location);
+  }
+
+  const refCachePath = SystemCacheMap.joinPath(cachePath, "_refs");
+  return annotate([ops.scope, refCachePath, key], location);
+}
+
+function traversePath(code, globals, locals, cachePath) {
   const args = code.slice(1);
   const [head, ...tail] = args;
 
-  let { result } = reference(head, globals, locals, cachePath);
-
-  if (tail.length > 0) {
-    // If the result is a traversal, we can safely extend it
-    const extendResult =
-      result instanceof Array &&
-      result[0] instanceof Array &&
-      (result[0][0] === ops.scope ||
-        result[0][0] === ops.params ||
-        result[0][0] === ops.inherited);
-    if (extendResult) {
-      result.push(...tail);
-      result.location = spanLocations(args);
-      result.source = code.source;
-    } else {
-      result = annotate([result, ...tail], code.location);
-    }
+  let pathHead;
+  if (head[0] === ops.files) {
+    // Absolutely-determined file reference
+    pathHead = head;
+  } else if (head[0] === markers.scope) {
+    // External scope reference
+    pathHead = scopeReference(keyFromCode(head), head.location, cachePath);
+  } else {
+    pathHead = reference(head, globals, locals, cachePath).result;
   }
 
-  return result;
+  if (tail.length === 0) {
+    // Traversal not necessary, use head as is.
+    return pathHead;
+  }
+
+  const lastKey = keyFromCode(tail.at(-1));
+  if (trailingSlash.has(lastKey)) {
+    // Last key has slash; use ops.path to handle directory creation
+    return annotate([ops.path, pathHead, ...tail], code.location);
+  }
+
+  // Extend ops.params or ops.inherited
+  const canExtend =
+    pathHead instanceof Array &&
+    (pathHead[0][0] === ops.params || pathHead[0][0] === ops.inherited);
+  if (canExtend) {
+    /** @type {any} */
+    const result = [...pathHead, ...tail];
+    result.location = spanLocations(args);
+    result.source = code.source;
+    return result;
+  }
+
+  // Simple traversal
+  return annotate([pathHead, ...tail], code.location);
 }

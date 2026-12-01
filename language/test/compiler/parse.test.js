@@ -22,38 +22,35 @@ describe("Origami parser", () => {
   describe("angleBracketLiteral", () => {
     test("with path", () => {
       assertParse("angleBracketLiteral", "<index.html>", [
-        ops.path,
-        [ops.literal, "index.html"],
+        markers.traverse,
+        [markers.scope, "index.html"],
       ]);
       assertParse(
         "angleBracketLiteral",
         "<Path with spaces (and parens).html>",
-        [ops.path, [ops.literal, "Path with spaces (and parens).html"]],
+        [
+          markers.traverse,
+          [markers.scope, "Path with spaces (and parens).html"],
+        ],
       );
       assertParse("angleBracketLiteral", "<foo/bar/baz>", [
-        ops.path,
-        [ops.literal, "foo/"],
+        markers.traverse,
+        [markers.scope, "foo/"],
         [ops.literal, "bar/"],
         [ops.literal, "baz"],
       ]);
     });
 
     test("root directory", () => {
-      assertParse("angleBracketLiteral", "</>", [ops.path, [ops.literal, "/"]]);
+      assertParse("angleBracketLiteral", "</>", [
+        markers.traverse,
+        [ops.files, "/"],
+      ]);
       assertParse("angleBracketLiteral", "</etc/passwd>", [
-        ops.path,
-        [ops.literal, "/"],
+        markers.traverse,
+        [ops.files, "/"],
         [ops.literal, "etc/"],
         [ops.literal, "passwd"],
-      ]);
-    });
-
-    test("home directory", () => {
-      assertParse("angleBracketLiteral", "<~>", [ops.path, [ops.literal, "~"]]);
-      assertParse("angleBracketLiteral", "<~/.bash_profile>", [
-        ops.path,
-        [ops.literal, "~/"],
-        [ops.literal, ".bash_profile"],
       ]);
     });
 
@@ -72,15 +69,15 @@ describe("Origami parser", () => {
 
     test("with Windows path", () => {
       assertParse("angleBracketLiteral", "<C:\\path\\to\\folder>", [
-        ops.path,
-        [ops.literal, "C:/"],
+        markers.traverse,
+        [ops.files, "C:/"],
         [ops.literal, "path/"],
         [ops.literal, "to/"],
         [ops.literal, "folder"],
       ]);
       assertParse("angleBracketLiteral", "<\\\\server\\share>", [
-        ops.path,
-        [ops.literal, "//server/"],
+        markers.traverse,
+        [ops.files, "//server/"],
         [ops.literal, "share"],
       ]);
     });
@@ -874,7 +871,7 @@ Body`,
 
       assertParse("expression", "keys(</>)", [
         [markers.traverse, [markers.reference, "keys"]],
-        [ops.path, [ops.literal, "/"]],
+        [markers.traverse, [ops.files, "/"]],
       ]);
 
       assertParse("expression", "'Hello' -> test.ori.html", [
@@ -979,7 +976,7 @@ Body`,
       ]);
       assertParse("expression", "keys(<~>)", [
         [markers.traverse, [markers.reference, "keys"]],
-        [ops.path, [ops.literal, "~"]],
+        [markers.traverse, [markers.scope, "~"]],
       ]);
       assertParse("expression", "!x ? 0 : 1", [
         ops.conditional,
@@ -1355,8 +1352,8 @@ Body`,
         [
           "file.txt",
           [
-            ops.path,
-            [ops.literal, "path/"],
+            markers.traverse,
+            [markers.scope, "path/"],
             [ops.literal, "to/"],
             [ops.literal, "file.txt"],
           ],
@@ -1444,13 +1441,13 @@ Body`,
       ]);
       assertParse("objectEntry", "<folder/>", [
         "folder/",
-        [ops.path, [ops.literal, "folder/"]],
+        [markers.traverse, [markers.scope, "folder/"]],
       ]);
       assertParse("objectEntry", "<path/to/file.txt>", [
         "file.txt",
         [
-          ops.path,
-          [ops.literal, "path/"],
+          markers.traverse,
+          [markers.scope, "path/"],
           [ops.literal, "to/"],
           [ops.literal, "file.txt"],
         ],
@@ -1458,8 +1455,8 @@ Body`,
       assertParse("objectEntry", "\\\\designs\\public\\assets", [
         "assets",
         [
-          ops.path,
-          [ops.literal, "//designs/"],
+          markers.traverse,
+          [ops.files, "//designs/"],
           [ops.literal, "public/"],
           [ops.literal, "assets"],
         ],
@@ -1712,8 +1709,8 @@ Body`,
       [ops.literal, 2],
     ]);
     assertParse("primary", "<index.html>", [
-      ops.path,
-      [ops.literal, "index.html"],
+      markers.traverse,
+      [markers.scope, "index.html"],
     ]);
   });
 
@@ -2026,10 +2023,13 @@ Body text`,
 
   describe("windowsPath", () => {
     test("relative path", () => {
-      assertParse("windowsPath", ".\\", [ops.path, [ops.literal, "./"]]);
+      assertParse("windowsPath", ".\\", [
+        markers.traverse,
+        [markers.scope, "./"],
+      ]);
       assertParse("windowsPath", ".\\foo\\bar", [
-        ops.path,
-        [ops.literal, "./"],
+        markers.traverse,
+        [markers.scope, "./"],
         [ops.literal, "foo/"],
         [ops.literal, "bar"],
       ]);
@@ -2037,17 +2037,20 @@ Body text`,
 
     test("parent directory path", () => {
       assertParse("windowsPath", "..\\baz\\", [
-        ops.path,
-        [ops.literal, "../"],
+        markers.traverse,
+        [markers.scope, "../"],
         [ops.literal, "baz/"],
       ]);
     });
 
     test("with drive letter", () => {
-      assertParse("windowsPath", "C:\\", [ops.path, [ops.literal, "C:/"]]);
+      assertParse("windowsPath", "C:\\", [
+        markers.traverse,
+        [ops.files, "C:/"],
+      ]);
       assertParse("windowsPath", "C:\\Users\\Alice", [
-        ops.path,
-        [ops.literal, "C:/"],
+        markers.traverse,
+        [ops.files, "C:/"],
         [ops.literal, "Users/"],
         [ops.literal, "Alice"],
       ]);
@@ -2055,13 +2058,13 @@ Body text`,
 
     test("UNC path", () => {
       assertParse("windowsPath", "\\\\127.0.0.1\\public", [
-        ops.path,
-        [ops.literal, "//127.0.0.1/"],
+        markers.traverse,
+        [ops.files, "//127.0.0.1/"],
         [ops.literal, "public"],
       ]);
       assertParse("windowsPath", "\\\\server\\share\\file.txt", [
-        ops.path,
-        [ops.literal, "//server/"],
+        markers.traverse,
+        [ops.files, "//server/"],
         [ops.literal, "share/"],
         [ops.literal, "file.txt"],
       ]);

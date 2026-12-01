@@ -54,19 +54,21 @@ angleBracketLiteral
     return annotate([scheme, ...path], location());
     }
   / "<" path:windowsPath ">" {
-      const keys = path.slice(1);
-      return annotate([ops.path, ...keys], location());
+      // Expand location to cover the angle brackets
+      return annotate(path.slice(), location());
     }
   / "<" root:angleBracketRoot keys:angleBracketPath ">" {
-      return annotate([ops.path, root, ...keys], location());
+      return annotate([markers.traverse, root, ...keys], location());
     }
   / "<" keys:angleBracketPath ">" {
-      return annotate([ops.path, ...keys], location());
+      const [head, ...tail] = keys;
+      const scope = annotate([markers.scope, head[1]], head.location);
+      return annotate([markers.traverse, scope, ...tail], location());
     }
 
 angleBracketRoot
   = "/" {
-      return annotate([ops.literal, "/"], location());
+      return annotate([ops.files, "/"], location());
     }
 
 angleBracketPath
@@ -1094,18 +1096,11 @@ whitespaceOrParenthesis
 whitespaceWithNewLine
   = inlineSpace* comment? newLine __
 
-// Windows drive letter: `C:`
+// Windows drive letter: `C:\`
 windowsDriveLetter
-  = [a-zA-Z] ":" {
-    return text();
+  = head:[a-zA-Z] ":" slash:"\\"+ {
+    return annotate([ops.files, head + ":/"], location());
   }
-
-windowsLocalPathHead
-  // Local path head needs a backslash to count as a Windows path.
-  // The longer `..` must come before `.`.
-  = head:(windowsDriveLetter / ".." / ".") slash:"\\"+ {
-      return annotate([ops.literal, head + "/"], location());
-    }
 
 windowsOptionalBackslash
   // Any number of backslashes get mapped to forward slash
@@ -1118,11 +1113,12 @@ windowsOptionalBackslash
 
 windowsPath
   = head:windowsPathHead tail:windowsPathSegment|0..| {
-      return annotate([ops.path, head, ...tail], location());
+      return annotate([markers.traverse, head, ...tail], location());
     }
 
 windowsPathHead
-  = windowsLocalPathHead
+  = windowsDriveLetter
+  / windowsRelativePathHead
   / windowsUncPathHead
 
 windowsPathKey
@@ -1142,9 +1138,15 @@ windowsPathSegment
     return annotate([ops.literal, key + slash], location());
   }
 
+windowsRelativePathHead
+  // The longer `..` must come before `.`.
+  = head:(".." / ".") slash:"\\"+ {
+      return annotate([markers.scope, head + "/"], location());
+    }
+
 // The start of a UNC path: `\\server`
 windowsUncPathHead
   = "\\\\" server:windowsPathKey "\\" {
       const text = `//${server}/`;
-      return annotate([ops.literal, text], location());
+      return annotate([ops.files, text], location());
     }

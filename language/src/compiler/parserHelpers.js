@@ -16,7 +16,7 @@ const YAML = YAMLModule.default ?? YAMLModule.YAML;
 
 // Markers in compiled output, will get optimized away
 export const markers = {
-  external: Symbol("external"), // External reference
+  external: Symbol("external"), // External absolutely-determined file reference
   global: Symbol("global"), // Global reference
   paramArray: Symbol("paramArray"), // Parameter array destructuring
   paramInitializer: Symbol("paramInitializer"), // Parameter default value
@@ -25,6 +25,7 @@ export const markers = {
   paramRest: Symbol("paramRest"), // Rest operator in parameters
   property: Symbol("property"), // Property access
   reference: Symbol("reference"), // Reference to local, scope, or global
+  scope: Symbol("scope"), // Scope reference
   spread: Symbol("spread"), // Spread operator
   traverse: Symbol("traverse"), // Path traversal
 };

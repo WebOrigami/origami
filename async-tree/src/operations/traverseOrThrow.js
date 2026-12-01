@@ -2,7 +2,7 @@ import { from } from "../internal.js";
 import * as trailingSlash from "../trailingSlash.js";
 import TraverseError from "../TraverseError.js";
 import isPacked from "../utilities/isPacked.js";
-import isUnpackable from "../utilities/isUnpackable.js";
+import unpackOrThrow from "../utilities/unpackOrThrow.js";
 import isMaplike from "./isMaplike.js";
 
 /**
@@ -40,11 +40,7 @@ export default async function traverseOrThrow(maplike, ...keys) {
 
     // If the value is packed and can be unpacked, unpack it.
     while (isPacked(value)) {
-      if (typeof value.unpack === "function") {
-        value = await value.unpack();
-      } else {
-        throwUnpackError(value, maplike, lastValue, keys, position);
-      }
+      value = await unpackOrThrow(value, maplike, lastValue, keys, position);
     }
 
     if (value instanceof Function) {
@@ -74,28 +70,9 @@ export default async function traverseOrThrow(maplike, ...keys) {
 
   // If last key ended in a slash and value is unpackable, unpack it.
   if (key && trailingSlash.has(key) && !isMaplike(value)) {
-    if (isUnpackable(value)) {
-      value = await value.unpack();
-    } else {
-      throwUnpackError(value, maplike, lastValue, keys, position);
-    }
+    value = await unpackOrThrow(value, maplike, lastValue, keys, position);
   }
 
   return value;
 }
 traverseOrThrow.unpackArgs = true;
-
-function throwUnpackError(value, maplike, lastValue, keys, position) {
-  const message =
-    value === undefined
-      ? "A path tried to unpack a value that doesn't exist."
-      : isPacked(value)
-        ? "A path tried to unpack data but there's no unpack function."
-        : "A path tried to unpack data that's already unpacked.";
-  throw new TraverseError(message, {
-    head: maplike,
-    lastValue: value ?? lastValue,
-    keys,
-    position,
-  });
-}

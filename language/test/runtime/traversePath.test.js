@@ -22,7 +22,7 @@ const context = { parent: fixtures };
 describe("traversePath", () => {
   test("returns an existing file", async () => {
     const buffer = await executionContext.run(context, async () =>
-      traversePath("folder/", "sub/", "data.json"),
+      traversePath(fixtures, "folder/", "sub/", "data.json"),
     );
     let text = new TextDecoder().decode(buffer);
     // Normalize line endings to handle Windows
@@ -32,14 +32,14 @@ describe("traversePath", () => {
 
   test("unpacks a file if path ends in trailing slash", async () => {
     const data = await executionContext.run(context, async () =>
-      traversePath("folder/", "sub/", "data.json/"),
+      traversePath(fixtures, "folder/", "sub/", "data.json/"),
     );
     assert.strictEqual(data.message, "Hello");
   });
 
   test("breaks apart arguments that contain slashes", async () => {
     const buffer = await executionContext.run(context, async () =>
-      traversePath("folder/sub/data.json"),
+      traversePath(fixtures, "folder/sub/data.json"),
     );
     let text = new TextDecoder().decode(buffer);
     // Normalize line endings to handle Windows
@@ -47,27 +47,16 @@ describe("traversePath", () => {
     assert.strictEqual(text, '{\n  "message": "Hello"\n}\n');
   });
 
-  test("handles Windows UNC paths", async () => {
-    const map = await executionContext.run(context, async () =>
-      traversePath("//server/share/"),
-    );
-    // The path is only preserved on Windows (which is only where it will work),
-    // but we want to be able to run the test on non-Windows platforms as well.
-    const expected =
-      process.platform === "win32" ? "//server/share/" : "/server/share";
-    assert.equal(map.path, expected);
-  });
-
   test("can traverse into an unpackable file", async () => {
     const message = await executionContext.run(context, async () =>
-      traversePath("folder/", "sub/", "data.json/", "message"),
+      traversePath(fixtures, "folder/", "sub/", "data.json/", "message"),
     );
     assert.strictEqual(message, "Hello");
   });
 
   test("returns undefined for a non-existing file", async () => {
     const buffer = await executionContext.run(context, async () =>
-      traversePath("folder/", "sub/", "non-existing.txt"),
+      traversePath(fixtures, "folder/", "sub/", "non-existing.txt"),
     );
     assert.strictEqual(buffer, undefined);
   });
@@ -76,7 +65,7 @@ describe("traversePath", () => {
     await assert.rejects(
       async () =>
         await executionContext.run(context, async () =>
-          traversePath("folder/", "non-existing/", "data.json"),
+          traversePath(fixtures, "folder/", "non-existing/", "data.json"),
         ),
       {
         name: "TraverseError",
@@ -86,14 +75,14 @@ describe("traversePath", () => {
 
   test("returns an existing folder", async () => {
     const map = await executionContext.run(context, async () =>
-      traversePath("folder/", "sub/"),
+      traversePath(fixtures, "folder/", "sub/"),
     );
     assert(map instanceof OrigamiFileMap);
   });
 
   test("returns a Map for a non-existent path as long as last key ends in a trailing slash", async () => {
     const map = await executionContext.run(context, async () =>
-      traversePath("folder/", "non-existing/", "sub/"),
+      traversePath(fixtures, "folder/", "non-existing/", "sub/"),
     );
     assert(map instanceof OrigamiFileMap);
   });

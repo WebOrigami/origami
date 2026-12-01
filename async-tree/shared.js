@@ -40,5 +40,6 @@ export * as resolveChildPath from "./src/utilities/resolveChildPath.js";
 export { default as setParent } from "./src/utilities/setParent.js";
 export { default as toPlainValue } from "./src/utilities/toPlainValue.js";
 export { default as toString } from "./src/utilities/toString.js";
+export { default as unpackOrThrow } from "./src/utilities/unpackOrThrow.js";
 
 export { ExplorableSiteMap, FileMap, SiteMap };
