@@ -126,6 +126,20 @@ describe("optimize", () => {
       );
     });
 
+    test("external reference with trailing slash", () => {
+      const code = createCode([
+        markers.traverse,
+        [markers.reference, "folder/"],
+      ]);
+      const parent = {};
+      const expected = [ops.scope, "test.ori/_refs", "folder/"];
+      const globals = {};
+      assertCodeEqual(
+        optimize(code, { cachePath: "test.ori", globals, parent }),
+        expected,
+      );
+    });
+
     test("external reference with path", () => {
       // Compilation of `src/templates/page.ori` where src isn't a variable
       const code = createCode([
@@ -148,6 +162,7 @@ describe("optimize", () => {
     });
 
     test("external reference with path with trailing slash", () => {
+      // Compilation of `src/assets/` where src isn't a variable
       const code = createCode([
         markers.traverse,
         [markers.reference, "src/"],
