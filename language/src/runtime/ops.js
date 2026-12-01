@@ -83,22 +83,6 @@ export function bitwiseXor(a, b) {
 addOpLabel(bitwiseXor, "«ops.bitwiseXor»");
 
 /**
- * Cache the value of the code for an external reference
- *
- * @param {string} cachePath
- * @param {AnnotatedCode} code
- */
-export function cache(cachePath, code) {
-  const context = executionContext.getStore();
-  const result = systemCache.getOrInsertComputedAsync(cachePath, () =>
-    execute({ ...context, code }),
-  );
-  return result;
-}
-addOpLabel(cache, "«ops.cache»");
-cache.unevaluatedArgs = true;
-
-/**
  * JavaScript comma operator, returns the last argument.
  *
  * @param  {...AnnotatedCode} args
