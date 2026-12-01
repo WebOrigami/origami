@@ -1,13 +1,19 @@
 import { ObjectMap, Tree } from "@weborigami/async-tree";
 import assert from "node:assert";
+import path from "node:path";
 import { beforeEach, describe, test } from "node:test";
-
+import { fileURLToPath } from "node:url";
 import systemCache from "../../src/cache/systemCache.js";
 import execute from "../../src/runtime/execute.js";
 import executionContext from "../../src/runtime/executionContext.js";
 import { ops } from "../../src/runtime/internal.js";
 import OrigamiFileMap from "../../src/runtime/OrigamiFileMap.js";
 import { createCode } from "../compiler/codeHelpers.js";
+
+// Get the fixture directory path relative to this module
+const fixturePath = path.join(fileURLToPath(import.meta.url), "..", "fixtures");
+const fixtures = new OrigamiFileMap(fixturePath);
+await fixtures.initializeGlobals();
 
 describe("ops", () => {
   beforeEach(() => {
@@ -109,27 +115,6 @@ describe("ops", () => {
   test("ops.exponentiation", () => {
     assert.strictEqual(ops.exponentiation(2, 3), 8);
     assert.strictEqual(ops.exponentiation(2, 0), 1);
-  });
-
-  test.skip("ops.cache evaluates code and cache its result", async () => {
-    let count = 0;
-    const parent = new ObjectMap({
-      group: {
-        get count() {
-          // Use promise to test async behavior
-          return Promise.resolve(++count);
-        },
-      },
-    });
-    const code = createCode([
-      ops.cache,
-      "_refs/test.ori/group/count",
-      [[ops.scope], [ops.literal, "group"], [ops.literal, "count"]],
-    ]);
-    const result = await execute({ code, parent });
-    assert.strictEqual(result, 1);
-    const result2 = await execute({ code, parent });
-    assert.strictEqual(result2, 1);
   });
 
   describe("ops.defaultValue", () => {
@@ -478,6 +463,26 @@ describe("ops", () => {
       assert.equal(await c, 1);
       const cached = systemCache.get("a.ori/_refs/c");
       assert.equal(await cached?.value, 1);
+    });
+
+    test("unpacks a value if key ends in a slash", async () => {
+      const parent = await fixtures.get("scope");
+      const context = { parent };
+      const result = await executionContext.run(context, async () =>
+        ops.scope("a.ori/_refs/", "data.json/"),
+      );
+      assert.deepEqual(await result, { message: "Hello" });
+    });
+
+    test("creates missing directory if key ends in a slash", async () => {
+      const parent = await fixtures.get("scope");
+      const context = { parent };
+      const result = await executionContext.run(context, async () =>
+        ops.scope("a.ori/_refs/", "newdir/"),
+      );
+      assert(result instanceof OrigamiFileMap);
+      const expectedPath = `${parent.path}/newdir`;
+      assert.equal(result.path, expectedPath);
     });
   });
 

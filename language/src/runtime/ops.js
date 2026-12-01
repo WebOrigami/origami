@@ -8,7 +8,9 @@
 import {
   getParent,
   isUnpackable,
+  pathFromKeys,
   setParent,
+  trailingSlash,
   Tree,
 } from "@weborigami/async-tree";
 import os from "node:os";
@@ -556,7 +558,20 @@ export async function scope(baseCachePath, key) {
   const cachePath = SystemCacheMap.joinPath(baseCachePath, key);
   const result = await systemCache.getOrInsertComputedAsync(
     cachePath,
-    async () => scopeMap.get(key),
+    async () => {
+      let value = scopeMap.get(key);
+      if (trailingSlash.has(key)) {
+        if (value === undefined) {
+          // Create expected directory
+          const folderPath = pathFromKeys([parent.path, key]);
+          value = new OrigamiFileMap(folderPath);
+          value.parent = parent;
+        } else if (isUnpackable(value)) {
+          value = await value.unpack();
+        }
+      }
+      return value;
+    },
   );
   return result;
 }
