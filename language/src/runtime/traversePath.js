@@ -23,10 +23,6 @@ export default async function traversePath(map, ...keys) {
     return Tree.traverseOrThrow(map, ...keys);
   }
 
-  // Expand any keys that contain slashes into separate keys. Preserve
-  // leading slashes to keep UNC server name intact.
-  keys = splitKeysWithSlashes(keys);
-
   let parent = executionContext.getStore()?.parent;
   if (!parent) {
     throw new Error("files: No parent context available.");
@@ -94,10 +90,4 @@ function mapForNewChild(parent, key) {
   const result = new OrigamiFileMap(dirPath);
   result.parent = parent;
   return result;
-}
-
-// Expand any keys that contain slashes into separate keys. Preserve leading
-// slashes to keep UNC server name intact.
-function splitKeysWithSlashes(keys) {
-  return keys.flatMap((key) => key.match(/\/*[^/]+(\/|$)/g) ?? key);
 }
