@@ -71,6 +71,9 @@ Origami:
     fetch:
       args: (url, options)
       description: Fetch a resource from a URL with support for extensions
+    files:
+      args: ...keys
+      description: Return the file/folder at the given path of keys
     hash:
       args: (data)
       description: A hex string hash of the data
@@ -175,8 +178,6 @@ Protocol:
   commands:
     explore:
       description: Treat a website with JSON keys as a tree
-    files:
-      description: File system folders and files
     http:
       description: Web resources via HTTP
     https:

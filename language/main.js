@@ -33,6 +33,7 @@ export { default as ImportModulesMixin } from "./src/runtime/ImportModulesMixin.
 export * as moduleCache from "./src/runtime/moduleCache.js";
 export { default as OrigamiFileMap } from "./src/runtime/OrigamiFileMap.js";
 export * as symbols from "./src/runtime/symbols.js";
+export { default as traversePath } from "./src/runtime/traversePath.js";
 export { default as TreeEvent } from "./src/runtime/TreeEvent.js";
 export { default as volatile } from "./src/runtime/volatile.js";
 export { default as WatchFilesMixin } from "./src/runtime/WatchFilesMixin.js";
