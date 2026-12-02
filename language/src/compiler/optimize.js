@@ -27,7 +27,7 @@ export const REFERENCE_SCOPE = 4;
  * @typedef {import("./parserHelpers.js").Code} Code
  *
  * @param {AnnotatedCode} code
- * @param {any} options
+ * @param {{ attached?: boolean, cachePath?: string, globals?: any, locals?: any, objectCachePath?: string }} options
  * @returns {AnnotatedCode}
  */
 export default function optimize(code, options = {}) {
@@ -367,15 +367,20 @@ function traversePath(code, globals, locals, cachePath) {
   const args = code.slice(1);
   const [head, ...tail] = args;
 
+  // What's at the head of the path?
   let pathHead;
-  if (head[0] === ops.files) {
-    // Absolutely-determined file reference
-    pathHead = head;
-  } else if (head[0] === markers.scope) {
+  if (head[0] === markers.scope) {
     // External scope reference
     pathHead = scopeReference(keyFromCode(head), head.location, cachePath);
-  } else {
+  } else if (head[0] === markers.reference) {
+    // Reference that needs to be resolved
     pathHead = reference(head, globals, locals, cachePath).result;
+  } else if (head[0] === ops.files) {
+    // Can use as is
+    pathHead = head;
+  } else {
+    // An expression, optimize it
+    pathHead = optimize(head, { cachePath, globals, locals });
   }
 
   if (tail.length === 0) {

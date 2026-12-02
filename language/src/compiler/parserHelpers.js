@@ -208,7 +208,7 @@ export function makeCall(target, args, location) {
     case markers.traverse:
       // Traverse
       const keys = args.slice(1);
-      fnCall = [target, ...keys];
+      fnCall = [markers.traverse, target, ...keys];
       break;
 
     default:

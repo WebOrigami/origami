@@ -262,6 +262,25 @@ describe("optimize", () => {
       ];
       assertCodeEqual(actual, expected);
     });
+
+    test("expression followed by path", () => {
+      // Compilation of `fn()/key/`
+      const code = createCode([
+        markers.traverse,
+        [[markers.traverse, [markers.reference, "fn"]]],
+        [ops.literal, "key/"],
+      ]);
+      const globals = {};
+      const expected = [
+        ops.path,
+        [[ops.scope, "test.ori/_refs", "fn"]],
+        [ops.literal, "key/"],
+      ];
+      assertCodeEqual(
+        optimize(code, { globals, cachePath: "test.ori" }),
+        expected,
+      );
+    });
   });
 
   describe("caches files calls", () => {

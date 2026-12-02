@@ -607,6 +607,7 @@ describe("Origami parser", () => {
         [ops.literal, "key"],
       ]);
       assertParse("callExpression", "{ a: 1, b: 2}/b", [
+        markers.traverse,
         [ops.object, null, ["a", [ops.literal, 1]], ["b", [ops.literal, 2]]],
         [ops.literal, "b"],
       ]);
@@ -619,6 +620,7 @@ describe("Origami parser", () => {
 
     test("path and parentheses chains", () => {
       assertParse("callExpression", "foo.js()/key", [
+        markers.traverse,
         [[markers.traverse, [markers.reference, "foo.js"]]],
         [ops.literal, "key"],
       ]);
@@ -626,7 +628,11 @@ describe("Origami parser", () => {
         [markers.traverse, [markers.reference, "tree/"], [ops.literal, "key"]],
       ]);
       assertParse("callExpression", "fn()/key()", [
-        [[[markers.traverse, [markers.reference, "fn"]]], [ops.literal, "key"]],
+        [
+          markers.traverse,
+          [[markers.traverse, [markers.reference, "fn"]]],
+          [ops.literal, "key"],
+        ],
       ]);
       assertParse("callExpression", "package:@weborigami/dropbox/auth(creds)", [
         [
@@ -786,6 +792,7 @@ Body`,
       ]);
       // Parses as a call, not a path
       assertParse("expression", "(x)/y", [
+        markers.traverse,
         [markers.traverse, [markers.reference, "x"]],
         [ops.literal, "y"],
       ]);
