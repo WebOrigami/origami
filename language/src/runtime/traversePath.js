@@ -63,8 +63,7 @@ export default async function traversePath(map, ...keys) {
     ) {
       // We tried to find a folder that doesn't exist yet. The last argument has
       // a slash, so create map for the not-yet-existing directory.
-      const result = mapForNewDirectory(parent, keys);
-      return result;
+      return mapForNewDirectory(parent, keys);
     }
   }
 
