@@ -22,7 +22,7 @@ import expressionObject from "./expressionObject.js";
 import mergeTrees from "./mergeTrees.js";
 import OrigamiFileMap from "./OrigamiFileMap.js";
 import ScopeMap from "./ScopeMap.js";
-import { codeSymbol } from "./symbols.js";
+import { codeSymbol, noCacheSymbol } from "./symbols.js";
 import traversePath from "./traversePath.js";
 
 function addOpLabel(op, label) {
@@ -163,8 +163,12 @@ export async function files(path) {
   const result = await systemCache.getOrInsertComputedAsync(path, async () => {
     const tree = new OrigamiFileMap(path);
     await tree.initializeGlobals();
+    // We cache this file map to avoid initializing globals each time
+    tree[noCacheSymbol] = false;
     return tree;
   });
+  // Now that file map is in cache, mark as no cache so children aren't cached
+  result[noCacheSymbol] = true;
   return result;
 }
 addOpLabel(files, "«ops.files»");
@@ -204,8 +208,12 @@ export async function homeDirectory() {
   const result = await systemCache.getOrInsertComputedAsync("~", async () => {
     const tree = new OrigamiFileMap(os.homedir());
     await tree.initializeGlobals();
+    // We cache this file map to avoid initializing globals each time
+    tree[noCacheSymbol] = false;
     return tree;
   });
+  // Now that file map is in cache, mark as no cache so children aren't cached
+  result[noCacheSymbol] = true;
   return result;
 }
 addOpLabel(homeDirectory, "«ops.homeDirectory»");
