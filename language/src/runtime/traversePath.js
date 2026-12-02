@@ -18,6 +18,11 @@ import executionContext from "../runtime/executionContext.js";
  * @param {string[]} keys
  */
 export default async function traversePath(map, ...keys) {
+  if (!Tree.isMap(map)) {
+    // Handle with regular traversal
+    return Tree.traverseOrThrow(map, ...keys);
+  }
+
   // Expand any keys that contain slashes into separate keys. Preserve
   // leading slashes to keep UNC server name intact.
   keys = splitKeysWithSlashes(keys);
