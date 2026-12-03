@@ -32,3 +32,4 @@ function functionNames(code) {
   }
   return [head, ...tail.map(functionNames)];
 }
+code.unpackArgs = false;
