@@ -131,10 +131,13 @@ describe("ops", () => {
   });
 
   test("ops.files creates a file map for the given path", async () => {
-    const path = "/folder";
-    const tree = await ops.files(path);
+    const folderPath = path.resolve("/folder"); // Adds drive on Windows
+    const tree = await ops.files(folderPath);
     assert(tree instanceof OrigamiFileMap);
-    assert.equal(tree.path, path);
+    // Normalize paths for Windows
+    const expected = folderPath.replace(/\\/g, "/");
+    const actual = tree.path.replace(/\\/g, "/");
+    assert.equal(actual, expected);
   });
 
   describe("ops.flat", () => {
