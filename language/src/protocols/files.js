@@ -20,7 +20,7 @@ export default async function files(...keys) {
   }
 
   interop.warn(
-    `Warning: The files: protocol is deprecated, use a plain path ${trailingSlashMessage}instead: ${replacement}`,
+    `Warning: The files: protocol is deprecated, use a plain path ${trailingSlashMessage}instead, replacing "files:${relativePath}" with "${replacement}"`,
   );
 
   // If path begins with `~`, treat it relative to the home directory.
