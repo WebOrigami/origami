@@ -16,13 +16,20 @@ export default async function files(...keys) {
   // leading slashes to keep UNC server name intact.
   keys = splitKeysWithSlashes(keys);
   const headKey = keys.shift();
+  if (headKey === undefined) {
+    throw new Error("Origami.files: no path provided");
+  }
+
   let head;
-  if (headKey?.startsWith("/")) {
+  if (headKey.startsWith("/")) {
     // Absolute path
     head = new OrigamiFileMap(headKey);
   } else if (trailingSlash.remove(headKey) === "~") {
     // Home directory
     head = new OrigamiFileMap(os.homedir());
+  } else if (/^[a-zA-Z]:\//.test(headKey)) {
+    // Windows drive letter
+    head = new OrigamiFileMap(headKey);
   } else {
     const parent = executionContext.getStore().parent;
     const parentScope = scope(parent);
