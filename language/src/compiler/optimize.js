@@ -369,6 +369,7 @@ function traversePath(code, globals, locals, cachePath) {
 
   // What's at the head of the path?
   let pathHead;
+  let headIsExpression = false;
   if (head[0] === markers.scope) {
     // External scope reference
     pathHead = scopeReference(keyFromCode(head), head.location, cachePath);
@@ -380,12 +381,18 @@ function traversePath(code, globals, locals, cachePath) {
     pathHead = head;
   } else {
     // An expression, optimize it
+    headIsExpression = true;
     pathHead = optimize(head, { cachePath, globals, locals });
   }
 
   if (tail.length === 0) {
-    // Traversal not necessary, use head as is.
-    return pathHead;
+    if (headIsExpression) {
+      // Source looks like `(expr)/`, which implies unpack
+      return annotate([ops.unpack, pathHead], code.location);
+    } else {
+      // Traversal not necessary, use head as is.
+      return pathHead;
+    }
   }
 
   const lastKey = keyFromCode(tail.at(-1));

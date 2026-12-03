@@ -1,4 +1,3 @@
-import { SyncMap } from "@weborigami/async-tree";
 import { describe, test } from "node:test";
 import * as compile from "../../src/compiler/compile.js";
 import {
@@ -117,11 +116,10 @@ describe("optimize", () => {
         markers.traverse,
         [markers.reference, "folder"],
       ]);
-      const parent = {};
       const expected = [ops.scope, "test.ori/_refs", "folder"];
       const globals = {};
       assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
+        optimize(code, { cachePath: "test.ori", globals }),
         expected,
       );
     });
@@ -131,11 +129,10 @@ describe("optimize", () => {
         markers.traverse,
         [markers.reference, "folder/"],
       ]);
-      const parent = {};
       const expected = [ops.scope, "test.ori/_refs", "folder/"];
       const globals = {};
       assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
+        optimize(code, { cachePath: "test.ori", globals }),
         expected,
       );
     });
@@ -148,7 +145,6 @@ describe("optimize", () => {
         [ops.literal, "templates/"],
         [ops.literal, "page.ori"],
       ]);
-      const parent = {};
       const expected = [
         [ops.scope, "test.ori/_refs", "src/"],
         [ops.literal, "templates/"],
@@ -156,7 +152,7 @@ describe("optimize", () => {
       ];
       const globals = {};
       assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
+        optimize(code, { cachePath: "test.ori", globals }),
         expected,
       );
     });
@@ -168,7 +164,6 @@ describe("optimize", () => {
         [markers.reference, "src/"],
         [ops.literal, "assets/"],
       ]);
-      const parent = {};
       const expected = [
         ops.path,
         [ops.scope, "test.ori/_refs", "src/"],
@@ -176,7 +171,21 @@ describe("optimize", () => {
       ];
       const globals = {};
       assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
+        optimize(code, { cachePath: "test.ori", globals }),
+        expected,
+      );
+    });
+
+    test("external reference with trailing slash for unpack", () => {
+      // Compilation of `<data.json>/`
+      const code = createCode([
+        markers.traverse,
+        [markers.traverse, [markers.reference, "data.json"]],
+      ]);
+      const expected = [ops.unpack, [ops.scope, "test.ori/_refs", "data.json"]];
+      const globals = {};
+      assertCodeEqual(
+        optimize(code, { cachePath: "test.ori", globals }),
         expected,
       );
     });
@@ -191,7 +200,6 @@ describe("optimize", () => {
           [ops.getter, [markers.traverse, [markers.reference, "posts.txt"]]],
         ],
       ]);
-      const parent = {};
       const expected = [
         ops.object,
         "/folder/test.ori/",
@@ -202,7 +210,7 @@ describe("optimize", () => {
       ];
       const globals = {};
       assertCodeEqual(
-        optimize(code, { cachePath: "/folder/test.ori", globals, parent }),
+        optimize(code, { cachePath: "/folder/test.ori", globals }),
         expected,
       );
     });
@@ -299,16 +307,12 @@ describe("optimize", () => {
         [ops.literal, "to/"],
         [ops.literal, "file"],
       ]);
-      const parent = {};
       const expected = [
         [ops.scope, "test.ori/_refs", "path/"],
         [ops.literal, "to/"],
         [ops.literal, "file"],
       ];
-      assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", parent }),
-        expected,
-      );
+      assertCodeEqual(optimize(code, { cachePath: "test.ori" }), expected);
     });
   });
 
@@ -321,13 +325,12 @@ describe("optimize", () => {
         [ops.literal, "name"],
       ]);
       const globals = {};
-      const parent = {};
       const expected = [
         [ops.scope, "test.ori/_refs", "package.json/"],
         [ops.literal, "name"],
       ];
       assertCodeEqual(
-        optimize(code, { cachePath: "test.ori", globals, parent }),
+        optimize(code, { cachePath: "test.ori", globals }),
         expected,
       );
     });
@@ -361,9 +364,8 @@ function assertCompile(expression, expected, mode = "shell") {
           text: expression,
           relativePath: "test.ori",
         };
-  const parent = new SyncMap();
   const globals = {};
-  const fn = compile.expression(source, { globals, mode, parent });
+  const fn = compile.expression(source, { globals, mode });
   const actual = fn.code;
   assertCodeLocations(actual);
   assertCodeEqual(actual, expected);
