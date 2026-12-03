@@ -200,15 +200,15 @@ function compoundReference(key, globals, locals, location) {
     return null;
   }
 
-  // Check first part to see if it's a global or local reference
+  // Check first part to see if it's a global or local parameter
   const [head, ...tail] = parts;
   const headReference = localOrGlobalReference(head, globals, locals, location);
-  if (headReference === null) {
-    // First part isn't global/local reference, so not a compound reference
+  if (headReference === null || headReference.type === REFERENCE_INHERITED) {
+    // First part isn't global/parameter reference, so not a compound reference
     return null;
   }
 
-  // Special case: ignore compound refereneces that start with Dev globals. In
+  // Special case: ignore compound references that start with Dev globals. In
   // shell mode we add the Dev members directly to the globals so that, e.g.,
   // Dev.copy can be invoked with `copy`. But we don't want a reference like
   // `copy.js` as a reference to the `js` property of the `copy` method.

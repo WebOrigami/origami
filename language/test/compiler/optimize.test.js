@@ -234,40 +234,50 @@ describe("optimize", () => {
       assertCodeEqual(optimize(code, { globals }), expected);
     });
 
-    test("local reference", () => {
-      // Compilation of `post` where post is a local parameter
-      const code = createCode([markers.traverse, [markers.reference, "post"]]);
+    test("local parameter reference", () => {
+      // Compilation of `post.title` where post is a local parameter
+      const code = createCode([
+        markers.traverse,
+        [markers.reference, "post.title"],
+      ]);
       const globals = { post: {} }; // local should take precedence
       const locals = [{ type: REFERENCE_PARAM, names: ["post"] }];
       const actual = optimize(code, { globals, locals });
       const expected = [
-        [ops.params, 0],
+        ops.property,
+        [
+          [ops.params, 0],
+          [ops.literal, "post"],
+        ],
+        "title",
+      ];
+      assertCodeEqual(actual, expected);
+    });
+
+    test("local complete inherited reference", () => {
+      // Compilation of `post` where `post` is a local inherited property
+      const code = createCode([markers.traverse, [markers.reference, "post"]]);
+      const globals = { post: {} }; // local should take precedence
+      const locals = [{ type: REFERENCE_INHERITED, names: ["post"] }];
+      const actual = optimize(code, { globals, locals });
+      const expected = [
+        [ops.inherited, 0],
         [ops.literal, "post"],
       ];
       assertCodeEqual(actual, expected);
     });
 
-    test("local reference and property", () => {
-      // Compilation of `post.author.name` where `post` is a local inherited property
+    test("compound property where head matches local inherited property", () => {
+      // Compilation of `post.title` where `post` is a local inherited property;
+      // should resolve to external scope reference.
       const code = createCode([
         markers.traverse,
-        [markers.reference, "post.author.name"],
+        [markers.reference, "post.title"],
       ]);
       const globals = { post: {} }; // local should take precedence
       const locals = [{ type: REFERENCE_INHERITED, names: ["post"] }];
-      const actual = optimize(code, { globals, locals });
-      const expected = [
-        ops.property,
-        [
-          ops.property,
-          [
-            [ops.inherited, 0],
-            [ops.literal, "post"],
-          ],
-          "author",
-        ],
-        "name",
-      ];
+      const actual = optimize(code, { globals, locals, cachePath: "test.ori" });
+      const expected = [ops.scope, "test.ori/_refs", "post.title"];
       assertCodeEqual(actual, expected);
     });
 

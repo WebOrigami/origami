@@ -20,7 +20,7 @@ describe("formatError", () => {
       await assertError(
         `doesntExist()`,
         `ReferenceError: Couldn't find the function or map to execute.
-"doesntExist" is not in scope.
+"doesntExist" is not in scope or is undefined.
 evaluating: \x1b[31mdoesntExist\x1b[0m`,
       );
     });
@@ -29,7 +29,7 @@ evaluating: \x1b[31mdoesntExist\x1b[0m`,
       await assertError(
         `Tree.map(foo, (_) => _)`,
         `ReferenceError: Tree.map: The map argument wasn't defined.
-"foo" is not in scope.
+"foo" is not in scope or is undefined.
 For documentation, see https://weborigami.org/builtins/Tree/map
 evaluating: \x1b[31mfoo\x1b[0m`,
       );
@@ -45,7 +45,7 @@ evaluating: \x1b[31mfoo\x1b[0m`,
           url: url,
         },
         `ReferenceError: Couldn't find the function or map to execute.
-"foo" is not in scope.
+"foo" is not in scope or is undefined.
 evaluating: \x1b[31mfoo\x1b[0m
     at ${normalized}:1:1`,
       );
@@ -55,7 +55,7 @@ evaluating: \x1b[31mfoo\x1b[0m
       await assertError(
         `Mat.max(1, 2)`,
         `ReferenceError: Couldn't find the function or map to execute.
-"Mat.max" is not in scope.
+"Mat.max" is not in scope or is undefined.
 Perhaps you intended one of these: Map, Math
 evaluating: \x1B[31mMat.max\x1B[0m`,
       );
@@ -75,7 +75,7 @@ evaluating: \x1B[31mMat.max\x1B[0m`,
           }.sub.more.result
         `,
         `ReferenceError: Couldn't find the function or map to execute.
-"datu.toString" is not in scope.
+"datu.toString" is not in scope or is undefined.
 Perhaps you intended one of these: data, date
 evaluating: \x1B[31mdatu.toString\x1B[0m
     at line 7, column 25`,
@@ -89,7 +89,7 @@ evaluating: \x1B[31mdatu.toString\x1B[0m
       await assertError(
         `index.orj(1, 2, 3)`,
         `ReferenceError: Couldn't find the function or map to execute.
-"index.orj" is not in scope.
+"index.orj" is not in scope or is undefined.
 Perhaps you intended: index.ori
 evaluating: \x1B[31mindex.orj\x1B[0m`,
         { parent },
@@ -100,7 +100,7 @@ evaluating: \x1B[31mindex.orj\x1B[0m`,
       await assertError(
         `((userName) => userNme.toString())("Alice")`,
         `ReferenceError: Couldn't find the function or map to execute.
-"userNme.toString" is not in scope.
+"userNme.toString" is not in scope or is undefined.
 Perhaps you intended: userName
 evaluating: \x1B[31muserNme.toString\x1B[0m`,
       );
@@ -110,7 +110,7 @@ evaluating: \x1B[31muserNme.toString\x1B[0m`,
       await assertError(
         `(1+2).toString()`,
         `ReferenceError: Tried to get a property of something that doesn't exist.
-"1+2" is not in scope.
+"1+2" is not in scope or is undefined.
 If you intended a math operation, Origami requires spaces around the operator: "1 + 2"
 evaluating: \x1B[31m1+2\x1B[0m`,
       );
@@ -139,17 +139,16 @@ evaluating: \x1B[31mperformance.html\x1B[0m`,
     });
 
     test("suggests angle brackets for accidental local key", async () => {
-      // code with error: [ops.property, [[ops.inherited, 0], "posts"], ".ori"]
+      // code with error: [ops.property, [[ops.param, 0], [ops.literal, "posts"]], ".ori"]
       await assertError(
-        `{
-        posts: {}
+        `((posts) => {
         index.html: posts.ori()
-      }`,
+      })({ a: 1 })`,
         `ReferenceError: Couldn't find the function or map to execute.
-"posts.ori" looks like a file reference, but is matching the local object property "posts".
+"posts.ori" looks like a file reference, but is matching the local parameter "posts".
 If you intended to reference a file, use angle brackets: <posts.ori>
 evaluating: \x1B[31mposts.ori\x1B[0m
-    at line 3, column 21`,
+    at line 2, column 21`,
       );
     });
 
@@ -161,21 +160,6 @@ evaluating: \x1B[31mposts.ori\x1B[0m
 "posts.ori" looks like a file reference, but is matching the local parameter "posts".
 If you intended to reference a file, use angle brackets: <posts.ori>
 evaluating: \x1B[31mposts.ori\x1B[0m`,
-      );
-    });
-
-    test("suggests angle brackets for property of accidental local key", async () => {
-      // code with error: [ops.property, [[ops.inherited, 0], "posts"], "md"]
-      await assertError(
-        `{
-        posts: {}
-        index.html: (posts.md).toString()
-      }`,
-        `ReferenceError: Tried to get a property of something that doesn't exist.
-"posts.md" looks like a file reference, but is matching the local object property "posts".
-If you intended to reference a file, use angle brackets: <posts.md>
-evaluating: \x1B[31mposts.md\x1B[0m
-    at line 3, column 22`,
       );
     });
 
@@ -201,7 +185,7 @@ evaluating: \x1B[31m(post1/totle)\x1B[0m`,
       await assertError(
         `repeat(3, "hi")`,
         `ReferenceError: Couldn't find the function or map to execute.
-"repeat" is not in scope.
+"repeat" is not in scope or is undefined.
 Perhaps you intended: Origami.repeat
 evaluating: \x1B[31mrepeat\x1B[0m`,
       );

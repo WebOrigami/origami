@@ -52,7 +52,7 @@ export default async function explainReferenceError(code, context) {
   key = trailingSlash.remove(key);
 
   // Baseline message
-  let message = `"${key}" is not in scope.`;
+  let message = `"${key}" is not in scope or is undefined.`;
 
   // Various explainers can add suggestions
   const explainers = [
