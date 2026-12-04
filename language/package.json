@@ -19,9 +19,11 @@
   },
   "scripts": {
     "build": "peggy --allowed-start-rules=\"*\" --format es src/compiler/origami.pegjs --output src/compiler/parse.js",
+    "build2": "peggy --allowed-start-rules=\"*\" --format es src/compiler2/origami2.pegjs --output src/compiler2/parse2.js",
     "buildTests": "node ./test/generator/generateTests.js",
     "prepublishOnly": "npm run build",
     "test": "node --test --test-reporter=spec",
+    "test2": "node --test --test-reporter=spec ./test/compiler2/**/*.test.js",
     "typecheck": "tsc"
   }
 }
