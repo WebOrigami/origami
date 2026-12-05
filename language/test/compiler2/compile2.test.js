@@ -4,11 +4,21 @@ import { expression } from "../../src/compiler2/compile2.js";
 import * as ops from "../../src/runtime/ops.js";
 
 describe("compile2", () => {
-  describe("expression", () => {
+  describe("literals", () => {
     test("simple decimal literal", () => {
       return assertCompile("42", 42);
     });
 
+    test("zero", () => {
+      return assertCompile("0", 0);
+    });
+
+    test("large numbers", () => {
+      return assertCompile("999999999", 999999999);
+    });
+  });
+
+  describe("addition", () => {
     test("addition of two literals", () => {
       return assertCompile("2 + 3", 5);
     });
@@ -20,13 +30,29 @@ describe("compile2", () => {
     test("nested addition (left associative)", () => {
       return assertCompile("1 + 2 + 3", 6);
     });
+  });
 
-    test("zero", () => {
-      return assertCompile("0", 0);
+  describe("multiplication", () => {
+    test("simple multiplication", () => {
+      return assertCompile("2 * 3", 6);
     });
 
-    test("large numbers", () => {
-      return assertCompile("999999999", 999999999);
+    test("multiplication with multiple digits", () => {
+      return assertCompile("42 * 100", 4200);
+    });
+
+    test("nested multiplication (left associative)", () => {
+      return assertCompile("2 * 3 * 4", 24);
+    });
+  });
+
+  describe("operator precedence", () => {
+    test("respects operator precedence (multiplication before addition)", () => {
+      return assertCompile("2 + 3 * 4", 14);
+    });
+
+    test("mixed operators with precedence", () => {
+      return assertCompile("1 + 2 * 3 + 4", 11);
     });
   });
 

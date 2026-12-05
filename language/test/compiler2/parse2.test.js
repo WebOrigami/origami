@@ -57,6 +57,112 @@ describe("parse2", () => {
     });
   });
 
+  describe("MultiplicativeExpression", () => {
+    test("multiplication with spaces", () => {
+      assertParseExpression("2 * 3", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "Literal",
+          value: 2,
+          raw: "2",
+        },
+        right: {
+          type: "Literal",
+          value: 3,
+          raw: "3",
+        },
+      });
+    });
+
+    test("multiplication with multiple digits", () => {
+      assertParseExpression("42 * 100", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "Literal",
+          value: 42,
+          raw: "42",
+        },
+        right: {
+          type: "Literal",
+          value: 100,
+          raw: "100",
+        },
+      });
+    });
+
+    test("requires space before *", () => {
+      assert.throws(() => {
+        parseExpression("2* 3");
+      });
+    });
+
+    test("requires space after *", () => {
+      assert.throws(() => {
+        parseExpression("2 *3");
+      });
+    });
+
+    test("requires spaces around *", () => {
+      assert.throws(() => {
+        parseExpression("2*3");
+      });
+    });
+
+    test("respects operator precedence (multiplication before addition)", () => {
+      assertParseExpression("2 + 3 * 4", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: {
+          type: "Literal",
+          value: 2,
+          raw: "2",
+        },
+        right: {
+          type: "BinaryExpression",
+          operator: "*",
+          left: {
+            type: "Literal",
+            value: 3,
+            raw: "3",
+          },
+          right: {
+            type: "Literal",
+            value: 4,
+            raw: "4",
+          },
+        },
+      });
+    });
+
+    test("nested multiplication (left associative)", () => {
+      assertParseExpression("2 * 3 * 4", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "BinaryExpression",
+          operator: "*",
+          left: {
+            type: "Literal",
+            value: 2,
+            raw: "2",
+          },
+          right: {
+            type: "Literal",
+            value: 3,
+            raw: "3",
+          },
+        },
+        right: {
+          type: "Literal",
+          value: 4,
+          raw: "4",
+        },
+      });
+    });
+  });
+
   describe("DecimalIntegerLiteral", () => {
     test("single digit", () => {
       assertParseExpression("5", {

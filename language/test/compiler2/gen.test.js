@@ -129,6 +129,106 @@ describe("code generator", () => {
     });
   });
 
+  describe("MultiplicativeExpression", () => {
+    test("generates multiplication of two literals", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "*",
+          left: {
+            type: "Literal",
+            value: 2,
+            raw: "2",
+          },
+          right: {
+            type: "Literal",
+            value: 3,
+            raw: "3",
+          },
+        },
+        [ops.multiplication, 2, 3],
+      );
+    });
+
+    test("generates multiplication with multiple digit operands", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "*",
+          left: {
+            type: "Literal",
+            value: 42,
+            raw: "42",
+          },
+          right: {
+            type: "Literal",
+            value: 100,
+            raw: "100",
+          },
+        },
+        [ops.multiplication, 42, 100],
+      );
+    });
+
+    test("generates nested multiplication (left associative)", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "*",
+          left: {
+            type: "BinaryExpression",
+            operator: "*",
+            left: {
+              type: "Literal",
+              value: 2,
+              raw: "2",
+            },
+            right: {
+              type: "Literal",
+              value: 3,
+              raw: "3",
+            },
+          },
+          right: {
+            type: "Literal",
+            value: 4,
+            raw: "4",
+          },
+        },
+        [ops.multiplication, [ops.multiplication, 2, 3], 4],
+      );
+    });
+
+    test("generates mixed addition and multiplication (respects precedence)", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "+",
+          left: {
+            type: "Literal",
+            value: 2,
+            raw: "2",
+          },
+          right: {
+            type: "BinaryExpression",
+            operator: "*",
+            left: {
+              type: "Literal",
+              value: 3,
+              raw: "3",
+            },
+            right: {
+              type: "Literal",
+              value: 4,
+              raw: "4",
+            },
+          },
+        },
+        [ops.addition, 2, [ops.multiplication, 3, 4]],
+      );
+    });
+  });
+
   describe("error handling", () => {
     test("rejects unknown node types", () => {
       assert.throws(() => {
