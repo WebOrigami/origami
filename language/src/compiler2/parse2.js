@@ -14,7 +14,6 @@
 // @ts-nocheck
 //
 
-
 class peg$SyntaxError extends SyntaxError {
   constructor(message, expected, found, location) {
     super(message);

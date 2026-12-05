@@ -8,7 +8,6 @@
 //
 // @ts-nocheck
 //
-
 }}
 
 // Optional whitespace (zero or more spaces)

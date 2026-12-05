@@ -21,7 +21,6 @@ export const REFERENCE_SCOPE = 4;
  * - Resolve global references to the globals object
  * - Resolve other references to external values
  * - Determine whether x.y is a file name or property access
- * - Determine whether x/y is a file path or division operation
  *
  * @typedef {import("./parserHelpers.js").AnnotatedCode} AnnotatedCode
  * @typedef {import("./parserHelpers.js").Code} Code
