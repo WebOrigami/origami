@@ -186,7 +186,7 @@ function peg$parse(input, options) {
 
   function peg$f0(left, rest) {
     let result = left;
-    for (const [, , , right] of rest) {
+    for (const right of rest) {
       result = {
         type: "BinaryExpression",
         operator: "+",
@@ -397,8 +397,7 @@ function peg$parse(input, options) {
             if (s6 !== peg$FAILED) {
               s7 = peg$parseDecimalIntegerLiteral();
               if (s7 !== peg$FAILED) {
-                s4 = [s4, s5, s6, s7];
-                s3 = s4;
+                s3 = s7;
               } else {
                 peg$currPos = s3;
                 s3 = peg$FAILED;

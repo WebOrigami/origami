@@ -13,9 +13,9 @@
 
 // Additive expressions: binary + with required spaces (left-associative)
 AdditiveExpression
-  = left:Primary rest:(space "+" space Primary)* {
+  = left:Primary rest:(space "+" space @Primary)* {
       let result = left;
-      for (const [, , , right] of rest) {
+      for (const right of rest) {
         result = {
           type: "BinaryExpression",
           operator: "+",
