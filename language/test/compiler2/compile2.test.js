@@ -217,6 +217,28 @@ describe("compile2", () => {
     });
   });
 
+  describe("unary operator spacing", () => {
+    test("unary minus without space", () => {
+      return assertCompile("-42", -42);
+    });
+
+    test("unary plus without space", () => {
+      return assertCompile("+42", 42);
+    });
+
+    test("double negation without spaces", () => {
+      return assertCompile("--5", 5);
+    });
+
+    test("mixed unary operators without spaces", () => {
+      return assertCompile("-+5", -5);
+    });
+
+    test("unary minus with complex expression (no space)", () => {
+      return assertCompile("-2 * 3", -6);
+    });
+  });
+
   describe("subtraction", () => {
     test("simple subtraction", () => {
       return assertCompile("42 - 10", 32);

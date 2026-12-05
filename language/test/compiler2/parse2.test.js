@@ -333,8 +333,16 @@ describe("parse2", () => {
   });
 
   describe("UnaryExpression", () => {
-    test("unary minus on literal", () => {
+    test("unary minus on literal with space", () => {
       assertParseExpression("- 42", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary minus on literal without space", () => {
+      assertParseExpression("-42", {
         type: "UnaryExpression",
         operator: "-",
         argument: { type: "Literal", value: 42, raw: "42" },
@@ -354,8 +362,20 @@ describe("parse2", () => {
       });
     });
 
-    test("double negation", () => {
+    test("double negation with spaces", () => {
       assertParseExpression("- - 5", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+      });
+    });
+
+    test("double negation without spaces", () => {
+      assertParseExpression("--5", {
         type: "UnaryExpression",
         operator: "-",
         argument: {
@@ -392,8 +412,16 @@ describe("parse2", () => {
       });
     });
 
-    test("unary plus on literal", () => {
+    test("unary plus on literal with space", () => {
       assertParseExpression("+ 42", {
+        type: "UnaryExpression",
+        operator: "+",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary plus on literal without space", () => {
+      assertParseExpression("+42", {
         type: "UnaryExpression",
         operator: "+",
         argument: { type: "Literal", value: 42, raw: "42" },
@@ -413,7 +441,7 @@ describe("parse2", () => {
       });
     });
 
-    test("mixed unary operators", () => {
+    test("mixed unary operators with spaces", () => {
       assertParseExpression("- + 5", {
         type: "UnaryExpression",
         operator: "-",
@@ -422,6 +450,52 @@ describe("parse2", () => {
           operator: "+",
           argument: { type: "Literal", value: 5, raw: "5" },
         },
+      });
+    });
+
+    test("mixed unary operators without spaces", () => {
+      assertParseExpression("-+5", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: {
+          type: "UnaryExpression",
+          operator: "+",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+      });
+    });
+  });
+
+  describe("unary operator spacing", () => {
+    test("unary minus with various spacing", () => {
+      assertParseExpression("-42", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary plus with various spacing", () => {
+      assertParseExpression("+42", {
+        type: "UnaryExpression",
+        operator: "+",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary minus with tab", () => {
+      assertParseExpression("-\t42", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary minus with newline", () => {
+      assertParseExpression("-\n42", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: 42, raw: "42" },
       });
     });
   });

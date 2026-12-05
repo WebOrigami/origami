@@ -175,7 +175,6 @@ function peg$parse(input, options) {
     Literal: peg$parseLiteral,
     MultiplicativeExpression: peg$parseMultiplicativeExpression,
     MultiplicativeOperator: peg$parseMultiplicativeOperator,
-    Primary: peg$parsePrimary,
     PrimaryExpression: peg$parsePrimaryExpression,
     space: peg$parsespace,
     UnaryExpression: peg$parseUnaryExpression,
@@ -611,14 +610,6 @@ function peg$parse(input, options) {
     return s0;
   }
 
-  function peg$parsePrimary() {
-    let s0;
-
-    s0 = peg$parsePrimaryExpression();
-
-    return s0;
-  }
-
   function peg$parsePrimaryExpression() {
     let s0, s1, s2, s3, s4, s5;
 
@@ -685,16 +676,11 @@ function peg$parse(input, options) {
     s0 = peg$currPos;
     s1 = peg$parseUnaryOperator();
     if (s1 !== peg$FAILED) {
-      s2 = peg$parsespace();
-      if (s2 !== peg$FAILED) {
-        s3 = peg$parseUnaryExpression();
-        if (s3 !== peg$FAILED) {
-          peg$savedPos = s0;
-          s0 = peg$f5(s1, s3);
-        } else {
-          peg$currPos = s0;
-          s0 = peg$FAILED;
-        }
+      s2 = peg$parse__();
+      s3 = peg$parseUnaryExpression();
+      if (s3 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f5(s1, s3);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -803,7 +789,6 @@ const peg$allowedStartRules = [
   "Literal",
   "MultiplicativeExpression",
   "MultiplicativeOperator",
-  "Primary",
   "PrimaryExpression",
   "space",
   "UnaryExpression",

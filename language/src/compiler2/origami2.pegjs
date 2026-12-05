@@ -83,10 +83,6 @@ MultiplicativeOperator
   = "*"
   / "/"
 
-// Primary expressions: literals or parenthesized expressions
-Primary
-  = PrimaryExpression
-
 // Primary expressions (literals or grouped expressions)
 PrimaryExpression
   = Literal
@@ -98,16 +94,15 @@ space
   
 // Unary expressions: prefix operators (right-associative)
 UnaryExpression
-  = operator:UnaryOperator space argument:UnaryExpression {
+  = operator:UnaryOperator __ argument:UnaryExpression {
       return { type: "UnaryExpression", operator, argument };
     }
-  / Primary
+  / PrimaryExpression
 
 // Unary operators: + and -
 UnaryOperator
   = "+"
   / "-"
-
 
 whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
