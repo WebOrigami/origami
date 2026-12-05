@@ -62,20 +62,26 @@ Expression
 Literal
   = DecimalIntegerLiteral
 
-// Multiplicative expressions: binary * (left-associative)
+// Multiplicative expressions: binary * and / (left-associative)
 MultiplicativeExpression
-  = left:UnaryExpression rest:(space "*" space @UnaryExpression)* {
+  = left:UnaryExpression rest:(space operator:MultiplicativeOperator space right:UnaryExpression {
+      return { operator, right };
+    })* {
       let result = left;
-      for (const right of rest) {
+      for (const { operator, right } of rest) {
         result = {
           type: "BinaryExpression",
-          operator: "*",
+          operator,
           left: result,
           right
         };
       }
       return result;
     }
+
+MultiplicativeOperator
+  = "*"
+  / "/"
 
 // Primary expressions: literals or parenthesized expressions
 Primary
@@ -92,12 +98,8 @@ space
   
 // Unary expressions: prefix operators (right-associative)
 UnaryExpression
-  = operator:UnaryOperator space arg:UnaryExpression {
-      return {
-        type: "UnaryExpression",
-        operator,
-        argument: arg
-      };
+  = operator:UnaryOperator space argument:UnaryExpression {
+      return { type: "UnaryExpression", operator, argument };
     }
   / Primary
 

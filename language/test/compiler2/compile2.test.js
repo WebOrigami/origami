@@ -46,6 +46,24 @@ describe("compile2", () => {
     });
   });
 
+  describe("division", () => {
+    test("simple division", () => {
+      return assertCompile("6 / 2", 3);
+    });
+
+    test("division with multiple digits", () => {
+      return assertCompile("100 / 10", 10);
+    });
+
+    test("chained division (left associative)", () => {
+      return assertCompile("24 / 2 / 3", 4);
+    });
+
+    test("mixed multiplication and division (left-to-right)", () => {
+      return assertCompile("20 * 3 / 2", 30);
+    });
+  });
+
   describe("operator precedence", () => {
     test("respects operator precedence (multiplication before addition)", () => {
       return assertCompile("2 + 3 * 4", 14);
@@ -93,7 +111,7 @@ describe("compile2", () => {
 
     test("rejects unsupported operators", () => {
       assert.throws(() => {
-        expression("2 / 3");
+        expression("2 % 3");
       });
     });
 

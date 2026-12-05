@@ -34,6 +34,7 @@ const generators = {
       "+": ops.addition,
       "-": ops.subtraction,
       "*": ops.multiplication,
+      "/": ops.division,
     };
     const binaryOp = binaryOps[operator];
     if (!binaryOp) {

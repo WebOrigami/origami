@@ -105,6 +105,56 @@ describe("parse2", () => {
         right: { type: "Literal", value: 4, raw: "4" },
       });
     });
+
+    test("division with spaces", () => {
+      assertParseExpression("6 / 2", {
+        type: "BinaryExpression",
+        operator: "/",
+        left: { type: "Literal", value: 6, raw: "6" },
+        right: { type: "Literal", value: 2, raw: "2" },
+      });
+    });
+
+    test("division with multiple digits", () => {
+      assertParseExpression("100 / 10", {
+        type: "BinaryExpression",
+        operator: "/",
+        left: { type: "Literal", value: 100, raw: "100" },
+        right: { type: "Literal", value: 10, raw: "10" },
+      });
+    });
+
+    test("chained division (left associative)", () => {
+      assertParseExpression("24 / 2 / 3", {
+        type: "BinaryExpression",
+        operator: "/",
+        left: {
+          type: "BinaryExpression",
+          operator: "/",
+          left: { type: "Literal", value: 24, raw: "24" },
+          right: { type: "Literal", value: 2, raw: "2" },
+        },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("requires space before /", () => {
+      assert.throws(() => {
+        parseExpression("6/ 2");
+      });
+    });
+
+    test("requires space after /", () => {
+      assert.throws(() => {
+        parseExpression("6 /2");
+      });
+    });
+
+    test("requires spaces around /", () => {
+      assert.throws(() => {
+        parseExpression("6/2");
+      });
+    });
   });
 
   describe("DecimalIntegerLiteral", () => {
