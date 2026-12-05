@@ -8,7 +8,8 @@
     "url": "git://github.com/WebOrigami/origami.git"
   },
   "bin": {
-    "ori": "src/cli/cli.js"
+    "ori": "src/cli/cli.js",
+    "ori2": "src/cli/cli2.js"
   },
   "main": "./main.js",
   "types": "./index.ts",
