@@ -165,6 +165,7 @@ function peg$parse(input, options) {
   const peg$source = options.grammarSource;
 
   const peg$startRuleFunctions = {
+    __: peg$parse__,
     AdditiveExpression: peg$parseAdditiveExpression,
     DecimalDigit: peg$parseDecimalDigit,
     DecimalIntegerLiteral: peg$parseDecimalIntegerLiteral,
@@ -173,19 +174,24 @@ function peg$parse(input, options) {
     Literal: peg$parseLiteral,
     MultiplicativeExpression: peg$parseMultiplicativeExpression,
     Primary: peg$parsePrimary,
+    PrimaryExpression: peg$parsePrimaryExpression,
     space: peg$parsespace,
+    whitespaceChar: peg$parsewhitespaceChar,
   };
-  let peg$startRuleFunction = peg$parseAdditiveExpression;
+  let peg$startRuleFunction = peg$parse__;
 
   const peg$c0 = "+";
   const peg$c1 = "*";
-  const peg$c2 = " ";
+  const peg$c2 = "(";
+  const peg$c3 = ")";
 
 
   const peg$e0 = peg$literalExpectation("+", false);
   const peg$e1 = peg$classExpectation([["0", "9"]], false, false, false);
   const peg$e2 = peg$literalExpectation("*", false);
-  const peg$e3 = peg$literalExpectation(" ", false);
+  const peg$e3 = peg$literalExpectation("(", false);
+  const peg$e4 = peg$literalExpectation(")", false);
+  const peg$e5 = peg$anyExpectation();
 
   function peg$f0(left, rest) {
     let result = left;
@@ -218,6 +224,8 @@ function peg$parse(input, options) {
     }
     return result;
   }
+  function peg$f3(char) {    return /\s/.test(char);  }
+  function peg$f4(char) {    return char;  }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
   const peg$posDetailsCache = [{ line: 1, column: 1 }];
@@ -389,6 +397,19 @@ function peg$parse(input, options) {
     );
   }
 
+  function peg$parse__() {
+    let s0, s1;
+
+    s0 = [];
+    for (;;) {
+      s1 = peg$parsewhitespaceChar();
+      if (s1 === peg$FAILED) { break; }
+      s0.push(s1);
+    }
+
+    return s0;
+  }
+
   function peg$parseAdditiveExpression() {
     let s0, s1, s2, s3, s4, s5, s6, s7;
 
@@ -512,7 +533,7 @@ function peg$parse(input, options) {
     let s0, s1, s2, s3, s4, s5, s6, s7;
 
     s0 = peg$currPos;
-    s1 = peg$parseDecimalIntegerLiteral();
+    s1 = peg$parsePrimaryExpression();
     if (s1 !== peg$FAILED) {
       s2 = [];
       for (;;) {
@@ -529,7 +550,7 @@ function peg$parse(input, options) {
           if (s5 !== peg$FAILED) {
             s6 = peg$parsespace();
             if (s6 !== peg$FAILED) {
-              s7 = peg$parseDecimalIntegerLiteral();
+              s7 = peg$parsePrimaryExpression();
               if (s7 !== peg$FAILED) {
                 s3 = s7;
               } else {
@@ -564,7 +585,51 @@ function peg$parse(input, options) {
   function peg$parsePrimary() {
     let s0;
 
+    s0 = peg$parsePrimaryExpression();
+
+    return s0;
+  }
+
+  function peg$parsePrimaryExpression() {
+    let s0, s1, s2, s3, s4, s5;
+
     s0 = peg$parseDecimalIntegerLiteral();
+    if (s0 === peg$FAILED) {
+      s0 = peg$currPos;
+      if (input.charCodeAt(peg$currPos) === 40) {
+        s1 = peg$c2;
+        peg$currPos++;
+      } else {
+        s1 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e3); }
+      }
+      if (s1 !== peg$FAILED) {
+        s2 = peg$parse__();
+        s3 = peg$parseAdditiveExpression();
+        if (s3 !== peg$FAILED) {
+          s4 = peg$parse__();
+          if (input.charCodeAt(peg$currPos) === 41) {
+            s5 = peg$c3;
+            peg$currPos++;
+          } else {
+            s5 = peg$FAILED;
+            if (peg$silentFails === 0) { peg$fail(peg$e4); }
+          }
+          if (s5 !== peg$FAILED) {
+            s0 = s3;
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    }
 
     return s0;
   }
@@ -574,17 +639,45 @@ function peg$parse(input, options) {
 
     s0 = [];
     for (;;) {
-      if (input.charCodeAt(peg$currPos) === 32) {
-        s1 = peg$c2;
-        peg$currPos++;
-      } else {
-        s1 = peg$FAILED;
-        if (peg$silentFails === 0) { peg$fail(peg$e3); }
-      }
+      s1 = peg$parsewhitespaceChar();
       if (s1 === peg$FAILED) { break; }
       s0.push(s1);
     }
     if (s0.length < 1) {
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parsewhitespaceChar() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    if (input.length > peg$currPos) {
+      s1 = input.charAt(peg$currPos);
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e5); }
+    }
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = peg$currPos;
+      s2 = peg$f3(s1);
+      if (s2) {
+        s2 = undefined;
+      } else {
+        s2 = peg$FAILED;
+      }
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f4(s1);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
       s0 = peg$FAILED;
     }
 
@@ -626,6 +719,7 @@ function peg$parse(input, options) {
 }
 
 const peg$allowedStartRules = [
+  "__",
   "AdditiveExpression",
   "DecimalDigit",
   "DecimalIntegerLiteral",
@@ -634,7 +728,9 @@ const peg$allowedStartRules = [
   "Literal",
   "MultiplicativeExpression",
   "Primary",
-  "space"
+  "PrimaryExpression",
+  "space",
+  "whitespaceChar"
 ];
 
 export {

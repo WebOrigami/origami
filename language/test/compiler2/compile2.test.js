@@ -56,6 +56,28 @@ describe("compile2", () => {
     });
   });
 
+  describe("parenthesized expressions", () => {
+    test("simple parenthesized literal", () => {
+      return assertCompile("(42)", 42);
+    });
+
+    test("parenthesized addition", () => {
+      return assertCompile("(2 + 3)", 5);
+    });
+
+    test("parentheses override precedence (addition before multiplication)", () => {
+      return assertCompile("(2 + 3) * 4", 20);
+    });
+
+    test("nested parentheses", () => {
+      return assertCompile("((42))", 42);
+    });
+
+    test("complex expression with multiple parenthesized groups", () => {
+      return assertCompile("(1 + 2) * (3 + 4)", 21);
+    });
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {

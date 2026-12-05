@@ -214,6 +214,165 @@ describe("parse2", () => {
       });
     });
   });
+
+  describe("parenthesized expressions", () => {
+    test("simple parenthesized literal", () => {
+      assertParseExpression("( 42 )", {
+        type: "Literal",
+        value: 42,
+        raw: "42",
+      });
+    });
+
+    test("parenthesized addition", () => {
+      assertParseExpression("( 2 + 3 )", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: {
+          type: "Literal",
+          value: 2,
+          raw: "2",
+        },
+        right: {
+          type: "Literal",
+          value: 3,
+          raw: "3",
+        },
+      });
+    });
+
+    test("parentheses affect precedence (addition before multiplication)", () => {
+      assertParseExpression("( 2 + 3 ) * 4", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "BinaryExpression",
+          operator: "+",
+          left: {
+            type: "Literal",
+            value: 2,
+            raw: "2",
+          },
+          right: {
+            type: "Literal",
+            value: 3,
+            raw: "3",
+          },
+        },
+        right: {
+          type: "Literal",
+          value: 4,
+          raw: "4",
+        },
+      });
+    });
+
+    test("nested parentheses", () => {
+      assertParseExpression("( ( 42 ) )", {
+        type: "Literal",
+        value: 42,
+        raw: "42",
+      });
+    });
+
+    test("complex expression with multiple parenthesized groups", () => {
+      assertParseExpression("( 1 + 2 ) * ( 3 + 4 )", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "BinaryExpression",
+          operator: "+",
+          left: {
+            type: "Literal",
+            value: 1,
+            raw: "1",
+          },
+          right: {
+            type: "Literal",
+            value: 2,
+            raw: "2",
+          },
+        },
+        right: {
+          type: "BinaryExpression",
+          operator: "+",
+          left: {
+            type: "Literal",
+            value: 3,
+            raw: "3",
+          },
+          right: {
+            type: "Literal",
+            value: 4,
+            raw: "4",
+          },
+        },
+      });
+    });
+  });
+
+  describe("whitespace handling", () => {
+    test("space character", () => {
+      assertParseExpression("2 + 3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("tab character", () => {
+      assertParseExpression("2\t+\t3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("newline character", () => {
+      assertParseExpression("2\n+\n3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("carriage return character", () => {
+      assertParseExpression("2\r+\r3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("mixed whitespace types", () => {
+      assertParseExpression("2 \t\n + \r 3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("no whitespace inside parentheses", () => {
+      assertParseExpression("(42)", {
+        type: "Literal",
+        value: 42,
+        raw: "42",
+      });
+    });
+
+    test("various whitespace inside parentheses", () => {
+      assertParseExpression("(\t\n42\r )", {
+        type: "Literal",
+        value: 42,
+        raw: "42",
+      });
+    });
+  });
 });
 
 function parseExpression(source) {

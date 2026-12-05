@@ -11,7 +11,11 @@
 
 }}
 
-// Additive expressions: binary + with required spaces (left-associative)
+// Optional whitespace (zero or more spaces)
+__
+  = whitespaceChar*
+
+// Additive expressions: binary + (left-associative)
 AdditiveExpression
   = left:MultiplicativeExpression rest:(space "+" space @MultiplicativeExpression)* {
       let result = left;
@@ -52,7 +56,7 @@ Expression
 Literal
   = DecimalIntegerLiteral
 
-// Multiplicative expressions: binary * with required spaces (left-associative)
+// Multiplicative expressions: binary * (left-associative)
 MultiplicativeExpression
   = left:Primary rest:(space "*" space @Primary)* {
       let result = left;
@@ -67,10 +71,20 @@ MultiplicativeExpression
       return result;
     }
 
-// Primary expressions (for now just literals)
+// Primary expressions: literals or parenthesized expressions
 Primary
-  = Literal
+  = PrimaryExpression
 
-// Required whitespace (at least one space)
+// Primary expressions (literals or grouped expressions)
+PrimaryExpression
+  = Literal
+  / "(" __ @Expression __ ")"
+
+// Required whitespace
 space
-  = " "+
+  = whitespaceChar+
+
+whitespaceChar
+  // JavaScript considers a large number of characters whitespace so we use the
+  // `/s` definition to avoid missing any.
+  = char:. &{ return /\s/.test(char); } { return char; }
