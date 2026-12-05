@@ -30,21 +30,36 @@ export default function gen(node) {
 const generators = {
   BinaryExpression(node) {
     const { operator, left, right } = node;
-    if (operator === "+") {
-      const leftCode = gen(left);
-      const rightCode = gen(right);
-      return [ops.addition, leftCode, rightCode];
-    } else if (operator === "*") {
-      const leftCode = gen(left);
-      const rightCode = gen(right);
-      return [ops.multiplication, leftCode, rightCode];
-    } else {
+    const binaryOps = {
+      "+": ops.addition,
+      "-": ops.subtraction,
+      "*": ops.multiplication,
+    };
+    const binaryOp = binaryOps[operator];
+    if (!binaryOp) {
       throw new Error(`Unsupported binary operator: ${operator}`);
     }
+    const leftCode = gen(left);
+    const rightCode = gen(right);
+    return [binaryOp, leftCode, rightCode];
   },
 
   Literal(node) {
     const { value } = node;
     return value;
+  },
+
+  UnaryExpression(node) {
+    const { operator, argument } = node;
+    const unaryOps = {
+      "+": ops.unaryPlus,
+      "-": ops.unaryMinus,
+    };
+    const unaryOp = unaryOps[operator];
+    if (!unaryOp) {
+      throw new Error(`Unsupported unary operator: ${operator}`);
+    }
+    const argCode = gen(argument);
+    return [unaryOp, argCode];
   },
 };

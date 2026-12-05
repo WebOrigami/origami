@@ -6,36 +6,15 @@ import * as ops from "../../src/runtime/ops.js";
 describe("code generator", () => {
   describe("DecimalIntegerLiteral", () => {
     test("generates a single digit", () => {
-      assertGenerate(
-        {
-          type: "Literal",
-          value: 5,
-          raw: "5",
-        },
-        5,
-      );
+      assertGenerate({ type: "Literal", value: 5, raw: "5" }, 5);
     });
 
     test("generates multiple digits", () => {
-      assertGenerate(
-        {
-          type: "Literal",
-          value: 42,
-          raw: "42",
-        },
-        42,
-      );
+      assertGenerate({ type: "Literal", value: 42, raw: "42" }, 42);
     });
 
     test("generates zero", () => {
-      assertGenerate(
-        {
-          type: "Literal",
-          value: 0,
-          raw: "0",
-        },
-        0,
-      );
+      assertGenerate({ type: "Literal", value: 0, raw: "0" }, 0);
     });
   });
 
@@ -45,16 +24,8 @@ describe("code generator", () => {
         {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
-          right: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
+          left: { type: "Literal", value: 2, raw: "2" },
+          right: { type: "Literal", value: 3, raw: "3" },
         },
         [ops.addition, 2, 3],
       );
@@ -65,16 +36,8 @@ describe("code generator", () => {
         {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 42,
-            raw: "42",
-          },
-          right: {
-            type: "Literal",
-            value: 100,
-            raw: "100",
-          },
+          left: { type: "Literal", value: 42, raw: "42" },
+          right: { type: "Literal", value: 100, raw: "100" },
         },
         [ops.addition, 42, 100],
       );
@@ -113,17 +76,9 @@ describe("code generator", () => {
       assert.throws(() => {
         gen({
           type: "BinaryExpression",
-          operator: "-",
-          left: {
-            type: "Literal",
-            value: 5,
-            raw: "5",
-          },
-          right: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
+          operator: "/",
+          left: { type: "Literal", value: 5, raw: "5" },
+          right: { type: "Literal", value: 3, raw: "3" },
         });
       }, /Unsupported binary operator/);
     });
@@ -135,16 +90,8 @@ describe("code generator", () => {
         {
           type: "BinaryExpression",
           operator: "*",
-          left: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
-          right: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
+          left: { type: "Literal", value: 2, raw: "2" },
+          right: { type: "Literal", value: 3, raw: "3" },
         },
         [ops.multiplication, 2, 3],
       );
@@ -155,16 +102,8 @@ describe("code generator", () => {
         {
           type: "BinaryExpression",
           operator: "*",
-          left: {
-            type: "Literal",
-            value: 42,
-            raw: "42",
-          },
-          right: {
-            type: "Literal",
-            value: 100,
-            raw: "100",
-          },
+          left: { type: "Literal", value: 42, raw: "42" },
+          right: { type: "Literal", value: 100, raw: "100" },
         },
         [ops.multiplication, 42, 100],
       );
@@ -204,24 +143,12 @@ describe("code generator", () => {
         {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
+          left: { type: "Literal", value: 2, raw: "2" },
           right: {
             type: "BinaryExpression",
             operator: "*",
-            left: {
-              type: "Literal",
-              value: 3,
-              raw: "3",
-            },
-            right: {
-              type: "Literal",
-              value: 4,
-              raw: "4",
-            },
+            left: { type: "Literal", value: 3, raw: "3" },
+            right: { type: "Literal", value: 4, raw: "4" },
           },
         },
         [ops.addition, 2, [ops.multiplication, 3, 4]],
@@ -254,6 +181,150 @@ describe("code generator", () => {
       assert.throws(() => {
         gen("string");
       }, /Expected an AST node/);
+    });
+  });
+
+  describe("UnaryExpression", () => {
+    test("generates unary minus on literal", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+        [ops.unaryMinus, 5],
+      );
+    });
+
+    test("generates unary minus on binary expression", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Literal", value: 2, raw: "2" },
+            right: { type: "Literal", value: 3, raw: "3" },
+          },
+        },
+        [ops.unaryMinus, [ops.addition, 2, 3]],
+      );
+    });
+
+    test("generates double negation", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: {
+            type: "UnaryExpression",
+            operator: "-",
+            argument: { type: "Literal", value: 7, raw: "7" },
+          },
+        },
+        [ops.unaryMinus, [ops.unaryMinus, 7]],
+      );
+    });
+
+    test("rejects unsupported unary operators", () => {
+      assert.throws(() => {
+        gen({
+          type: "UnaryExpression",
+          operator: "!",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        });
+      }, /Unsupported unary operator/);
+    });
+
+    test("generates unary plus on literal", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "+",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+        [ops.unaryPlus, 5],
+      );
+    });
+
+    test("generates unary plus on binary expression", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "+",
+          argument: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Literal", value: 2, raw: "2" },
+            right: { type: "Literal", value: 3, raw: "3" },
+          },
+        },
+        [ops.unaryPlus, [ops.addition, 2, 3]],
+      );
+    });
+
+    test("generates mixed unary operators", () => {
+      assertGenerate(
+        {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: {
+            type: "UnaryExpression",
+            operator: "+",
+            argument: { type: "Literal", value: 7, raw: "7" },
+          },
+        },
+        [ops.unaryMinus, [ops.unaryPlus, 7]],
+      );
+    });
+  });
+
+  describe("subtraction", () => {
+    test("generates subtraction of two literals", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "-",
+          left: { type: "Literal", value: 10, raw: "10" },
+          right: { type: "Literal", value: 3, raw: "3" },
+        },
+        [ops.subtraction, 10, 3],
+      );
+    });
+
+    test("generates chained subtraction (left associative)", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "-",
+          left: {
+            type: "BinaryExpression",
+            operator: "-",
+            left: { type: "Literal", value: 10, raw: "10" },
+            right: { type: "Literal", value: 2, raw: "2" },
+          },
+          right: { type: "Literal", value: 3, raw: "3" },
+        },
+        [ops.subtraction, [ops.subtraction, 10, 2], 3],
+      );
+    });
+
+    test("generates mixed addition and subtraction", () => {
+      assertGenerate(
+        {
+          type: "BinaryExpression",
+          operator: "-",
+          left: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Literal", value: 10, raw: "10" },
+            right: { type: "Literal", value: 5, raw: "5" },
+          },
+          right: { type: "Literal", value: 3, raw: "3" },
+        },
+        [ops.subtraction, [ops.addition, 10, 5], 3],
+      );
     });
   });
 });

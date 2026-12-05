@@ -93,7 +93,7 @@ describe("compile2", () => {
 
     test("rejects unsupported operators", () => {
       assert.throws(() => {
-        expression("2 - 3");
+        expression("2 / 3");
       });
     });
 
@@ -132,6 +132,104 @@ describe("compile2", () => {
   describe("source as object", () => {
     test("accepts source as object with text property", () => {
       return assertCompile({ text: "5 + 10" }, 15);
+    });
+  });
+
+  describe("unary minus", () => {
+    test("simple negation", () => {
+      return assertCompile("- 42", -42);
+    });
+
+    test("negation of single digit", () => {
+      return assertCompile("- 1", -1);
+    });
+
+    test("double negation", () => {
+      return assertCompile("- - 5", 5);
+    });
+
+    test("negation with addition", () => {
+      return assertCompile("- 2 + 3", 1);
+    });
+
+    test("negation with multiplication", () => {
+      return assertCompile("- 3 * 4", -12);
+    });
+
+    test("negation with parenthesized expression", () => {
+      return assertCompile("- (2 + 3)", -5);
+    });
+
+    test("precedence: negation before multiplication", () => {
+      return assertCompile("2 * - 3", -6);
+    });
+  });
+
+  describe("unary plus", () => {
+    test("unary plus on positive number", () => {
+      return assertCompile("+ 42", 42);
+    });
+
+    test("unary plus on single digit", () => {
+      return assertCompile("+ 7", 7);
+    });
+
+    test("double unary plus", () => {
+      return assertCompile("+ + 5", 5);
+    });
+
+    test("unary plus with addition", () => {
+      return assertCompile("+ 2 + 3", 5);
+    });
+
+    test("unary plus with multiplication", () => {
+      return assertCompile("+ 3 * 4", 12);
+    });
+
+    test("unary plus with parenthesized expression", () => {
+      return assertCompile("+ (2 + 3)", 5);
+    });
+
+    test("mixed unary operators", () => {
+      return assertCompile("- + 5", -5);
+    });
+
+    test("mixed unary operators reversed", () => {
+      return assertCompile("+ - 3", -3);
+    });
+  });
+
+  describe("subtraction", () => {
+    test("simple subtraction", () => {
+      return assertCompile("42 - 10", 32);
+    });
+
+    test("subtraction of single digit", () => {
+      return assertCompile("7 - 3", 4);
+    });
+
+    test("chained subtraction (left associative)", () => {
+      return assertCompile("10 - 2 - 3", 5);
+    });
+
+    test("subtraction with addition", () => {
+      return assertCompile("2 - 1 + 3", 4);
+    });
+
+    test("subtraction with multiplication", () => {
+      return assertCompile("10 - 2 * 3", 4);
+    });
+
+    test("subtraction with parenthesized expression", () => {
+      return assertCompile("10 - (2 + 3)", 5);
+    });
+
+    test("precedence: multiplication before subtraction", () => {
+      return assertCompile("2 - 3 * 4", -10);
+    });
+
+    test("mixed addition and subtraction", () => {
+      return assertCompile("10 + 5 - 3", 12);
     });
   });
 });

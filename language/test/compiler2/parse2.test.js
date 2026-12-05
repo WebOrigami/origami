@@ -8,16 +8,8 @@ describe("parse2", () => {
       assertParseExpression("2 + 3", {
         type: "BinaryExpression",
         operator: "+",
-        left: {
-          type: "Literal",
-          value: 2,
-          raw: "2",
-        },
-        right: {
-          type: "Literal",
-          value: 3,
-          raw: "3",
-        },
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
       });
     });
 
@@ -25,16 +17,8 @@ describe("parse2", () => {
       assertParseExpression("42 + 100", {
         type: "BinaryExpression",
         operator: "+",
-        left: {
-          type: "Literal",
-          value: 42,
-          raw: "42",
-        },
-        right: {
-          type: "Literal",
-          value: 100,
-          raw: "100",
-        },
+        left: { type: "Literal", value: 42, raw: "42" },
+        right: { type: "Literal", value: 100, raw: "100" },
       });
     });
 
@@ -62,16 +46,8 @@ describe("parse2", () => {
       assertParseExpression("2 * 3", {
         type: "BinaryExpression",
         operator: "*",
-        left: {
-          type: "Literal",
-          value: 2,
-          raw: "2",
-        },
-        right: {
-          type: "Literal",
-          value: 3,
-          raw: "3",
-        },
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
       });
     });
 
@@ -79,16 +55,8 @@ describe("parse2", () => {
       assertParseExpression("42 * 100", {
         type: "BinaryExpression",
         operator: "*",
-        left: {
-          type: "Literal",
-          value: 42,
-          raw: "42",
-        },
-        right: {
-          type: "Literal",
-          value: 100,
-          raw: "100",
-        },
+        left: { type: "Literal", value: 42, raw: "42" },
+        right: { type: "Literal", value: 100, raw: "100" },
       });
     });
 
@@ -114,24 +82,12 @@ describe("parse2", () => {
       assertParseExpression("2 + 3 * 4", {
         type: "BinaryExpression",
         operator: "+",
-        left: {
-          type: "Literal",
-          value: 2,
-          raw: "2",
-        },
+        left: { type: "Literal", value: 2, raw: "2" },
         right: {
           type: "BinaryExpression",
           operator: "*",
-          left: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
-          right: {
-            type: "Literal",
-            value: 4,
-            raw: "4",
-          },
+          left: { type: "Literal", value: 3, raw: "3" },
+          right: { type: "Literal", value: 4, raw: "4" },
         },
       });
     });
@@ -143,22 +99,10 @@ describe("parse2", () => {
         left: {
           type: "BinaryExpression",
           operator: "*",
-          left: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
-          right: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
+          left: { type: "Literal", value: 2, raw: "2" },
+          right: { type: "Literal", value: 3, raw: "3" },
         },
-        right: {
-          type: "Literal",
-          value: 4,
-          raw: "4",
-        },
+        right: { type: "Literal", value: 4, raw: "4" },
       });
     });
   });
@@ -228,16 +172,8 @@ describe("parse2", () => {
       assertParseExpression("( 2 + 3 )", {
         type: "BinaryExpression",
         operator: "+",
-        left: {
-          type: "Literal",
-          value: 2,
-          raw: "2",
-        },
-        right: {
-          type: "Literal",
-          value: 3,
-          raw: "3",
-        },
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
       });
     });
 
@@ -248,22 +184,10 @@ describe("parse2", () => {
         left: {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
-          right: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
         },
-        right: {
-          type: "Literal",
-          value: 4,
-          raw: "4",
-        },
+        right: { type: "Literal", value: 4, raw: "4" },
       });
     });
 
@@ -282,30 +206,14 @@ describe("parse2", () => {
         left: {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 1,
-            raw: "1",
-          },
-          right: {
-            type: "Literal",
-            value: 2,
-            raw: "2",
-          },
+          left: { type: "Literal", value: 1, raw: "1" },
+          right: { type: "Literal", value: 2, raw: "2" },
         },
         right: {
           type: "BinaryExpression",
           operator: "+",
-          left: {
-            type: "Literal",
-            value: 3,
-            raw: "3",
-          },
-          right: {
-            type: "Literal",
-            value: 4,
-            raw: "4",
-          },
+          left: { type: "Literal", value: 3, raw: "3" },
+          right: { type: "Literal", value: 4, raw: "4" },
         },
       });
     });
@@ -370,6 +278,140 @@ describe("parse2", () => {
         type: "Literal",
         value: 42,
         raw: "42",
+      });
+    });
+  });
+
+  describe("UnaryExpression", () => {
+    test("unary minus on literal", () => {
+      assertParseExpression("- 42", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary minus on expression", () => {
+      assertParseExpression("- 2 + 3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 2, raw: "2" },
+        },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("double negation", () => {
+      assertParseExpression("- - 5", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+      });
+    });
+
+    test("unary minus with multiplication", () => {
+      assertParseExpression("- 2 * 3", {
+        type: "BinaryExpression",
+        operator: "*",
+        left: {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 2, raw: "2" },
+        },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("unary minus with parenthesized expression", () => {
+      assertParseExpression("- (2 + 3)", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: {
+          type: "BinaryExpression",
+          operator: "+",
+          left: { type: "Literal", value: 2, raw: "2" },
+          right: { type: "Literal", value: 3, raw: "3" },
+        },
+      });
+    });
+
+    test("unary plus on literal", () => {
+      assertParseExpression("+ 42", {
+        type: "UnaryExpression",
+        operator: "+",
+        argument: { type: "Literal", value: 42, raw: "42" },
+      });
+    });
+
+    test("unary plus with expression", () => {
+      assertParseExpression("+ 2 + 3", {
+        type: "BinaryExpression",
+        operator: "+",
+        left: {
+          type: "UnaryExpression",
+          operator: "+",
+          argument: { type: "Literal", value: 2, raw: "2" },
+        },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("mixed unary operators", () => {
+      assertParseExpression("- + 5", {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: {
+          type: "UnaryExpression",
+          operator: "+",
+          argument: { type: "Literal", value: 5, raw: "5" },
+        },
+      });
+    });
+  });
+
+  describe("subtraction", () => {
+    test("subtraction with spaces", () => {
+      assertParseExpression("10 - 3", {
+        type: "BinaryExpression",
+        operator: "-",
+        left: { type: "Literal", value: 10, raw: "10" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("chained subtraction (left associative)", () => {
+      assertParseExpression("10 - 2 - 3", {
+        type: "BinaryExpression",
+        operator: "-",
+        left: {
+          type: "BinaryExpression",
+          operator: "-",
+          left: { type: "Literal", value: 10, raw: "10" },
+          right: { type: "Literal", value: 2, raw: "2" },
+        },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("subtraction vs unary minus", () => {
+      assertParseExpression("5 - - 2", {
+        type: "BinaryExpression",
+        operator: "-",
+        left: {
+          type: "Literal", value: 5, raw: "5",
+        },
+        right: {
+          type: "UnaryExpression",
+          operator: "-",
+          argument: { type: "Literal", value: 2, raw: "2" },
+        },
       });
     });
   });

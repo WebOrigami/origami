@@ -15,20 +15,26 @@
 __
   = whitespaceChar*
 
-// Additive expressions: binary + (left-associative)
+// Additive expressions: binary + and - (left-associative)
 AdditiveExpression
-  = left:MultiplicativeExpression rest:(space "+" space @MultiplicativeExpression)* {
+  = left:MultiplicativeExpression rest:(space operator:AdditiveOperator space right:MultiplicativeExpression {
+      return { operator, right };
+    })* {
       let result = left;
-      for (const right of rest) {
+      for (const { operator, right } of rest) {
         result = {
           type: "BinaryExpression",
-          operator: "+",
+          operator,
           left: result,
           right
         };
       }
       return result;
     }
+
+AdditiveOperator
+  = "+"
+  / "-"
 
 // A single decimal digit (0-9)
 DecimalDigit
@@ -58,7 +64,7 @@ Literal
 
 // Multiplicative expressions: binary * (left-associative)
 MultiplicativeExpression
-  = left:Primary rest:(space "*" space @Primary)* {
+  = left:UnaryExpression rest:(space "*" space @UnaryExpression)* {
       let result = left;
       for (const right of rest) {
         result = {
@@ -83,6 +89,23 @@ PrimaryExpression
 // Required whitespace
 space
   = whitespaceChar+
+  
+// Unary expressions: prefix operators (right-associative)
+UnaryExpression
+  = operator:UnaryOperator space arg:UnaryExpression {
+      return {
+        type: "UnaryExpression",
+        operator,
+        argument: arg
+      };
+    }
+  / Primary
+
+// Unary operators: + and -
+UnaryOperator
+  = "+"
+  / "-"
+
 
 whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
