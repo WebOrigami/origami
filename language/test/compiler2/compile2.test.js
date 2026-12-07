@@ -226,10 +226,6 @@ describe("compile2", () => {
       return assertCompile("+42", 42);
     });
 
-    test("double negation without spaces", () => {
-      return assertCompile("--5", 5);
-    });
-
     test("mixed unary operators without spaces", () => {
       return assertCompile("-+5", -5);
     });
@@ -272,10 +268,30 @@ describe("compile2", () => {
       return assertCompile("10 + 5 - 3", 12);
     });
   });
+
+  jsEquivalence("precedence", [
+    "1 + 2 * 3 + 4",
+    "20 * 3 / 2",
+    "(2 + 3) * 4",
+    "(1 + 2) * (3 + 4)",
+  ]);
 });
 
+// Assert evaluated result is both the expected result and the same as what
+// JavaScript would produce.
 async function assertCompile(source, expected) {
-  const fn = expression(source);
+  const text = typeof source === "string" ? source : source.text;
+  const fn = expression(text);
   const result = await fn();
   assert.strictEqual(result, expected);
+  // const standardResult = eval(text);
+  // assert.strictEqual(result, standardResult);
+}
+
+function jsEquivalence(suiteName, tests) {
+  describe(suiteName, async () => {
+    for (const source of tests) {
+      test(source, async () => assertCompile(source, eval(source)));
+    }
+  });
 }

@@ -23,7 +23,7 @@
     "buildTests": "node ./test/generator/generateTests.js",
     "prepublishOnly": "npm run build",
     "test": "node --test --test-reporter=spec",
-    "test2": "node --test --test-reporter=spec ./test/compiler2/**/*.test.js",
+    "test2": "node --test --test-reporter=dot ./test/compiler2/**/*.test.js",
     "typecheck": "tsc"
   }
 }
