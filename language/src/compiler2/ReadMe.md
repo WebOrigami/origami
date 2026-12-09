@@ -73,3 +73,15 @@ In the old compiler, the `location` was defined by the Peggy compiler. Peggy use
 ESTree, however, has a `SourceLocation` type with 1-based line numbers and 0-based column numbers.
 
 For simplicity during the transition to the new compiler, the new parser will create AST nodes that uses Peggy's location information instead of the standard ESTree `SourceLocation`. This will allow direct comparison of the compiled code. After the old compiler is retired, the locations will be changed to comply with the ESTree `SourceLocation`.
+
+## Testing strategies
+
+The compiler deserves a substantial suite of unit tests, but it's also important to keep the test suite human-readable and at a scale that's easy for humans to manage and efficient to run.
+
+1. Tests for each phase of the compiler and runtime (parse/gen/execute) should focus to the extent possible only on the logic that phase is uniquely responsible for.
+2. Origami is a dialect of JavaScript. Beyond Origami's extensions or specific deviations from JavaScript, the language's behavior should precisely match JavaScript's. Where Origami overlaps with JavaScript, Origami's evaluation of an expression can be compared with the result of JavaScript `eval()` to confirm end-to-end compatibility.
+3. Comparing JavaScript `eval()` results alone cannot catch all bugs, e.g., an expression `false && Date.now()` must not only return `false`; the short-circuit behavior of `&&` means the expression must also not invoke the function. So it's still necessary to test the parser and code generator separately.
+4. Most parser tests can assert selected properties of an AST instead of checking deep equality of the entire AST.
+5. Parser tests for general terms (e.g., `AdditiveExpression`) can rely on the tests for more specific terms (e.g., `DecimalIntegerLiteral`). Tests for the latter check that both single-digit and multi-digit numbers parser as expected, so tests for the former do not need to do that.
+6. Parser and code gen tests for operators don't need to exhaustively check every property of every operator. E.g., nearly all Origami/JavaScript operators are left-associative, and all of those parse as `BinaryExpression` terms. Once a parser test or code gen test affirms the left-associativity of a math operator, it's not necessary for parser/gen tests for the other `BinaryExpression` operators to reconfirm that left-associativity. Parser tests for a rare right-associative operator like `**` can check that specifically.
+7. Where feasible, design tests around _contracts_ rather than piecemeal probing that variations of the contract hold. Example: a single parse2.test.js suite tests the "spaces required around binary operators" contract. Such a contract test can make use of parameterization to stay concise. Other parser tests can then assume that contract is fulfilled, avoiding the need to retest it. The end-to-end `eval()` tests can also confirm the contract.

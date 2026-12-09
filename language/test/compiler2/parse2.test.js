@@ -2,6 +2,19 @@ import assert from "node:assert";
 import { describe, test } from "node:test";
 import { parse } from "../../src/compiler2/parse2.js";
 
+/**
+ * Parser tests
+ *
+ * As covered in language/src/compiler2/ReadMe.md:
+ *
+ * - Tests here should focus on the specific logic covered by the parser.
+ * - Since tests for primitive terms like `DecimalIntegerLiteral` cover integer
+ *   parsing, higher-level terms like `AdditiveExpression` should assume that
+ *   basic integer parsing works.
+ * - Some basic tests check the full AST, so the remaining tests can assert
+ *   selected properties of an AST instead of checking full deep equality.
+ */
+
 describe("parse2", () => {
   describe("BinaryExpression", () => {
     test("addition with spaces", () => {
@@ -234,8 +247,8 @@ describe("parse2", () => {
         left: {
           type: "BinaryExpression",
           operator: "+",
-        left: { type: "Literal", value: 2, raw: "2" },
-        right: { type: "Literal", value: 3, raw: "3" },
+          left: { type: "Literal", value: 2, raw: "2" },
+          right: { type: "Literal", value: 3, raw: "3" },
         },
         right: { type: "Literal", value: 4, raw: "4" },
       });
@@ -529,7 +542,9 @@ describe("parse2", () => {
         type: "BinaryExpression",
         operator: "-",
         left: {
-          type: "Literal", value: 5, raw: "5",
+          type: "Literal",
+          value: 5,
+          raw: "5",
         },
         right: {
           type: "UnaryExpression",

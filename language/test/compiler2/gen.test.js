@@ -3,6 +3,18 @@ import { describe, test } from "node:test";
 import gen from "../../src/compiler2/gen.js";
 import * as ops from "../../src/runtime/ops.js";
 
+/**
+ * Code generator tests
+ *
+ * As covered in language/src/compiler2/ReadMe.md:
+ *
+ * - Tests here should focus on the specific logic covered during code gen.
+ * - Once the basic handling (e.g., associativity) of an AST node like
+ *   `BinaryExpression` have been covered for one binary operator, tests for the
+ *   other operators can generally just confirm that the appropriate op is
+ *   output.
+ */
+
 describe("code generator", () => {
   describe("DecimalIntegerLiteral", () => {
     test("generates a single digit", () => {

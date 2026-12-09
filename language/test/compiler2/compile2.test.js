@@ -3,6 +3,19 @@ import { describe, test } from "node:test";
 import { expression } from "../../src/compiler2/compile2.js";
 import * as ops from "../../src/runtime/ops.js";
 
+/**
+ * End-to-end compile+run evaluation tests for JavaScript language equivalence
+ * in Origami. Separate tests cover Origami-specific extensions or deviations.
+ *
+ * These tests generally rely on using JavaScript `eval()` to compare Origami's
+ * evaluation with JavaScript.
+ *
+ * These tests assume that full behavior of each individual op (e.g.,
+ * ops.addition) is separately and sufficiently tested, so these tests focus on
+ * basic end-to-end elements (numbers evaluate as expected, the `+` operator
+ * works end-to-end) and representative combinations.
+ */
+
 describe("compile2", () => {
   describe("literals", () => {
     test("simple decimal literal", () => {
@@ -269,7 +282,7 @@ describe("compile2", () => {
     });
   });
 
-  jsEquivalence("precedence", [
+  assertJsEquivalence("operator precedence", [
     "1 + 2 * 3 + 4",
     "20 * 3 / 2",
     "(2 + 3) * 4",
@@ -284,11 +297,9 @@ async function assertCompile(source, expected) {
   const fn = expression(text);
   const result = await fn();
   assert.strictEqual(result, expected);
-  // const standardResult = eval(text);
-  // assert.strictEqual(result, standardResult);
 }
 
-function jsEquivalence(suiteName, tests) {
+function assertJsEquivalence(suiteName, tests) {
   describe(suiteName, async () => {
     for (const source of tests) {
       test(source, async () => assertCompile(source, eval(source)));
