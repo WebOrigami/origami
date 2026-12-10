@@ -6,7 +6,7 @@
 // Term names that correspond to terms from the ECMAScript specification use
 // the spec's names.
 //
-// Try to keep the terms alphabetically (lexicographically) sorted.
+// Try to keep the terms alphabetically (lexicographically) sorted, case-insensitive.
 //
 // Generate the parser via `npm run build2`.
 //
@@ -20,7 +20,7 @@ function stripSeparators(digits) {
 
 // Optional whitespace (zero or more spaces)
 __
-  = whitespaceChar*
+  = (whitespaceChar / comment)*
 
 // Additive expressions: binary + and - (left-associative)
 AdditiveExpression
@@ -119,6 +119,11 @@ CommaExpression
           expressions: [left, ...rest]
         };
     }
+
+// Comment: single-line (//) or multi-line (/* */)
+comment
+  = "//" [^\n\r]*
+  / "/*" (!"*/" .)* "*/"
 
 // Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
 ConditionalExpression
@@ -406,9 +411,9 @@ ShiftExpression
 ShiftOperator
   = ">>>" / "<<" / ">>"
 
-// Required whitespace (one or more spaces)
+// Required whitespace (one or more spaces, comments, or newlines)
 space
-  = whitespaceChar+
+  = (whitespaceChar / comment)+
 
 // Unary expressions: prefix operators (right-associative)
 UnaryExpression

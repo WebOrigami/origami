@@ -746,6 +746,28 @@ describe("parse2", () => {
       assertAstShape("(\t\n42\r )", 42);
     });
   });
+
+  describe("comments", () => {
+    test("single-line comment", () => {
+      assertAstShape("2 // comment\n+ 3", ["+", 2, 3]);
+    });
+
+    test("multi-line comment", () => {
+      assertAstShape("2 /* comment */ + 3", ["+", 2, 3]);
+    });
+
+    test("multi-line comment with asterisks in content", () => {
+      assertAstShape("2 /* outer * inner */ + 3", ["+", 2, 3]);
+    });
+
+    test("comment in parenthesized expression", () => {
+      assertAstShape("(/* comment */ 42)", 42);
+    });
+
+    test("multiple comments", () => {
+      assertAstShape("2 // first\n /* second */ + 3", ["+", 2, 3]);
+    });
+  });
 });
 
 function parseExpression(source) {

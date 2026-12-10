@@ -23,10 +23,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Complex Expressions
 
-### Grouping & Precedence
-
-- Parenthesized expressions: `(expr)` (partially done in PrimaryExpression)
-
 ### Member Access
 
 - Dot notation: `obj.prop`
@@ -65,11 +61,6 @@ This document lists standard JavaScript features present in the original `origam
 - Multiple parameters: `(x, y) => expr`
 - Block body: `(x) => { statements }`
 - Implicit return: `x => x + 1`
-
-### Comments
-
-- Single-line comments: `// comment`
-- Multi-line comments: `/* comment */`
 
 ## Operator Precedence
 
