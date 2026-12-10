@@ -121,9 +121,16 @@ CommaExpression
     }
 
 // Comment: single-line (//) or multi-line (/* */)
+// Note: We don't allow // to start a comment if it's followed by a pattern-like sequence
+// (which might indicate a regex). This is a heuristic that works for most cases.
 comment
-  = "//" [^\n\r]*
+  = !("//" RegExpPatternLike) "//" [^\n\r]*
   / "/*" (!"*/" .)* "*/"
+
+// Heuristic to detect if /.../ might be a regex rather than //comment
+// Matches zero or more non-/\n\r characters followed by /
+RegExpPatternLike
+  = [^/\n\r]* "/"
 
 // Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
 ConditionalExpression
@@ -231,6 +238,7 @@ HexDigit
 Literal
   = BooleanLiteral
   / NullLiteral
+  / RegExpLiteral
   / StringLiteral
   / UndefinedLiteral
   / NumericLiteral
@@ -369,7 +377,29 @@ PrimaryExpression
   = Literal
   / "(" __ @Expression __ ")"
 
-// Relational expressions: binary <, >, <=, >=, in, instanceof (left-associative)
+// Regular expression flags: combination of g, i, m, s, u, y
+RegExpFlags
+  = $([gimsuya]+)
+
+// Regular expression literal: /pattern/flags
+RegExpLiteral
+  = "/" pattern:RegExpPattern "/" flags:RegExpFlags? {
+      try {
+        const regex = new RegExp(pattern, flags || "");
+        return { type: "Literal", value: regex, raw: text() };
+      } catch (e) {
+        error("Invalid regular expression: " + e.message);
+      }
+    }
+
+// Regular expression pattern: sequence of regex characters (not unescaped /)
+RegExpPattern
+  = $(RegExpPatternChar+)
+
+// Single character in regex pattern: escaped sequence or non-/ character
+RegExpPatternChar
+  = "\\" char:. { return "\\" + char; } // Escaped character: return backslash + char
+  / !("/") @. // Any character except unescaped /
 RelationalExpression
   = left:ShiftExpression rest:(space @RelationalOperator space @ShiftExpression)* {
       let result = left;

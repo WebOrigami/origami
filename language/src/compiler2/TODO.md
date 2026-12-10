@@ -14,10 +14,6 @@ This document lists standard JavaScript features present in the original `origam
 
 - Template literals/backticks: `` `...` ``
 
-### Other Literals
-
-- Regular expressions: `/pattern/flags`
-
 ## Complex Expressions
 
 ### Member Access
@@ -56,20 +52,4 @@ This document lists standard JavaScript features present in the original `origam
 
 - Single parameter: `x => expr`
 - Multiple parameters: `(x, y) => expr`
-- Block body: `(x) => { statements }`
 - Implicit return: `x => x + 1`
-
-## Operator Precedence
-
-Establish and test proper precedence order for all operators
-
-## Whitespace & Syntax
-
-- Handle optional whitespace correctly around operators
-- Support newlines in appropriate places
-- Proper handling of semicolons (if needed)
-
-## Error Handling
-
-- Proper error messages for malformed expressions
-- Clear indication of unexpected tokens
