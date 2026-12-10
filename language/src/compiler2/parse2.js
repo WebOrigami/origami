@@ -228,7 +228,7 @@ function peg$parse(input, options) {
   const peg$e8 = peg$literalExpectation("!=", false);
   const peg$e9 = peg$classExpectation(["e", "E"], false, false, false);
   const peg$e10 = peg$literalExpectation("**", false);
-  const peg$e11 = peg$classExpectation(["*", "/"], false, false, false);
+  const peg$e11 = peg$classExpectation(["%", "*", "/"], false, false, false);
   const peg$e12 = peg$literalExpectation(".", false);
   const peg$e13 = peg$literalExpectation("(", false);
   const peg$e14 = peg$literalExpectation(")", false);
@@ -1092,7 +1092,7 @@ function peg$parse(input, options) {
     let s0;
 
     s0 = input.charAt(peg$currPos);
-    if ((peg$charCode = s0.charCodeAt(0), peg$charCode === 42 || peg$charCode === 47)) {
+    if ((peg$charCode = s0.charCodeAt(0), peg$charCode === 37 || peg$charCode === 42 || peg$charCode === 47)) {
       peg$currPos++;
     } else {
       s0 = peg$FAILED;

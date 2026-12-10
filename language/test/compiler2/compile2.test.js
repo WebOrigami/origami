@@ -29,6 +29,7 @@ describe("compile2", () => {
     "exponentiation": "2 ** 3",
     "exponentiation right associative": "2 ** 3 ** 2",
     "exponentiation higher precedence than multiplication": "2 * 3 ** 2",
+    "modulo": "10 % 3",
     "multiplication and division, left associative": "20 * 3 / 2",
     "multiplication before addition": "1 + 2 * 3 + 4",
     "multiplication before subtraction": "10 - 2 * 3",
@@ -104,12 +105,6 @@ describe("compile2", () => {
     test("rejects binary operators without spaces", () => {
       assert.throws(() => {
         expression("2+3");
-      });
-    });
-
-    test("rejects unsupported operators", () => {
-      assert.throws(() => {
-        expression("2 % 3");
       });
     });
 

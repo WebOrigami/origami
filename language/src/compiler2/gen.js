@@ -33,6 +33,7 @@ const generators = {
     const binaryOps = {
       "!=": ops.notEqual,
       "!==": ops.notStrictEqual,
+      "%": ops.remainder,
       "&": ops.bitwiseAnd,
       "**": ops.exponentiation,
       "^": ops.bitwiseXor,

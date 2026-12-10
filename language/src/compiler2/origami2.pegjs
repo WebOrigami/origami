@@ -157,6 +157,7 @@ MultiplicativeExpression
 MultiplicativeOperator
   = "*"
   / "/"
+  / "%"
 
 // Numeric literal: integers or decimals with optional exponent
 NumericLiteral

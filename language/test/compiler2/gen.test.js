@@ -106,16 +106,6 @@ describe("code generator", () => {
       );
     });
 
-    test("rejects unsupported binary operators", () => {
-      assert.throws(() => {
-        gen({
-          type: "BinaryExpression",
-          operator: "%",
-          left: { type: "Literal", value: 5 },
-          right: { type: "Literal", value: 3 },
-        });
-      }, /Unsupported binary operator/);
-    });
   });
 
   describe("ExponentiationExpression", () => {
@@ -484,6 +474,35 @@ describe("code generator", () => {
           },
         },
         [ops.multiplication, 10, [ops.division, 20, 4]],
+      );
+    });
+
+    test("modulo of two literals", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "%",
+          left: { type: "Literal", value: 10 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.remainder, 10, 3],
+      );
+    });
+
+    test("chained modulo (left associative)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "%",
+          left: {
+            type: "BinaryExpression",
+            operator: "%",
+            left: { type: "Literal", value: 10 },
+            right: { type: "Literal", value: 3 },
+          },
+          right: { type: "Literal", value: 2 },
+        },
+        [ops.remainder, [ops.remainder, 10, 3], 2],
       );
     });
   });

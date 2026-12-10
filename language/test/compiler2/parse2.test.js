@@ -246,6 +246,18 @@ describe("parse2", () => {
     test("chained division (left associative)", () => {
       assertAstShape("24 / 2 / 3", ["/", ["/", 24, 2], 3]);
     });
+
+    test("modulo", () => {
+      assertAstShape("10 % 3", ["%", 10, 3]);
+    });
+
+    test("modulo same precedence as division", () => {
+      assertAstShape("10 % 3 / 2", ["/", ["%", 10, 3], 2]);
+    });
+
+    test("modulo chained (left associative)", () => {
+      assertAstShape("10 % 3 % 2", ["%", ["%", 10, 3], 2]);
+    });
   });
 
   describe("ExponentiationExpression", () => {

@@ -8,9 +8,9 @@ This document lists standard JavaScript features present in the original `origam
 
 - Logical: `&&`, `||` (already in original)
 - Nullish coalescing: `??`
-- Modulo: `%`
 
 ### Unary Operators
+
 - Logical NOT: `!`
 - Bitwise NOT: `~`
 - `typeof`
@@ -20,6 +20,7 @@ This document lists standard JavaScript features present in the original `origam
 ## Literals
 
 ### Numeric Literals
+
 - Hexadecimal: `0x...`
 - Octal: `0o...`
 - Binary: `0b...`
