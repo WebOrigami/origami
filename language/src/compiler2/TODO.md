@@ -41,10 +41,6 @@ This document lists standard JavaScript features present in the original `origam
 - Constructor calls: `new Class()`
 - Constructor without args: `new Class`
 
-### Conditional (Ternary) Operator
-
-- `condition ? trueExpr : falseExpr`
-
 ### Array & Object Literals
 
 - Array literals: `[1, 2, 3]`

@@ -24,11 +24,9 @@ __
 
 // Additive expressions: binary + and - (left-associative)
 AdditiveExpression
-  = left:MultiplicativeExpression rest:(space operator:AdditiveOperator space right:MultiplicativeExpression {
-      return { operator, right };
-    })* {
+  = left:MultiplicativeExpression rest:(space @AdditiveOperator space @MultiplicativeExpression)* {
       let result = left;
-      for (const { operator, right } of rest) {
+      for (const [operator, right] of rest) {
         result = {
           type: "BinaryExpression",
           operator,
@@ -111,19 +109,28 @@ BooleanLiteral
       return { type: "Literal", value: false, raw: "false" };
     }
 
+// Comma expressions: comma operator (left-associative, lowest precedence)
+CommaExpression
+  = left:ConditionalExpression rest:(__ "," __ @ConditionalExpression)* {
+      return rest.length === 0
+        ? left
+        : {
+          type: "SequenceExpression",
+          expressions: [left, ...rest]
+        };
+    }
+
 // Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
 ConditionalExpression
-  = condition:LogicalORExpression rest:(space "?" space @LogicalORExpression space ":" space @ConditionalExpression)? {
-      if (!rest) {
-        return condition;
-      }
-      const [trueExpr, falseExpr] = rest;
-      return {
-        type: "ConditionalExpression",
-        test: condition,
-        consequent: trueExpr,
-        alternate: falseExpr
-      };
+  = condition:LogicalORExpression operands:(space "?" space @LogicalORExpression space ":" space @ConditionalExpression)? {
+      return operands
+        ? {
+          type: "ConditionalExpression",
+          test: condition,
+          consequent: operands[0],
+          alternate: operands[1]
+        }
+        : condition;
     }
 
 // Decimal big integer literals can't have a decimal point or exponent
@@ -167,11 +174,9 @@ DecimalNumberPart
 
 // Equality expressions: binary == === != !== (left-associative)
 EqualityExpression
-  = left:RelationalExpression rest:(space operator:EqualityOperator space right:RelationalExpression {
-      return { operator, right };
-    })* {
+  = left:RelationalExpression rest:(space @EqualityOperator space @RelationalExpression)* {
       let result = left;
-      for (const { operator, right } of rest) {
+      for (const [operator, right] of rest) {
         result = {
           type: "BinaryExpression",
           operator,
@@ -188,7 +193,7 @@ EqualityOperator
 
 // Entry point
 Expression
-  = ConditionalExpression
+  = CommaExpression
 
 // Exponent part: e or E followed by optional sign and digits
 ExponentPart
@@ -203,7 +208,7 @@ ExponentiationExpression
           type: "BinaryExpression",
           operator: "**",
           left,
-          right: right
+          right
         }
         : left;
     }
@@ -286,11 +291,9 @@ NullishCoalescingExpression
 
 // Multiplicative expressions: binary *, /, % (left-associative)
 MultiplicativeExpression
-  = left:ExponentiationExpression rest:(space operator:MultiplicativeOperator space right:ExponentiationExpression {
-      return { operator, right };
-    })* {
+  = left:ExponentiationExpression rest:(space @MultiplicativeOperator space @ExponentiationExpression)* {
       let result = left;
-      for (const { operator, right } of rest) {
+      for (const [operator, right] of rest) {
         result = {
           type: "BinaryExpression",
           operator,
@@ -362,11 +365,9 @@ PrimaryExpression
 
 // Relational expressions: binary <, >, <=, >=, in, instanceof (left-associative)
 RelationalExpression
-  = left:ShiftExpression rest:(space operator:RelationalOperator space right:ShiftExpression {
-      return { operator, right };
-    })* {
+  = left:ShiftExpression rest:(space @RelationalOperator space @ShiftExpression)* {
       let result = left;
-      for (const { operator, right } of rest) {
+      for (const [operator, right] of rest) {
         result = {
           type: "BinaryExpression",
           operator,
@@ -388,11 +389,9 @@ RelationalOperator
 
 // Shift expressions: binary <<, >>, >>> (left-associative)
 ShiftExpression
-  = left:AdditiveExpression rest:(space operator:ShiftOperator space right:AdditiveExpression {
-      return { operator, right };
-    })* {
+  = left:AdditiveExpression rest:(space @ShiftOperator space @AdditiveExpression)* {
       let result = left;
-      for (const { operator, right } of rest) {
+      for (const [operator, right] of rest) {
         result = {
           type: "BinaryExpression",
           operator,

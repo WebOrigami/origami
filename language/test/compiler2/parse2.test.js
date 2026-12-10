@@ -16,6 +16,32 @@ import { parse } from "../../src/compiler2/parse2.js";
  */
 
 describe("parse2", () => {
+  describe("CommaExpression", () => {
+    test("single expression (no comma)", () => {
+      assertAstShape("42", 42);
+    });
+
+    test("two expressions", () => {
+      assertAstShape("1, 2", [",", 1, 2]);
+    });
+
+    test("three expressions (left-associative)", () => {
+      assertAstShape("1, 2, 3", [",", 1, 2, 3]);
+    });
+
+    test("comma with complex expressions", () => {
+      assertAstShape("1 + 2, 3 * 4, 5 - 6", [",", ["+", 1, 2], ["*", 3, 4], ["-", 5, 6]]);
+    });
+
+    test("comma lower precedence than conditional", () => {
+      assertAstShape("true ? 1 : 2, 3", [",", ["?:", true, 1, 2], 3]);
+    });
+
+    test("comma with parentheses", () => {
+      assertAstShape("(1, 2), 3", [",", [",", 1, 2], 3]);
+    });
+  });
+
   describe("AdditiveExpression", () => {
     test("addition", () => {
       assertAst("2 + 3", {
@@ -750,6 +776,8 @@ function astShape(ast) {
       return ast.value;
     case "LogicalExpression":
       return [ast.operator, astShape(ast.left), astShape(ast.right)];
+    case "SequenceExpression":
+      return [",", ...ast.expressions.map(astShape)];
     case "UnaryExpression":
       return [ast.operator, astShape(ast.argument)];
     default:

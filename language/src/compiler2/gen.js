@@ -101,6 +101,12 @@ const generators = {
     return [logicalOp, leftCode, rightCode];
   },
 
+  SequenceExpression(node, context) {
+    const { expressions } = node;
+    const codes = expressions.map((expr) => gen(expr, context));
+    return [ops.comma, ...codes];
+  },
+
   UnaryExpression(node, context) {
     const { operator, argument } = node;
     const unaryOps = {

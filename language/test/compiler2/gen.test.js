@@ -125,6 +125,58 @@ describe("code generator", () => {
     });
   });
 
+  describe("SequenceExpression", () => {
+    test("two expressions", () => {
+      assertGen(
+        {
+          type: "SequenceExpression",
+          expressions: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+          ],
+        },
+        [ops.comma, 1, 2],
+      );
+    });
+
+    test("three expressions", () => {
+      assertGen(
+        {
+          type: "SequenceExpression",
+          expressions: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+            { type: "Literal", value: 3 },
+          ],
+        },
+        [ops.comma, 1, 2, 3],
+      );
+    });
+
+    test("sequence with complex expressions", () => {
+      assertGen(
+        {
+          type: "SequenceExpression",
+          expressions: [
+            {
+              type: "BinaryExpression",
+              operator: "+",
+              left: { type: "Literal", value: 1 },
+              right: { type: "Literal", value: 2 },
+            },
+            {
+              type: "BinaryExpression",
+              operator: "*",
+              left: { type: "Literal", value: 3 },
+              right: { type: "Literal", value: 4 },
+            },
+          ],
+        },
+        [ops.comma, [ops.addition, 1, 2], [ops.multiplication, 3, 4]],
+      );
+    });
+  });
+
   describe("ArrowFunctionExpression", () => {
     test("zero-argument arrow function with literal", () => {
       assertGen(

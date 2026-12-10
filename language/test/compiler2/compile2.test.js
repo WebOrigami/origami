@@ -17,32 +17,37 @@ import { expression } from "../../src/compiler2/compile2.js";
 
 describe("compile2", () => {
   assertJsEquivalence("literals", {
+    false: "false",
     integer: "42",
+    null: "null",
+    true: "true",
+    undefined: "undefined",
     zero: "0",
-    "large numbers": "999999999",
+    "binary lowercase": "0b1010",
     "hexadecimal lowercase": "0xff",
     "hexadecimal uppercase": "0XFF",
-    "octal lowercase": "0o755",
-    "binary lowercase": "0b1010",
+    "large numbers": "999999999",
     "numeric separator in decimal": "1_000_000",
     "numeric separator in hexadecimal": "0xff_ff",
+    "octal lowercase": "0o755",
   });
 
-  assertJsEquivalence("boolean and null/undefined literals", {
-    "true literal": "true",
-    "false literal": "false",
-    "null literal": "null",
-    "undefined literal": "undefined",
+  assertJsEquivalence("comma operator", {
+    "single expression": "42",
+    "two expressions": "1, 2",
+    "three expressions": "1, 2, 3",
+    "comma with arithmetic": "1 + 2, 3 * 4",
+    "comma with conditional": "true ? 1 : 2, 3",
   });
 
   assertJsEquivalence("math", {
     "addition and subtraction chained": "10 + 5 - 3",
     "addition and subtraction, left associative": "2 - 1 + 3",
     "division chaining, left associative": "24 / 2 / 3",
-    "exponentiation": "2 ** 3",
+    exponentiation: "2 ** 3",
     "exponentiation right associative": "2 ** 3 ** 2",
     "exponentiation higher precedence than multiplication": "2 * 3 ** 2",
-    "modulo": "10 % 3",
+    modulo: "10 % 3",
     "multiplication and division, left associative": "20 * 3 / 2",
     "multiplication before addition": "1 + 2 * 3 + 4",
     "multiplication before subtraction": "10 - 2 * 3",
