@@ -12,10 +12,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ### String Literals
 
-- Single-quoted strings: `'...'`
-- Double-quoted strings: `"..."`
 - Template literals/backticks: `` `...` ``
-- String escape sequences: `\n`, `\t`, `\"`, etc.
 
 ### Other Literals
 

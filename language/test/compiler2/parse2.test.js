@@ -352,6 +352,108 @@ describe("parse2", () => {
     });
   });
 
+  describe("StringLiteral", () => {
+    test("single-quoted empty string", () => {
+      assertAst("''", { type: "Literal", value: "", raw: "''" });
+    });
+
+    test("double-quoted empty string", () => {
+      assertAst('""', { type: "Literal", value: "", raw: '""' });
+    });
+
+    test("single-quoted string", () => {
+      assertAst("'hello'", { type: "Literal", value: "hello", raw: "'hello'" });
+    });
+
+    test("double-quoted string", () => {
+      assertAst('"hello"', { type: "Literal", value: "hello", raw: '"hello"' });
+    });
+
+    test("string with space", () => {
+      assertAst("'hello world'", { type: "Literal", value: "hello world", raw: "'hello world'" });
+    });
+
+    test("escape sequence: newline", () => {
+      assertAst("'hello\\nworld'", { type: "Literal", value: "hello\nworld", raw: "'hello\\nworld'" });
+    });
+
+    test("escape sequence: tab", () => {
+      assertAst("'hello\\tworld'", { type: "Literal", value: "hello\tworld", raw: "'hello\\tworld'" });
+    });
+
+    test("escape sequence: backslash", () => {
+      assertAst("'hello\\\\world'", { type: "Literal", value: "hello\\world", raw: "'hello\\\\world'" });
+    });
+
+    test("escape sequence: null", () => {
+      assertAst("'hello\\0world'", { type: "Literal", value: "hello\0world", raw: "'hello\\0world'" });
+    });
+
+    test("escape sequence: carriage return", () => {
+      assertAst("'hello\\rworld'", { type: "Literal", value: "hello\rworld", raw: "'hello\\rworld'" });
+    });
+
+    test("escape sequence: backspace", () => {
+      assertAst("'hello\\bworld'", { type: "Literal", value: "hello\bworld", raw: "'hello\\bworld'" });
+    });
+
+    test("escape sequence: form feed", () => {
+      assertAst("'hello\\fworld'", { type: "Literal", value: "hello\fworld", raw: "'hello\\fworld'" });
+    });
+
+    test("escape sequence: vertical tab", () => {
+      assertAst("'hello\\vworld'", { type: "Literal", value: "hello\vworld", raw: "'hello\\vworld'" });
+    });
+
+    test("escape single quote in single-quoted string", () => {
+      assertAst("'it\\'s'", { type: "Literal", value: "it's", raw: "'it\\'s'" });
+    });
+
+    test("escape double quote in double-quoted string", () => {
+      assertAst('"say \\"hello\\""', { type: "Literal", value: 'say "hello"', raw: '"say \\"hello\\""' });
+    });
+
+    test("quote character when not escaped", () => {
+      assertAst('"it\'s"', { type: "Literal", value: "it's", raw: '"it\'s"' });
+    });
+
+    test("multiple escape sequences", () => {
+      assertAst("'line1\\nline2\\ttab'", { type: "Literal", value: "line1\nline2\ttab", raw: "'line1\\nline2\\ttab'" });
+    });
+
+    test("string with numbers", () => {
+      assertAst("'123'", { type: "Literal", value: "123", raw: "'123'" });
+    });
+
+    test("string with special characters", () => {
+      assertAst("'!@#$%^&*()'", { type: "Literal", value: "!@#$%^&*()", raw: "'!@#$%^&*()'" });
+    });
+
+    test("hex escape sequence", () => {
+      assertAst("'\\x41'", { type: "Literal", value: "A", raw: "'\\x41'" });
+    });
+
+    test("hex escape sequence lowercase", () => {
+      assertAst("'\\x61'", { type: "Literal", value: "a", raw: "'\\x61'" });
+    });
+
+    test("unicode escape sequence", () => {
+      assertAst("'\\u0041'", { type: "Literal", value: "A", raw: "'\\u0041'" });
+    });
+
+    test("unicode escape sequence with emoji", () => {
+      assertAst("'\\u263A'", { type: "Literal", value: "☺", raw: "'\\u263A'" });
+    });
+
+    test("unicode code point escape (ES6)", () => {
+      assertAst("'\\u{1F600}'", { type: "Literal", value: "😀", raw: "'\\u{1F600}'" });
+    });
+
+    test("mixed escape sequences", () => {
+      assertAst("'A\\x42C\\u0044'", { type: "Literal", value: "ABCD", raw: "'A\\x42C\\u0044'" });
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });

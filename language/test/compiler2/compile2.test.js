@@ -30,6 +30,10 @@ describe("compile2", () => {
     "numeric separator in decimal": "1_000_000",
     "numeric separator in hexadecimal": "0xff_ff",
     "octal lowercase": "0o755",
+    "single-quoted string": "'hello'",
+    "double-quoted string": '"hello"',
+    "empty string": "''",
+    "string with escape": "'hello\\nworld'",
   });
 
   assertJsEquivalence("comma operator", {

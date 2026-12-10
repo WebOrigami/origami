@@ -231,6 +231,7 @@ HexDigit
 Literal
   = BooleanLiteral
   / NullLiteral
+  / StringLiteral
   / UndefinedLiteral
   / NumericLiteral
 
@@ -410,6 +411,51 @@ ShiftExpression
 // Shift operators: <<, >>, >>>
 ShiftOperator
   = ">>>" / "<<" / ">>"
+
+// Double-quoted string character: escaped character or any char except quote/newline
+DoubleQuoteStringChar
+  = EscapedChar
+  / !("\"" / "\n" / "\r") @.
+
+// Escaped character: backslash followed by special sequence or any character
+EscapedChar
+  = UnicodeCodePointEscapeSequence
+  / UnicodeEscapeSequence
+  / HexEscapeSequence
+  / "\\0" ![0-7] { return "\0"; }
+  / "\\b" { return "\b"; }
+  / "\\f" { return "\f"; }
+  / "\\n" { return "\n"; }
+  / "\\r" { return "\r"; }
+  / "\\t" { return "\t"; }
+  / "\\v" { return "\v"; }
+  / "\\" @.
+
+// Hex escape sequence: \xHH (two hex digits)
+HexEscapeSequence
+  = "\\x" hex:$(HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
+
+// Single-quoted string character: escaped character or any char except quote/newline
+SingleQuoteStringChar
+  = EscapedChar
+  / !("'" / "\n" / "\r") @.
+
+// String literal: single-quoted or double-quoted
+StringLiteral
+  = "\"" chars:DoubleQuoteStringChar* "\"" {
+      return { type: "Literal", value: chars.join(""), raw: text() };
+    }
+  / "'" chars:SingleQuoteStringChar* "'" {
+      return { type: "Literal", value: chars.join(""), raw: text() };
+    }
+
+// Unicode code point escape sequence: \u{...} (one or more hex digits, ES6+)
+UnicodeCodePointEscapeSequence
+  = "\\u{" hex:$([0-9a-fA-F]+) "}" { return String.fromCodePoint(parseInt(hex, 16)); }
+
+// Unicode escape sequence: \uHHHH (four hex digits)
+UnicodeEscapeSequence
+  = "\\u" hex:$(HexDigit HexDigit HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
 
 // Required whitespace (one or more spaces, comments, or newlines)
 space
