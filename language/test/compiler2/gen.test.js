@@ -233,6 +233,164 @@ describe("code generator", () => {
     });
   });
 
+  describe("RelationalExpression", () => {
+    test("less than", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "<",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.lessThan, 2, 3],
+      );
+    });
+
+    test("greater than", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: ">",
+          left: { type: "Literal", value: 3 },
+          right: { type: "Literal", value: 2 },
+        },
+        [ops.greaterThan, 3, 2],
+      );
+    });
+
+    test("less than or equal", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "<=",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.lessThanOrEqual, 2, 3],
+      );
+    });
+
+    test("greater than or equal", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: ">=",
+          left: { type: "Literal", value: 3 },
+          right: { type: "Literal", value: 2 },
+        },
+        [ops.greaterThanOrEqual, 3, 2],
+      );
+    });
+
+    test("nested relational (left associative)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "<",
+          left: {
+            type: "BinaryExpression",
+            operator: "<",
+            left: { type: "Literal", value: 1 },
+            right: { type: "Literal", value: 2 },
+          },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.lessThan, [ops.lessThan, 1, 2], 3],
+      );
+    });
+  });
+
+  describe("BitwiseExpression", () => {
+    test("bitwise AND", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "&",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.bitwiseAnd, 5, 3],
+      );
+    });
+
+    test("bitwise OR", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "|",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.bitwiseOr, 5, 3],
+      );
+    });
+
+    test("bitwise XOR", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "^",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.bitwiseXor, 5, 3],
+      );
+    });
+
+    test("left shift", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "<<",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 1 },
+        },
+        [ops.shiftLeft, 5, 1],
+      );
+    });
+
+    test("right shift (signed)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: ">>",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 1 },
+        },
+        [ops.shiftRightSigned, 5, 1],
+      );
+    });
+
+    test("right shift (unsigned)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: ">>>",
+          left: { type: "Literal", value: 5 },
+          right: { type: "Literal", value: 1 },
+        },
+        [ops.shiftRightUnsigned, 5, 1],
+      );
+    });
+
+    test("chained bitwise AND (left associative)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "&",
+          left: {
+            type: "BinaryExpression",
+            operator: "&",
+            left: { type: "Literal", value: 1 },
+            right: { type: "Literal", value: 2 },
+          },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.bitwiseAnd, [ops.bitwiseAnd, 1, 2], 3],
+      );
+    });
+  });
+
   describe("MultiplicativeExpression", () => {
     test("multiplication of two literals", () => {
       assertGen(

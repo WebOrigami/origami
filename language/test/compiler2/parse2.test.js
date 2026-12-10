@@ -74,6 +74,86 @@ describe("parse2", () => {
     });
   });
 
+  describe("RelationalExpression", () => {
+    test("less than", () => {
+      assertAstShape("2 < 3", ["<", 2, 3]);
+    });
+
+    test("greater than", () => {
+      assertAstShape("3 > 2", [">", 3, 2]);
+    });
+
+    test("less than or equal", () => {
+      assertAstShape("2 <= 3", ["<=", 2, 3]);
+    });
+
+    test("greater than or equal", () => {
+      assertAstShape("3 >= 2", [">=", 3, 2]);
+    });
+
+    test("chained relational (left associative)", () => {
+      assertAstShape("1 < 2 < 3", ["<", ["<", 1, 2], 3]);
+    });
+
+    test("relational lower precedence than addition", () => {
+      assertAstShape("1 + 2 < 4", ["<", ["+", 1, 2], 4]);
+    });
+
+    test("relational higher precedence than equality", () => {
+      assertAstShape("2 < 3 === 1", ["===", ["<", 2, 3], 1]);
+    });
+  });
+
+  describe("BitwiseExpression", () => {
+    test("bitwise AND", () => {
+      assertAstShape("5 & 3", ["&", 5, 3]);
+    });
+
+    test("bitwise OR", () => {
+      assertAstShape("5 | 3", ["|", 5, 3]);
+    });
+
+    test("bitwise XOR", () => {
+      assertAstShape("5 ^ 3", ["^", 5, 3]);
+    });
+
+    test("left shift", () => {
+      assertAstShape("5 << 1", ["<<", 5, 1]);
+    });
+
+    test("right shift (signed)", () => {
+      assertAstShape("5 >> 1", [">>", 5, 1]);
+    });
+
+    test("right shift (unsigned)", () => {
+      assertAstShape("5 >>> 1", [">>>", 5, 1]);
+    });
+
+    test("bitwise AND lower precedence than equality", () => {
+      assertAstShape("5 & 3 === 1", ["&", 5, ["===", 3, 1]]);
+    });
+
+    test("bitwise XOR lower precedence than AND", () => {
+      assertAstShape("5 & 3 ^ 2", ["^", ["&", 5, 3], 2]);
+    });
+
+    test("bitwise OR lower precedence than XOR", () => {
+      assertAstShape("5 | 3 ^ 2", ["|", 5, ["^", 3, 2]]);
+    });
+
+    test("shift higher precedence than relational", () => {
+      assertAstShape("5 << 1 < 10", ["<", ["<<", 5, 1], 10]);
+    });
+
+    test("shift lower precedence than addition", () => {
+      assertAstShape("1 + 2 << 1", ["<<", ["+", 1, 2], 1]);
+    });
+
+    test("chained bitwise AND (left associative)", () => {
+      assertAstShape("1 & 2 & 3", ["&", ["&", 1, 2], 3]);
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });

@@ -48,11 +48,56 @@ Digits
 
 // Entry point
 Expression
-  = EqualityExpression
+  = BitwiseORExpression
+
+// Bitwise AND expressions: binary & (left-associative)
+BitwiseANDExpression
+  = left:EqualityExpression rest:(space "&" space @EqualityExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator: "&",
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
+
+// Bitwise OR expressions: binary | (left-associative)
+BitwiseORExpression
+  = left:BitwiseXORExpression rest:(space "|" space @BitwiseXORExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator: "|",
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
+
+// Bitwise XOR expressions: binary ^ (left-associative)
+BitwiseXORExpression
+  = left:BitwiseANDExpression rest:(space "^" space @BitwiseANDExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator: "^",
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
 
 // Equality expressions: binary == === != !== (left-associative)
 EqualityExpression
-  = left:AdditiveExpression rest:(space operator:EqualityOperator space right:AdditiveExpression {
+  = left:RelationalExpression rest:(space operator:EqualityOperator space right:RelationalExpression {
       return { operator, right };
     })* {
       let result = left;
@@ -151,6 +196,51 @@ NumericLiteral
 PrimaryExpression
   = Literal
   / "(" __ @Expression __ ")"
+
+// Relational expressions: binary < > <= >= in instanceof (left-associative)
+RelationalExpression
+  = left:ShiftExpression rest:(space operator:RelationalOperator space right:ShiftExpression {
+      return { operator, right };
+    })* {
+      let result = left;
+      for (const { operator, right } of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator,
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
+
+RelationalOperator
+  = "<="
+  / ">="
+  / "<"
+  / ">"
+  / "in"
+  / "instanceof"
+
+// Shift expressions: binary << >> >>> (left-associative)
+ShiftExpression
+  = left:AdditiveExpression rest:(space operator:ShiftOperator space right:AdditiveExpression {
+      return { operator, right };
+    })* {
+      let result = left;
+      for (const { operator, right } of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator,
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
+
+ShiftOperator
+  = ">>>" / "<<" / ">>"
 
 // Required whitespace
 space

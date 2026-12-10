@@ -57,6 +57,30 @@ describe("compile2", () => {
     "equality chained": "1 === 1 === 1",
   });
 
+  assertJsEquivalence("relational", {
+    "less than true": "2 < 3",
+    "less than false": "3 < 2",
+    "greater than true": "3 > 2",
+    "greater than false": "2 > 3",
+    "less than or equal true": "2 <= 3",
+    "less than or equal false": "3 <= 2",
+    "greater than or equal true": "3 >= 2",
+    "greater than or equal false": "2 >= 3",
+    "relational with arithmetic": "1 + 1 < 3",
+    "relational chained": "1 < 2 < 3",
+  });
+
+  assertJsEquivalence("bitwise", {
+    "bitwise AND": "5 & 3",
+    "bitwise OR": "5 | 3",
+    "bitwise XOR": "5 ^ 3",
+    "left shift": "5 << 1",
+    "right shift": "5 >> 1",
+    "unsigned right shift": "5 >>> 1",
+    "shift with arithmetic": "1 + 1 << 2",
+    "bitwise AND chained": "7 & 5 & 3",
+  });
+
   assertJsEquivalence("parenthesized expressions", {
     "simple parenthesized literal": "(42)",
     "parenthesized addition": "(2 + 3)",

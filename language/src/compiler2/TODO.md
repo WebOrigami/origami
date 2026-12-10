@@ -6,10 +6,8 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Binary Operators
 
-- Relational: `<`, `>`, `<=`, `>=`, `in`, `instanceof`
 - Logical: `&&`, `||` (already in original)
 - Nullish coalescing: `??`
-- Bitwise: `&`, `|`, `^`, `<<`, `>>`
 - Modulo: `%`
 
 ### Unary Operators

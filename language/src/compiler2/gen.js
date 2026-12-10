@@ -33,13 +33,25 @@ const generators = {
     const binaryOps = {
       "!=": ops.notEqual,
       "!==": ops.notStrictEqual,
-      "*": ops.multiplication,
+      "&": ops.bitwiseAnd,
       "**": ops.exponentiation,
+      "^": ops.bitwiseXor,
+      "*": ops.multiplication,
       "+": ops.addition,
       "-": ops.subtraction,
       "/": ops.division,
+      "<": ops.lessThan,
+      "<<": ops.shiftLeft,
+      "<=": ops.lessThanOrEqual,
       "==": ops.equal,
       "===": ops.strictEqual,
+      ">": ops.greaterThan,
+      ">>": ops.shiftRightSigned,
+      ">>>": ops.shiftRightUnsigned,
+      ">=": ops.greaterThanOrEqual,
+      "in": ops.inOperator,
+      "instanceof": ops.instanceOf,
+      "|": ops.bitwiseOr,
     };
     const binaryOp = binaryOps[operator];
     if (!binaryOp) {
