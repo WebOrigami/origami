@@ -48,7 +48,27 @@ Digits
 
 // Entry point
 Expression
-  = AdditiveExpression
+  = EqualityExpression
+
+// Equality expressions: binary == === != !== (left-associative)
+EqualityExpression
+  = left:AdditiveExpression rest:(space operator:EqualityOperator space right:AdditiveExpression {
+      return { operator, right };
+    })* {
+      let result = left;
+      for (const { operator, right } of rest) {
+        result = {
+          type: "BinaryExpression",
+          operator,
+          left: result,
+          right
+        };
+      }
+      return result;
+    }
+
+EqualityOperator
+  = "===" / "!==" / "==" / "!="
 
 // Exponent part: e or E followed by optional sign and digits
 ExponentPart

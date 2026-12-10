@@ -31,11 +31,15 @@ const generators = {
   BinaryExpression(node) {
     const { operator, left, right } = node;
     const binaryOps = {
+      "!=": ops.notEqual,
+      "!==": ops.notStrictEqual,
+      "*": ops.multiplication,
+      "**": ops.exponentiation,
       "+": ops.addition,
       "-": ops.subtraction,
-      "*": ops.multiplication,
       "/": ops.division,
-      "**": ops.exponentiation,
+      "==": ops.equal,
+      "===": ops.strictEqual,
     };
     const binaryOp = binaryOps[operator];
     if (!binaryOp) {

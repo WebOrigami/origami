@@ -6,7 +6,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Binary Operators
 
-- Equality: `===`, `!==`, `==`, `!=`
 - Relational: `<`, `>`, `<=`, `>=`, `in`, `instanceof`
 - Logical: `&&`, `||` (already in original)
 - Nullish coalescing: `??`

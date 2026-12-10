@@ -44,6 +44,36 @@ describe("parse2", () => {
     });
   });
 
+  describe("EqualityExpression", () => {
+    test("strict equality", () => {
+      assertAstShape("2 === 2", ["===", 2, 2]);
+    });
+
+    test("strict inequality", () => {
+      assertAstShape("2 !== 3", ["!==", 2, 3]);
+    });
+
+    test("loose equality", () => {
+      assertAstShape("2 == 2", ["==", 2, 2]);
+    });
+
+    test("loose inequality", () => {
+      assertAstShape("2 != 3", ["!=", 2, 3]);
+    });
+
+    test("chained equality (left associative)", () => {
+      assertAstShape("1 === 1 === 1", ["===", ["===", 1, 1], 1]);
+    });
+
+    test("equality lower precedence than addition", () => {
+      assertAstShape("2 + 3 === 5", ["===", ["+", 2, 3], 5]);
+    });
+
+    test("equality and addition mixed", () => {
+      assertAstShape("1 + 2 === 2 + 1", ["===", ["+", 1, 2], ["+", 2, 1]]);
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });

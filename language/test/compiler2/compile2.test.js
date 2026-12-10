@@ -44,6 +44,19 @@ describe("compile2", () => {
     "unary stacking (right associative)": "- + 5",
   });
 
+  assertJsEquivalence("equality", {
+    "strict equality true": "2 === 2",
+    "strict equality false": "2 === 3",
+    "strict inequality true": "2 !== 3",
+    "strict inequality false": "2 !== 2",
+    "loose equality true": "2 == 2",
+    "loose equality false": "2 == 3",
+    "loose inequality true": "2 != 3",
+    "loose inequality false": "2 != 2",
+    "equality with addition": "1 + 1 === 2",
+    "equality chained": "1 === 1 === 1",
+  });
+
   assertJsEquivalence("parenthesized expressions", {
     "simple parenthesized literal": "(42)",
     "parenthesized addition": "(2 + 3)",

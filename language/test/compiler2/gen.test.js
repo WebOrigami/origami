@@ -166,6 +166,73 @@ describe("code generator", () => {
     });
   });
 
+  describe("EqualityExpression", () => {
+    test("strict equality", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "===",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 2 },
+        },
+        [ops.strictEqual, 2, 2],
+      );
+    });
+
+    test("strict inequality", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "!==",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.notStrictEqual, 2, 3],
+      );
+    });
+
+    test("loose equality", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "==",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 2 },
+        },
+        [ops.equal, 2, 2],
+      );
+    });
+
+    test("loose inequality", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "!=",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.notEqual, 2, 3],
+      );
+    });
+
+    test("nested equality (left associative)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "===",
+          left: {
+            type: "BinaryExpression",
+            operator: "===",
+            left: { type: "Literal", value: 1 },
+            right: { type: "Literal", value: 1 },
+          },
+          right: { type: "Literal", value: 1 },
+        },
+        [ops.strictEqual, [ops.strictEqual, 1, 1], 1],
+      );
+    });
+  });
+
   describe("MultiplicativeExpression", () => {
     test("multiplication of two literals", () => {
       assertGen(
