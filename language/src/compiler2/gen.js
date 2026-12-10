@@ -73,6 +73,10 @@ const generators = {
     const unaryOps = {
       "+": ops.unaryPlus,
       "-": ops.unaryMinus,
+      "!": ops.logicalNot,
+      "~": ops.bitwiseNot,
+      "typeof": ops.typeOf,
+      "void": ops.voidOp,
     };
     const unaryOp = unaryOps[operator];
     if (!unaryOp) {

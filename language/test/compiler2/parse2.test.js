@@ -203,6 +203,110 @@ describe("parse2", () => {
       assertAstShape("1e+2", 100);
     });
 
+    test("hexadecimal lowercase", () => {
+      assertAstShape("0xff", 255);
+    });
+
+    test("hexadecimal uppercase", () => {
+      assertAstShape("0XFF", 255);
+    });
+
+    test("hexadecimal mixed case", () => {
+      assertAstShape("0xAbCd", 43981);
+    });
+
+    test("hexadecimal single digit", () => {
+      assertAstShape("0xa", 10);
+    });
+
+    test("octal lowercase", () => {
+      assertAstShape("0o755", 493);
+    });
+
+    test("octal uppercase", () => {
+      assertAstShape("0O755", 493);
+    });
+
+    test("octal single digit", () => {
+      assertAstShape("0o7", 7);
+    });
+
+    test("binary lowercase", () => {
+      assertAstShape("0b1010", 10);
+    });
+
+    test("binary uppercase", () => {
+      assertAstShape("0B1010", 10);
+    });
+
+    test("binary single digit", () => {
+      assertAstShape("0b1", 1);
+    });
+
+    test("BigInt decimal", () => {
+      const ast = parseExpression("123n");
+      assert.deepEqual(ast.value, BigInt(123));
+      assert.equal(ast.raw, "123n");
+    });
+
+    test("BigInt hexadecimal", () => {
+      const ast = parseExpression("0xffn");
+      assert.deepEqual(ast.value, BigInt(255));
+      assert.equal(ast.raw, "0xffn");
+    });
+
+    test("BigInt octal", () => {
+      const ast = parseExpression("0o777n");
+      assert.deepEqual(ast.value, BigInt(511));
+      assert.equal(ast.raw, "0o777n");
+    });
+
+    test("BigInt binary", () => {
+      const ast = parseExpression("0b1111n");
+      assert.deepEqual(ast.value, BigInt(15));
+      assert.equal(ast.raw, "0b1111n");
+    });
+
+    test("numeric separator in decimal", () => {
+      assertAstShape("1_000_000", 1000000);
+    });
+
+    test("numeric separator in hexadecimal", () => {
+      assertAstShape("0xff_ff", 65535);
+    });
+
+    test("numeric separator in octal", () => {
+      assertAstShape("0o7_7_7", 511);
+    });
+
+    test("numeric separator in binary", () => {
+      assertAstShape("0b1111_0000", 240);
+    });
+
+    test("rejects BigInt suffix on decimal with fraction", () => {
+      assert.throws(() => {
+        parseExpression("1.5n");
+      });
+    });
+
+    test("rejects BigInt suffix on decimal with trailing fraction", () => {
+      assert.throws(() => {
+        parseExpression(".5n");
+      });
+    });
+
+    test("rejects BigInt suffix on exponential notation", () => {
+      assert.throws(() => {
+        parseExpression("1e2n");
+      });
+    });
+
+    test("rejects BigInt suffix on decimal with exponent", () => {
+      assert.throws(() => {
+        parseExpression("1.5e2n");
+      });
+    });
+
     test("rejects non-numeric input", () => {
       assert.throws(() => {
         parseExpression("abc");
@@ -384,6 +488,50 @@ describe("parse2", () => {
 
     test("mixed unary operators without spaces", () => {
       assertAstShape("-+5", ["-", ["+", 5]]);
+    });
+
+    test("logical NOT on literal", () => {
+      assertAstShape("! 1", ["!", 1]);
+    });
+
+    test("logical NOT without space", () => {
+      assertAstShape("!1", ["!", 1]);
+    });
+
+    test("bitwise NOT on literal", () => {
+      assertAstShape("~ 42", ["~", 42]);
+    });
+
+    test("bitwise NOT without space", () => {
+      assertAstShape("~42", ["~", 42]);
+    });
+
+    test("typeof on literal", () => {
+      assertAstShape("typeof 42", ["typeof", 42]);
+    });
+
+    test("typeof without space", () => {
+      assertAstShape("typeof(42)", ["typeof", 42]);
+    });
+
+    test("void on literal", () => {
+      assertAstShape("void 0", ["void", 0]);
+    });
+
+    test("void without space", () => {
+      assertAstShape("void(0)", ["void", 0]);
+    });
+
+    test("stacked logical NOT (right associative)", () => {
+      assertAstShape("! ! 1", ["!", ["!", 1]]);
+    });
+
+    test("logical NOT with binary expression", () => {
+      assertAstShape("! (1 + 2)", ["!", ["+", 1, 2]]);
+    });
+
+    test("typeof with arithmetic", () => {
+      assertAstShape("typeof 2 + 3", ["+", ["typeof", 2], 3]);
     });
   });
 

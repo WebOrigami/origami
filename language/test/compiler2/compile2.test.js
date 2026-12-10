@@ -20,6 +20,12 @@ describe("compile2", () => {
     integer: "42",
     zero: "0",
     "large numbers": "999999999",
+    "hexadecimal lowercase": "0xff",
+    "hexadecimal uppercase": "0XFF",
+    "octal lowercase": "0o755",
+    "binary lowercase": "0b1010",
+    "numeric separator in decimal": "1_000_000",
+    "numeric separator in hexadecimal": "0xff_ff",
   });
 
   assertJsEquivalence("math", {
@@ -93,6 +99,26 @@ describe("compile2", () => {
     "unary plus without space": "+42",
     "mixed unary operators without spaces": "-+5",
     "unary minus with complex expression (no space)": "-2 * 3",
+  });
+
+  assertJsEquivalence("logical NOT", {
+    "logical NOT on number": "!0",
+    "double logical NOT": "!!1",
+  });
+
+  assertJsEquivalence("bitwise NOT", {
+    "bitwise NOT on number": "~42",
+    "double bitwise NOT": "~~42",
+  });
+
+  assertJsEquivalence("typeof", {
+    "typeof on number": "typeof 42",
+    "typeof on arithmetic": "typeof (1 + 2)",
+  });
+
+  assertJsEquivalence("void", {
+    "void on number": "void 0",
+    "void on expression": "void (1 + 2)",
   });
 
   describe("compilation errors", () => {

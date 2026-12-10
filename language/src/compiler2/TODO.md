@@ -9,23 +9,11 @@ This document lists standard JavaScript features present in the original `origam
 - Logical: `&&`, `||` (already in original)
 - Nullish coalescing: `??`
 
-### Unary Operators
+## Await
 
-- Logical NOT: `!`
-- Bitwise NOT: `~`
-- `typeof`
-- `void`
-- `delete`
+- Origami treats the `await` keyword as optional: `await <expr>` is equivalent to `<expr>`.
 
 ## Literals
-
-### Numeric Literals
-
-- Hexadecimal: `0x...`
-- Octal: `0o...`
-- Binary: `0b...`
-- BigInt: `123n`
-- Numeric separators: `1_000_000`
 
 ### String Literals
 

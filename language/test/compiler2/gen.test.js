@@ -604,14 +604,63 @@ describe("code generator", () => {
       );
     });
 
-    test("rejects unsupported unary operators", () => {
-      assert.throws(() => {
-        gen({
+    test("logical NOT on literal", () => {
+      assertGen(
+        {
           type: "UnaryExpression",
           operator: "!",
-          argument: { type: "Literal", value: 5 },
-        });
-      }, /Unsupported unary operator/);
+          argument: { type: "Literal", value: 1 },
+        },
+        [ops.logicalNot, 1],
+      );
+    });
+
+    test("bitwise NOT on literal", () => {
+      assertGen(
+        {
+          type: "UnaryExpression",
+          operator: "~",
+          argument: { type: "Literal", value: 42 },
+        },
+        [ops.bitwiseNot, 42],
+      );
+    });
+
+    test("typeof on literal", () => {
+      assertGen(
+        {
+          type: "UnaryExpression",
+          operator: "typeof",
+          argument: { type: "Literal", value: 42 },
+        },
+        [ops.typeOf, 42],
+      );
+    });
+
+    test("void on literal", () => {
+      assertGen(
+        {
+          type: "UnaryExpression",
+          operator: "void",
+          argument: { type: "Literal", value: 0 },
+        },
+        [ops.voidOp, 0],
+      );
+    });
+
+    test("stacked logical NOT", () => {
+      assertGen(
+        {
+          type: "UnaryExpression",
+          operator: "!",
+          argument: {
+            type: "UnaryExpression",
+            operator: "!",
+            argument: { type: "Literal", value: 1 },
+          },
+        },
+        [ops.logicalNot, [ops.logicalNot, 1]],
+      );
     });
   });
 });

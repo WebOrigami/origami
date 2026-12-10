@@ -42,10 +42,6 @@ AdditiveOperator
 DecimalDigit
   = [0-9]
 
-// Digits: one or more decimal digits
-Digits
-  = $DecimalDigit+
-
 // Entry point
 Expression
   = BitwiseORExpression
@@ -117,7 +113,7 @@ EqualityOperator
 
 // Exponent part: e or E followed by optional sign and digits
 ExponentPart
-  = $([eE] [+\-]? Digits)
+  = $([eE] [+\-]? DecimalDigit+)
 
 // Exponentiation expressions: binary ** (right-associative)
 // Cannot have unary expressions as left operand (per ECMAScript spec)
@@ -161,37 +157,79 @@ MultiplicativeOperator
 
 // Numeric literal: integers or decimals with optional exponent
 NumericLiteral
-  = digits:Digits "." fraction:Digits? exponent:ExponentPart? {
-      const raw = digits + "." + (fraction ?? "") + (exponent ?? "");
-      return {
-        type: "Literal",
-        value: parseFloat(raw),
-        raw
-      };
+  = HexIntegerLiteral {
+      const raw = text();
+      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
+      const value = /n$/i.test(raw)
+        ? BigInt("0x" + digits)
+        : parseInt(digits, 16);
+      return { type: "Literal", value, raw };
     }
-  / "." fraction:Digits exponent:ExponentPart? {
-      const raw = "." + fraction + (exponent ?? "");
-      return {
-        type: "Literal",
-        value: parseFloat(raw),
-        raw
-      };
+  / OctalIntegerLiteral {
+      const raw = text();
+      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
+      const value = /n$/i.test(raw)
+        ? BigInt("0o" + digits)
+        : parseInt(digits, 8);
+      return { type: "Literal", value, raw };
     }
-  / digits:Digits exponent:ExponentPart {
-      const raw = digits + exponent;
-      return {
-        type: "Literal",
-        value: parseFloat(raw),
-        raw
-      };
+  / BinaryIntegerLiteral {
+      const raw = text();
+      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
+      const value = /n$/i.test(raw)
+        ? BigInt("0b" + digits)
+        : parseInt(digits, 2);
+      return { type: "Literal", value, raw };
     }
-  / digits:Digits {
-      return {
-        type: "Literal",
-        value: parseInt(digits, 10),
-        raw: digits
-      };
+  / DecimalLiteral {
+      const raw = text();
+      const cleanRaw = raw.replace(/_/g, "");
+      let value;
+      if (/n$/i.test(raw)) {
+        value = BigInt(cleanRaw.slice(0, -1));
+      } else {
+        value = /[.eE]/.test(cleanRaw)
+          ? parseFloat(cleanRaw)
+          : parseInt(cleanRaw, 10);
+      }
+      return { type: "Literal", value, raw };
     }
+
+HexIntegerLiteral
+  = "0" [xX] (HexDigit / NumericSeparator)+ BigIntSuffix?
+
+HexDigit
+  = [0-9a-fA-F]
+
+OctalIntegerLiteral
+  = "0" [oO] (OctalDigit / NumericSeparator)+ BigIntSuffix?
+
+OctalDigit
+  = [0-7]
+
+BinaryIntegerLiteral
+  = "0" [bB] (BinaryDigit / NumericSeparator)+ BigIntSuffix?
+
+BinaryDigit
+  = [01]
+
+NumericSeparator
+  = "_"
+
+BigIntSuffix
+  = "n" / "N"
+
+DecimalLiteral
+  = DecimalIntegerPart "." (DecimalDigit / NumericSeparator)* ExponentPart?
+  / "." (DecimalDigit / NumericSeparator)+ ExponentPart?
+  / DecimalIntegerPart ExponentPart
+  / DecimalIntegerPart BigIntSuffix?
+
+DecimalIntegerPart
+  = "0" / (NonZeroDigit (DecimalDigit / NumericSeparator)*)
+
+NonZeroDigit
+  = [1-9]
 
 // Primary expressions (literals or grouped expressions)
 PrimaryExpression
@@ -254,10 +292,14 @@ UnaryExpression
     }
   / PrimaryExpression
 
-// Unary operators: + and -
+// Unary operators: +, -, !, ~, typeof, void
 UnaryOperator
   = "+"
   / "-"
+  / "!"
+  / "~"
+  / "typeof"
+  / "void"
 
 // Update expressions (exists for ECMAScript spec consistency, but Origami
 // doesn't support ++/-- since it's strictly an expression language, not
