@@ -1,13 +1,16 @@
 {{
-//
 // Origami language parser (new implementation)
 //
 // This parser generates an ESTree-compatible AST.
 //
+// Term names that correspond to terms from the ECMAScript specification use
+// the spec's names.
+//
+// Try to keep the terms alphabetically (lexicographically) sorted.
+//
 // Generate the parser via `npm run build2`.
 //
 // @ts-nocheck
-//
 }}
 
 // Optional whitespace (zero or more spaces)
@@ -39,16 +42,6 @@ AdditiveOperator
 DecimalDigit
   = [0-9]
 
-// Decimal integer literal: one or more digits
-DecimalIntegerLiteral
-  = digits:Digits {
-      return {
-        type: "Literal",
-        value: parseInt(digits, 10),
-        raw: digits
-      };
-    }
-
 // Digits: one or more decimal digits
 Digits
   = $DecimalDigit+
@@ -57,13 +50,31 @@ Digits
 Expression
   = AdditiveExpression
 
+// Exponent part: e or E followed by optional sign and digits
+ExponentPart
+  = $([eE] [+\-]? Digits)
+
+// Exponentiation expressions: binary ** (right-associative)
+// Cannot have unary expressions as left operand (per ECMAScript spec)
+ExponentiationExpression
+  = left:UpdateExpression right:(space "**" space @ExponentiationExpression)? {
+      return right
+        ? {
+          type: "BinaryExpression",
+          operator: "**",
+          left,
+          right: right
+        }
+        : left;
+    }
+
 // Literals
 Literal
-  = DecimalIntegerLiteral
+  = NumericLiteral
 
 // Multiplicative expressions: binary * and / (left-associative)
 MultiplicativeExpression
-  = left:UnaryExpression rest:(space operator:MultiplicativeOperator space right:UnaryExpression {
+  = left:ExponentiationExpression rest:(space operator:MultiplicativeOperator space right:ExponentiationExpression {
       return { operator, right };
     })* {
       let result = left;
@@ -82,6 +93,40 @@ MultiplicativeOperator
   = "*"
   / "/"
 
+// Numeric literal: integers or decimals with optional exponent
+NumericLiteral
+  = digits:Digits "." fraction:Digits? exponent:ExponentPart? {
+      const raw = digits + "." + (fraction ?? "") + (exponent ?? "");
+      return {
+        type: "Literal",
+        value: parseFloat(raw),
+        raw
+      };
+    }
+  / "." fraction:Digits exponent:ExponentPart? {
+      const raw = "." + fraction + (exponent ?? "");
+      return {
+        type: "Literal",
+        value: parseFloat(raw),
+        raw
+      };
+    }
+  / digits:Digits exponent:ExponentPart {
+      const raw = digits + exponent;
+      return {
+        type: "Literal",
+        value: parseFloat(raw),
+        raw
+      };
+    }
+  / digits:Digits {
+      return {
+        type: "Literal",
+        value: parseInt(digits, 10),
+        raw: digits
+      };
+    }
+
 // Primary expressions (literals or grouped expressions)
 PrimaryExpression
   = Literal
@@ -90,7 +135,7 @@ PrimaryExpression
 // Required whitespace
 space
   = whitespaceChar+
-  
+
 // Unary expressions: prefix operators (right-associative)
 UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
@@ -103,6 +148,13 @@ UnaryOperator
   = "+"
   / "-"
 
+// Update expressions (exists for ECMAScript spec consistency, but Origami
+// doesn't support ++/-- since it's strictly an expression language, not
+// statement-based)
+UpdateExpression
+  = UnaryExpression
+
+// Whitespace character
 whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
   // `/s` definition to avoid missing any.

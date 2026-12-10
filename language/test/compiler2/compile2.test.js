@@ -17,7 +17,7 @@ import { expression } from "../../src/compiler2/compile2.js";
 
 describe("compile2", () => {
   assertJsEquivalence("literals", {
-    "simple decimal literal": "42",
+    integer: "42",
     zero: "0",
     "large numbers": "999999999",
   });
@@ -26,6 +26,9 @@ describe("compile2", () => {
     "addition and subtraction chained": "10 + 5 - 3",
     "addition and subtraction, left associative": "2 - 1 + 3",
     "division chaining, left associative": "24 / 2 / 3",
+    "exponentiation": "2 ** 3",
+    "exponentiation right associative": "2 ** 3 ** 2",
+    "exponentiation higher precedence than multiplication": "2 * 3 ** 2",
     "multiplication and division, left associative": "20 * 3 / 2",
     "multiplication before addition": "1 + 2 * 3 + 4",
     "multiplication before subtraction": "10 - 2 * 3",
@@ -76,12 +79,6 @@ describe("compile2", () => {
     test("rejects empty input", () => {
       assert.throws(() => {
         expression("");
-      });
-    });
-
-    test("rejects decimal numbers", () => {
-      assert.throws(() => {
-        expression("3.14");
       });
     });
   });

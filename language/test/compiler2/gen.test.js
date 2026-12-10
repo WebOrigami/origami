@@ -17,9 +17,33 @@ import * as ops from "../../src/runtime/ops.js";
  *   literals or source locations.
  */
 describe("code generator", () => {
-  describe("DecimalIntegerLiteral", () => {
-    test("literal values", () => {
+  describe("NumericLiteral", () => {
+    test("integer value", () => {
       assertGen({ type: "Literal", value: 42 }, 42);
+    });
+
+    test("decimal with fraction", () => {
+      assertGen({ type: "Literal", value: 3.14 }, 3.14);
+    });
+
+    test("decimal with leading digits", () => {
+      assertGen({ type: "Literal", value: 10.5 }, 10.5);
+    });
+
+    test("decimal with trailing digits", () => {
+      assertGen({ type: "Literal", value: 0.5 }, 0.5);
+    });
+
+    test("exponential notation", () => {
+      assertGen({ type: "Literal", value: 1.5e2 }, 150);
+    });
+
+    test("exponential with negative exponent", () => {
+      assertGen({ type: "Literal", value: 1e-2 }, 0.01);
+    });
+
+    test("decimal without leading digits", () => {
+      assertGen({ type: "Literal", value: 0.123 }, 0.123);
     });
   });
 
@@ -91,6 +115,54 @@ describe("code generator", () => {
           right: { type: "Literal", value: 3 },
         });
       }, /Unsupported binary operator/);
+    });
+  });
+
+  describe("ExponentiationExpression", () => {
+    test("exponentiation of two literals", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "**",
+          left: { type: "Literal", value: 2 },
+          right: { type: "Literal", value: 3 },
+        },
+        [ops.exponentiation, 2, 3],
+      );
+    });
+
+    test("nested exponentiation (right associative)", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "**",
+          left: { type: "Literal", value: 2 },
+          right: {
+            type: "BinaryExpression",
+            operator: "**",
+            left: { type: "Literal", value: 3 },
+            right: { type: "Literal", value: 2 },
+          },
+        },
+        [ops.exponentiation, 2, [ops.exponentiation, 3, 2]],
+      );
+    });
+
+    test("exponentiation higher precedence than multiplication", () => {
+      assertGen(
+        {
+          type: "BinaryExpression",
+          operator: "*",
+          left: { type: "Literal", value: 2 },
+          right: {
+            type: "BinaryExpression",
+            operator: "**",
+            left: { type: "Literal", value: 3 },
+            right: { type: "Literal", value: 2 },
+          },
+        },
+        [ops.multiplication, 2, [ops.exponentiation, 3, 2]],
+      );
     });
   });
 

@@ -44,7 +44,7 @@ describe("parse2", () => {
     });
   });
 
-  describe("DecimalIntegerLiteral", () => {
+  describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });
     });
@@ -61,6 +61,38 @@ describe("parse2", () => {
       assertAstShape("999999999", 999999999);
     });
 
+    test("decimal with digits on both sides", () => {
+      assertAst("3.14", {
+        type: "Literal",
+        value: 3.14,
+        raw: "3.14",
+      });
+    });
+
+    test("decimal with leading digits only", () => {
+      assertAstShape("10.5", 10.5);
+    });
+
+    test("decimal with trailing digits only", () => {
+      assertAstShape(".5", 0.5);
+    });
+
+    test("exponential notation", () => {
+      assertAstShape("1.5e2", 150);
+    });
+
+    test("exponential notation with positive exponent", () => {
+      assertAstShape("1e2", 100);
+    });
+
+    test("exponential notation with negative exponent", () => {
+      assertAstShape("1e-2", 0.01);
+    });
+
+    test("exponential notation with positive sign", () => {
+      assertAstShape("1e+2", 100);
+    });
+
     test("rejects non-numeric input", () => {
       assert.throws(() => {
         parseExpression("abc");
@@ -70,12 +102,6 @@ describe("parse2", () => {
     test("rejects empty input", () => {
       assert.throws(() => {
         parseExpression("");
-      });
-    });
-
-    test("rejects decimal numbers", () => {
-      assert.throws(() => {
-        parseExpression("3.14");
       });
     });
   });
@@ -109,6 +135,33 @@ describe("parse2", () => {
 
     test("chained division (left associative)", () => {
       assertAstShape("24 / 2 / 3", ["/", ["/", 24, 2], 3]);
+    });
+  });
+
+  describe("ExponentiationExpression", () => {
+    test("exponentiation", () => {
+      assertAst("2 ** 3", {
+        type: "BinaryExpression",
+        operator: "**",
+        left: { type: "Literal", value: 2, raw: "2" },
+        right: { type: "Literal", value: 3, raw: "3" },
+      });
+    });
+
+    test("right associative", () => {
+      assertAstShape("2 ** 3 ** 2", ["**", 2, ["**", 3, 2]]);
+    });
+
+    test("higher precedence than multiplication", () => {
+      assertAstShape("2 * 3 ** 2", ["*", 2, ["**", 3, 2]]);
+    });
+
+    test("higher precedence than division", () => {
+      assertAstShape("12 / 2 ** 2", ["/", 12, ["**", 2, 2]]);
+    });
+
+    test("higher precedence than addition", () => {
+      assertAstShape("2 + 3 ** 2", ["+", 2, ["**", 3, 2]]);
     });
   });
 

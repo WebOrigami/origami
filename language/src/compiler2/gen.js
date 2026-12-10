@@ -35,6 +35,7 @@ const generators = {
       "-": ops.subtraction,
       "*": ops.multiplication,
       "/": ops.division,
+      "**": ops.exponentiation,
     };
     const binaryOp = binaryOps[operator];
     if (!binaryOp) {
