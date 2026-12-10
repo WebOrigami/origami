@@ -89,8 +89,8 @@ BitwiseXORExpression
 // Binary integer literal: 0b or 0B prefix
 BinaryIntegerLiteral
   = prefix:$("0" [bB]) digits:$(BinaryDigit / NumericLiteralSeparator)+ {
-    return { base: 2, digits: stripSeparators(digits), prefix };
-  }
+      return { base: 2, digits: stripSeparators(digits), prefix };
+    }
 
 // Binary digit: 0 or 1
 BinaryDigit
@@ -163,8 +163,8 @@ DecimalDigit
 DecimalIntegerPart
   = "0"
   / NonZeroDigit (DecimalDigit / NumericLiteralSeparator)* {
-    return text();
-  }
+      return text();
+    }
 
 // Decimal literal: decimal number with optional exponent
 DecimalLiteral
@@ -228,8 +228,8 @@ ExponentiationExpression
 // Hexadecimal integer literal: 0x or 0X prefix
 HexIntegerLiteral
   = prefix:$("0" [xX]) digits:$(HexDigit / NumericLiteralSeparator)+ {
-    return { base: 16, digits: stripSeparators(digits), prefix };
-  }
+      return { base: 16, digits: stripSeparators(digits), prefix };
+    }
 
 // Hexadecimal digit: 0-9, a-f, A-F
 HexDigit
@@ -365,8 +365,8 @@ NonZeroDigit
 // Octal integer literal: 0o or 0O prefix
 OctalIntegerLiteral
   = prefix:$("0" [oO]) digits:$(OctalDigit / NumericLiteralSeparator)+ {
-    return { base: 8, digits: stripSeparators(digits), prefix };
-  }
+      return { base: 8, digits: stripSeparators(digits), prefix };
+    }
 
 // Octal digit: 0-7
 OctalDigit
