@@ -11,6 +11,11 @@
 // Generate the parser via `npm run build2`.
 //
 // @ts-nocheck
+
+function stripSeparators(digits) {
+  return digits.replace(/_/g, "");
+}
+
 }}
 
 // Optional whitespace (zero or more spaces)
@@ -129,11 +134,9 @@ ExponentiationExpression
         : left;
     }
 
-// Literals
 Literal
   = NumericLiteral
 
-// Multiplicative expressions: binary * and / (left-associative)
 MultiplicativeExpression
   = left:ExponentiationExpression rest:(space operator:MultiplicativeOperator space right:ExponentiationExpression {
       return { operator, right };
@@ -155,78 +158,89 @@ MultiplicativeOperator
   / "/"
   / "%"
 
-// Numeric literal: integers or decimals with optional exponent
 NumericLiteral
-  = HexIntegerLiteral {
-      const raw = text();
-      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
-      const value = /n$/i.test(raw)
-        ? BigInt("0x" + digits)
-        : parseInt(digits, 16);
-      return { type: "Literal", value, raw };
+  = number:NonDecimalIntegerLiteral suffix:BigIntLiteralSuffix? {
+      return suffix
+        ? {
+          type: "Literal",
+          value: BigInt(number.prefix + number.digits),
+          raw: text()
+        }
+        : {
+          type: "Literal",
+          value: parseInt(number.digits, number.base),
+          raw: text()
+        }
     }
-  / OctalIntegerLiteral {
-      const raw = text();
-      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
-      const value = /n$/i.test(raw)
-        ? BigInt("0o" + digits)
-        : parseInt(digits, 8);
-      return { type: "Literal", value, raw };
-    }
-  / BinaryIntegerLiteral {
-      const raw = text();
-      const digits = raw.slice(2).replace(/_/g, "").replace(/n$/i, "");
-      const value = /n$/i.test(raw)
-        ? BigInt("0b" + digits)
-        : parseInt(digits, 2);
-      return { type: "Literal", value, raw };
-    }
-  / DecimalLiteral {
-      const raw = text();
-      const cleanRaw = raw.replace(/_/g, "");
-      let value;
-      if (/n$/i.test(raw)) {
-        value = BigInt(cleanRaw.slice(0, -1));
-      } else {
-        value = /[.eE]/.test(cleanRaw)
-          ? parseFloat(cleanRaw)
-          : parseInt(cleanRaw, 10);
-      }
-      return { type: "Literal", value, raw };
-    }
+  / DecimalBigIntegerLiteral
+  / DecimalLiteral
+
+NonDecimalIntegerLiteral
+  = HexIntegerLiteral
+  / OctalIntegerLiteral
+  / BinaryIntegerLiteral
 
 HexIntegerLiteral
-  = "0" [xX] (HexDigit / NumericSeparator)+ BigIntSuffix?
+  = prefix:$("0" [xX]) digits:$(HexDigit / NumericLiteralSeparator)+ {
+    return { base: 16, digits: stripSeparators(digits), prefix };
+  }
 
 HexDigit
   = [0-9a-fA-F]
 
 OctalIntegerLiteral
-  = "0" [oO] (OctalDigit / NumericSeparator)+ BigIntSuffix?
+  = prefix:$("0" [oO]) digits:$(OctalDigit / NumericLiteralSeparator)+ {
+    return { base: 8, digits: stripSeparators(digits), prefix };
+  }
 
 OctalDigit
   = [0-7]
 
 BinaryIntegerLiteral
-  = "0" [bB] (BinaryDigit / NumericSeparator)+ BigIntSuffix?
+  = prefix:$("0" [bB]) digits:$(BinaryDigit / NumericLiteralSeparator)+ {
+    return { base: 2, digits: stripSeparators(digits), prefix };
+  }
 
 BinaryDigit
   = [01]
 
-NumericSeparator
+NumericLiteralSeparator
   = "_"
 
-BigIntSuffix
+BigIntLiteralSuffix
   = "n" / "N"
 
+// Decimal big integeral literals can't have a decimal point or exponent
+DecimalBigIntegerLiteral
+  = digits:DecimalIntegerPart BigIntLiteralSuffix {
+      return {
+        type: "Literal",
+        value: BigInt(stripSeparators(digits)),
+        raw: text()
+      };
+    }
+
 DecimalLiteral
-  = DecimalIntegerPart "." (DecimalDigit / NumericSeparator)* ExponentPart?
-  / "." (DecimalDigit / NumericSeparator)+ ExponentPart?
-  / DecimalIntegerPart ExponentPart
-  / DecimalIntegerPart BigIntSuffix?
+  = number:$DecimalNumberPart exponent:ExponentPart? {
+    const clean = stripSeparators(number);
+    const value = exponent ? parseFloat(clean + exponent) : parseFloat(clean);
+    return {
+      type: "Literal",
+      value,
+      raw: text()
+    };
+  }
+
+DecimalNumberPart
+  = DecimalIntegerPart "." (DecimalDigit / NumericLiteralSeparator)*
+  / "." (DecimalDigit / NumericLiteralSeparator)+
+  / DecimalIntegerPart
 
 DecimalIntegerPart
-  = "0" / (NonZeroDigit (DecimalDigit / NumericSeparator)*)
+  = "0"
+  / NonZeroDigit (DecimalDigit / NumericLiteralSeparator)* {
+    return text();
+  }
 
 NonZeroDigit
   = [1-9]
