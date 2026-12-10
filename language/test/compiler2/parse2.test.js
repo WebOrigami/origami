@@ -154,6 +154,28 @@ describe("parse2", () => {
     });
   });
 
+  describe("BooleanLiteral", () => {
+    test("true", () => {
+      assertAst("true", { type: "Literal", value: true, raw: "true" });
+    });
+
+    test("false", () => {
+      assertAst("false", { type: "Literal", value: false, raw: "false" });
+    });
+  });
+
+  describe("NullLiteral", () => {
+    test("null", () => {
+      assertAst("null", { type: "Literal", value: null, raw: "null" });
+    });
+  });
+
+  describe("UndefinedLiteral", () => {
+    test("undefined", () => {
+      assertAst("undefined", { type: "Literal", value: undefined, raw: "undefined" });
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });

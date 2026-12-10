@@ -24,9 +24,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Other Literals
 
-- Boolean: `true`, `false`
-- Null: `null`
-- Undefined: `undefined`
 - Regular expressions: `/pattern/flags`
 
 ## Complex Expressions

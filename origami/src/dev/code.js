@@ -1,5 +1,5 @@
 import { toString } from "@weborigami/async-tree";
-import { compile } from "@weborigami/language";
+import { compile, coreGlobals } from "@weborigami/language";
 
 /**
  *
@@ -10,7 +10,8 @@ export default async function code(input) {
     return undefined;
   }
   const text = toString(input);
-  const fn = compile.program(text);
+  const globals = await coreGlobals();
+  const fn = compile.program(text, { globals });
   return functionNames(fn.code);
 }
 code.unpackArgs = true;

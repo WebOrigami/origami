@@ -28,6 +28,13 @@ describe("compile2", () => {
     "numeric separator in hexadecimal": "0xff_ff",
   });
 
+  assertJsEquivalence("boolean and null/undefined literals", {
+    "true literal": "true",
+    "false literal": "false",
+    "null literal": "null",
+    "undefined literal": "undefined",
+  });
+
   assertJsEquivalence("math", {
     "addition and subtraction chained": "10 + 5 - 3",
     "addition and subtraction, left associative": "2 - 1 + 3",

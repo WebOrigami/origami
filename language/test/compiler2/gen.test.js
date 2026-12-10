@@ -3,6 +3,14 @@ import { describe, test } from "node:test";
 import gen from "../../src/compiler2/gen.js";
 import * as ops from "../../src/runtime/ops.js";
 
+// Sample globals
+const globals = {
+  false: false,
+  null: null,
+  true: true,
+  undefined: undefined,
+};
+
 /**
  * Code generator tests
  *
@@ -44,6 +52,28 @@ describe("code generator", () => {
 
     test("decimal without leading digits", () => {
       assertGen({ type: "Literal", value: 0.123 }, 0.123);
+    });
+  });
+
+  describe("BooleanLiteral", () => {
+    test("true", () => {
+      assertGen({ type: "Literal", value: true }, true);
+    });
+
+    test("false", () => {
+      assertGen({ type: "Literal", value: false }, false);
+    });
+  });
+
+  describe("NullLiteral", () => {
+    test("null", () => {
+      assertGen({ type: "Literal", value: null }, null);
+    });
+  });
+
+  describe("UndefinedLiteral", () => {
+    test("undefined", () => {
+      assertGen({ type: "Literal", value: undefined }, undefined);
     });
   });
 
@@ -105,7 +135,6 @@ describe("code generator", () => {
         [ops.subtraction, [ops.subtraction, 10, 3], 2],
       );
     });
-
   });
 
   describe("ExponentiationExpression", () => {
@@ -666,6 +695,6 @@ describe("code generator", () => {
 });
 
 function assertGen(ast, expected) {
-  const result = gen(ast);
+  const result = gen(ast, { globals });
   assert.deepEqual(result, expected);
 }
