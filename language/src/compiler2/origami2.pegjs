@@ -111,6 +111,21 @@ BooleanLiteral
       return { type: "Literal", value: false, raw: "false" };
     }
 
+// Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
+ConditionalExpression
+  = condition:LogicalORExpression rest:(space "?" space @LogicalORExpression space ":" space @ConditionalExpression)? {
+      if (!rest) {
+        return condition;
+      }
+      const [trueExpr, falseExpr] = rest;
+      return {
+        type: "ConditionalExpression",
+        test: condition,
+        consequent: trueExpr,
+        alternate: falseExpr
+      };
+    }
+
 // Decimal big integer literals can't have a decimal point or exponent
 DecimalBigIntegerLiteral
   = digits:DecimalIntegerPart BigIntLiteralSuffix {
@@ -173,7 +188,7 @@ EqualityOperator
 
 // Entry point
 Expression
-  = LogicalORExpression
+  = ConditionalExpression
 
 // Exponent part: e or E followed by optional sign and digits
 ExponentPart

@@ -77,6 +77,54 @@ describe("code generator", () => {
     });
   });
 
+  describe("ConditionalExpression", () => {
+    test("conditional with literals", () => {
+      assertGen(
+        {
+          type: "ConditionalExpression",
+          test: { type: "Literal", value: true },
+          consequent: { type: "Literal", value: 1 },
+          alternate: { type: "Literal", value: 2 },
+        },
+        [ops.conditional, true, 1, 2],
+      );
+    });
+
+    test("conditional with binary expressions", () => {
+      assertGen(
+        {
+          type: "ConditionalExpression",
+          test: {
+            type: "BinaryExpression",
+            operator: "===",
+            left: { type: "Literal", value: 2 },
+            right: { type: "Literal", value: 2 },
+          },
+          consequent: { type: "Literal", value: 1 },
+          alternate: { type: "Literal", value: 0 },
+        },
+        [ops.conditional, [ops.strictEqual, 2, 2], 1, 0],
+      );
+    });
+
+    test("conditional nested in consequent (right-associative)", () => {
+      assertGen(
+        {
+          type: "ConditionalExpression",
+          test: { type: "Literal", value: true },
+          consequent: {
+            type: "ConditionalExpression",
+            test: { type: "Literal", value: false },
+            consequent: { type: "Literal", value: 1 },
+            alternate: { type: "Literal", value: 2 },
+          },
+          alternate: { type: "Literal", value: 3 },
+        },
+        [ops.conditional, true, [ops.conditional, false, 1, 2], 3],
+      );
+    });
+  });
+
   describe("ArrowFunctionExpression", () => {
     test("zero-argument arrow function with literal", () => {
       assertGen(

@@ -98,6 +98,15 @@ describe("compile2", () => {
     "chained (left associative)": "null ?? undefined ?? 42",
   });
 
+  assertJsEquivalence("conditional (ternary)", {
+    "true condition": "true ? 1 : 2",
+    "false condition": "false ? 1 : 2",
+    "with equality test": "2 === 2 ? 1 : 0",
+    "with arithmetic": "1 + 1 > 1 ? 2 * 3 : 4 / 2",
+    "nested in consequent": "true ? (false ? 1 : 2) : 3",
+    "nested in alternate": "false ? 1 : (true ? 2 : 3)",
+  });
+
   assertJsEquivalence("relational", {
     "less than true": "2 < 3",
     "less than false": "3 < 2",

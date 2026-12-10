@@ -70,6 +70,17 @@ const generators = {
     return [binaryOp, leftCode, rightCode];
   },
 
+  ConditionalExpression(node, context) {
+    const { test, consequent, alternate } = node;
+    // TODO: Implement standard JS short-circuiting by wrapping consequent and
+    // alternate in ArrowFunctionExpression similar to LogicalExpression.
+    // For now, preserve old compiler behavior for backward compat.
+    const testCode = gen(test, context);
+    const consequentCode = gen(consequent, context);
+    const alternateCode = gen(alternate, context);
+    return [ops.conditional, testCode, consequentCode, alternateCode];
+  },
+
   Literal(node, context) {
     return node.value;
   },

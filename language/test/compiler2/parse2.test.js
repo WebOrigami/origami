@@ -168,6 +168,62 @@ describe("parse2", () => {
     });
   });
 
+  describe("ConditionalExpression", () => {
+    test("conditional with literals", () => {
+      assertAstShape("true ? 1 : 2", [
+        "?:",
+        true,
+        1,
+        2,
+      ]);
+    });
+
+    test("conditional with equality", () => {
+      assertAstShape("2 === 2 ? 1 : 0", [
+        "?:",
+        ["===", 2, 2],
+        1,
+        0,
+      ]);
+    });
+
+    test("conditional nested in consequent (right-associative)", () => {
+      assertAstShape("true ? (false ? 1 : 2) : 3", [
+        "?:",
+        true,
+        ["?:", false, 1, 2],
+        3,
+      ]);
+    });
+
+    test("conditional nested in alternate (right-associative)", () => {
+      assertAstShape("true ? 1 : (false ? 2 : 3)", [
+        "?:",
+        true,
+        1,
+        ["?:", false, 2, 3],
+      ]);
+    });
+
+    test("conditional lower precedence than logical OR", () => {
+      assertAstShape("true || false ? 1 : 2", [
+        "?:",
+        ["||", true, ["lambda", false]],
+        1,
+        2,
+      ]);
+    });
+
+    test("logical OR lower precedence than conditional", () => {
+      assertAstShape("true ? 1 : 2 || 3", [
+        "?:",
+        true,
+        1,
+        ["||", 2, ["lambda", 3]],
+      ]);
+    });
+  });
+
   describe("RelationalExpression", () => {
     test("less than", () => {
       assertAstShape("2 < 3", ["<", 2, 3]);
@@ -688,6 +744,8 @@ function astShape(ast) {
       return ["lambda", astShape(ast.body)];
     case "BinaryExpression":
       return [ast.operator, astShape(ast.left), astShape(ast.right)];
+    case "ConditionalExpression":
+      return ["?:", astShape(ast.test), astShape(ast.consequent), astShape(ast.alternate)];
     case "Literal":
       return ast.value;
     case "LogicalExpression":

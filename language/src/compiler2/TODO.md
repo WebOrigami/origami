@@ -4,11 +4,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Operators
 
-### Binary Operators
-
-- Logical: `&&`, `||` (already in original)
-- Nullish coalescing: `??`
-
 ## Await
 
 - Origami treats the `await` keyword as optional: `await <expr>` is equivalent to `<expr>`.
