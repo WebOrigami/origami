@@ -74,6 +74,100 @@ describe("parse2", () => {
     });
   });
 
+  describe("LogicalANDExpression", () => {
+    test("logical AND", () => {
+      assertAstShape("true && false", [
+        "&&",
+        true,
+        ["lambda", false],
+      ]);
+    });
+
+    test("logical AND chained (left associative)", () => {
+      assertAstShape("true && false && true", [
+        "&&",
+        ["&&", true, ["lambda", false]],
+        ["lambda", true],
+      ]);
+    });
+
+    test("logical AND with equality", () => {
+      assertAstShape("2 === 2 && 3 === 3", [
+        "&&",
+        ["===", 2, 2],
+        ["lambda", ["===", 3, 3]],
+      ]);
+    });
+
+    test("logical AND higher precedence than logical OR", () => {
+      assertAstShape("true || false && false", [
+        "||",
+        true,
+        ["lambda", ["&&", false, ["lambda", false]]],
+      ]);
+    });
+  });
+
+  describe("LogicalORExpression", () => {
+    test("logical OR", () => {
+      assertAstShape("true || false", [
+        "||",
+        true,
+        ["lambda", false],
+      ]);
+    });
+
+    test("logical OR chained (left associative)", () => {
+      assertAstShape("true || false || true", [
+        "||",
+        ["||", true, ["lambda", false]],
+        ["lambda", true],
+      ]);
+    });
+
+    test("logical OR lower precedence than logical AND", () => {
+      assertAstShape("false && true || false && true", [
+        "||",
+        ["&&", false, ["lambda", true]],
+        ["lambda", ["&&", false, ["lambda", true]]],
+      ]);
+    });
+  });
+
+  describe("NullishCoalescingExpression", () => {
+    test("nullish coalescing with null", () => {
+      assertAstShape("null ?? 42", [
+        "??",
+        null,
+        ["lambda", 42],
+      ]);
+    });
+
+    test("nullish coalescing with undefined", () => {
+      assertAstShape("undefined ?? 42", [
+        "??",
+        undefined,
+        ["lambda", 42],
+      ]);
+    });
+
+    test("nullish coalescing chained (left associative)", () => {
+      assertAstShape("null ?? undefined ?? 42", [
+        "??",
+        ["??", null, ["lambda", undefined]],
+        ["lambda", 42],
+      ]);
+    });
+
+    test("nullish coalescing higher precedence than logical AND", () => {
+      assertAstShape("null ?? 1 && null ?? 2", [
+        "&&",
+        ["??", null, ["lambda", 1]],
+        ["lambda", ["??", null, ["lambda", 2]]],
+      ]);
+    });
+  });
+
   describe("RelationalExpression", () => {
     test("less than", () => {
       assertAstShape("2 < 3", ["<", 2, 3]);
@@ -590,10 +684,14 @@ function assertAstShape(source, expected) {
 // Returns a simplified shape of the AST for comparison in tests.
 function astShape(ast) {
   switch (ast.type) {
+    case "ArrowFunctionExpression":
+      return ["lambda", astShape(ast.body)];
     case "BinaryExpression":
       return [ast.operator, astShape(ast.left), astShape(ast.right)];
     case "Literal":
       return ast.value;
+    case "LogicalExpression":
+      return [ast.operator, astShape(ast.left), astShape(ast.right)];
     case "UnaryExpression":
       return [ast.operator, astShape(ast.argument)];
     default:

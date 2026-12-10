@@ -173,7 +173,7 @@ EqualityOperator
 
 // Entry point
 Expression
-  = BitwiseORExpression
+  = LogicalORExpression
 
 // Exponent part: e or E followed by optional sign and digits
 ExponentPart
@@ -208,6 +208,66 @@ Literal
   / NullLiteral
   / UndefinedLiteral
   / NumericLiteral
+
+// Logical AND expressions: binary && (left-associative, short-circuits)
+LogicalANDExpression
+  = left:NullishCoalescingExpression rest:(space "&&" space @NullishCoalescingExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "LogicalExpression",
+          operator: "&&",
+          left: result,
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: right,
+            expression: true
+          }
+        };
+      }
+      return result;
+    }
+
+// Logical OR expressions: binary || (left-associative, short-circuits)
+LogicalORExpression
+  = left:LogicalANDExpression rest:(space "||" space @LogicalANDExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "LogicalExpression",
+          operator: "||",
+          left: result,
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: right,
+            expression: true
+          }
+        };
+      }
+      return result;
+    }
+
+// Nullish coalescing expressions: binary ?? (left-associative, short-circuits)
+NullishCoalescingExpression
+  = left:BitwiseORExpression rest:(space "??" space @BitwiseORExpression)* {
+      let result = left;
+      for (const right of rest) {
+        result = {
+          type: "LogicalExpression",
+          operator: "??",
+          left: result,
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: right,
+            expression: true
+          }
+        };
+      }
+      return result;
+    }
 
 // Multiplicative expressions: binary *, /, % (left-associative)
 MultiplicativeExpression

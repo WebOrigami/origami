@@ -77,6 +77,37 @@ describe("code generator", () => {
     });
   });
 
+  describe("ArrowFunctionExpression", () => {
+    test("zero-argument arrow function with literal", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [],
+          body: { type: "Literal", value: 42 },
+          expression: true,
+        },
+        [ops.lambda, 0, [], 42],
+      );
+    });
+
+    test("zero-argument arrow function with expression", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Literal", value: 1 },
+            right: { type: "Literal", value: 2 },
+          },
+          expression: true,
+        },
+        [ops.lambda, 0, [], [ops.addition, 1, 2]],
+      );
+    });
+  });
+
   describe("BinaryExpression", () => {
     test("addition of two literals", () => {
       assertGen(
@@ -248,6 +279,90 @@ describe("code generator", () => {
           right: { type: "Literal", value: 1 },
         },
         [ops.strictEqual, [ops.strictEqual, 1, 1], 1],
+      );
+    });
+  });
+
+  describe("LogicalExpression", () => {
+    test("logical AND", () => {
+      assertGen(
+        {
+          type: "LogicalExpression",
+          operator: "&&",
+          left: { type: "Literal", value: true },
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: { type: "Literal", value: false },
+            expression: true,
+          },
+        },
+        [ops.logicalAnd, true, [ops.lambda, 0, [], false]],
+      );
+    });
+
+    test("logical OR", () => {
+      assertGen(
+        {
+          type: "LogicalExpression",
+          operator: "||",
+          left: { type: "Literal", value: true },
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: { type: "Literal", value: false },
+            expression: true,
+          },
+        },
+        [ops.logicalOr, true, [ops.lambda, 0, [], false]],
+      );
+    });
+
+    test("nullish coalescing", () => {
+      assertGen(
+        {
+          type: "LogicalExpression",
+          operator: "??",
+          left: { type: "Literal", value: null },
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: { type: "Literal", value: 42 },
+            expression: true,
+          },
+        },
+        [ops.nullishCoalescing, null, [ops.lambda, 0, [], 42]],
+      );
+    });
+
+    test("nested logical AND (left associative)", () => {
+      assertGen(
+        {
+          type: "LogicalExpression",
+          operator: "&&",
+          left: {
+            type: "LogicalExpression",
+            operator: "&&",
+            left: { type: "Literal", value: true },
+            right: {
+              type: "ArrowFunctionExpression",
+              params: [],
+              body: { type: "Literal", value: false },
+              expression: true,
+            },
+          },
+          right: {
+            type: "ArrowFunctionExpression",
+            params: [],
+            body: { type: "Literal", value: true },
+            expression: true,
+          },
+        },
+        [
+          ops.logicalAnd,
+          [ops.logicalAnd, true, [ops.lambda, 0, [], false]],
+          [ops.lambda, 0, [], true],
+        ],
       );
     });
   });

@@ -29,6 +29,12 @@ export default function gen(node, context = {}) {
 }
 
 const generators = {
+  ArrowFunctionExpression(node, context) {
+    const { body } = node;
+    const bodyCode = gen(body, context);
+    return [ops.lambda, 0, [], bodyCode];
+  },
+
   BinaryExpression(node, context) {
     const { operator, left, right } = node;
     const binaryOps = {
@@ -36,9 +42,8 @@ const generators = {
       "!==": ops.notStrictEqual,
       "%": ops.remainder,
       "&": ops.bitwiseAnd,
-      "**": ops.exponentiation,
-      "^": ops.bitwiseXor,
       "*": ops.multiplication,
+      "**": ops.exponentiation,
       "+": ops.addition,
       "-": ops.subtraction,
       "/": ops.division,
@@ -48,12 +53,13 @@ const generators = {
       "==": ops.equal,
       "===": ops.strictEqual,
       ">": ops.greaterThan,
+      ">=": ops.greaterThanOrEqual,
       ">>": ops.shiftRightSigned,
       ">>>": ops.shiftRightUnsigned,
-      ">=": ops.greaterThanOrEqual,
+      "^": ops.bitwiseXor,
+      "|": ops.bitwiseOr,
       in: ops.inOperator,
       instanceof: ops.instanceOf,
-      "|": ops.bitwiseOr,
     };
     const binaryOp = binaryOps[operator];
     if (!binaryOp) {
@@ -68,12 +74,28 @@ const generators = {
     return node.value;
   },
 
+  LogicalExpression(node, context) {
+    const { operator, left, right } = node;
+    const logicalOps = {
+      "&&": ops.logicalAnd,
+      "??": ops.nullishCoalescing,
+      "||": ops.logicalOr,
+    };
+    const logicalOp = logicalOps[operator];
+    if (!logicalOp) {
+      throw new Error(`Unsupported logical operator: ${operator}`);
+    }
+    const leftCode = gen(left, context);
+    const rightCode = gen(right, context);
+    return [logicalOp, leftCode, rightCode];
+  },
+
   UnaryExpression(node, context) {
     const { operator, argument } = node;
     const unaryOps = {
+      "!": ops.logicalNot,
       "+": ops.unaryPlus,
       "-": ops.unaryMinus,
-      "!": ops.logicalNot,
       "~": ops.bitwiseNot,
       typeof: ops.typeOf,
       void: ops.voidOp,

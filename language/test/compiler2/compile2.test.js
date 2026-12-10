@@ -71,6 +71,33 @@ describe("compile2", () => {
     "equality chained": "1 === 1 === 1",
   });
 
+  assertJsEquivalence("logical AND", {
+    "both true": "true && true",
+    "first false": "false && true",
+    "second false": "true && false",
+    "both false": "false && false",
+    "with values": "1 && 2",
+    "chained (left associative)": "true && true && true",
+  });
+
+  assertJsEquivalence("logical OR", {
+    "both true": "true || true",
+    "first false": "false || true",
+    "second false": "true || false",
+    "both false": "false || false",
+    "with values": "1 || 2",
+    "chained (left associative)": "false || false || true",
+  });
+
+  assertJsEquivalence("nullish coalescing", {
+    "null with value": "null ?? 42",
+    "undefined with value": "undefined ?? 42",
+    "value with null": "42 ?? null",
+    "value with undefined": "42 ?? undefined",
+    "both values": "1 ?? 2",
+    "chained (left associative)": "null ?? undefined ?? 42",
+  });
+
   assertJsEquivalence("relational", {
     "less than true": "2 < 3",
     "less than false": "3 < 2",
