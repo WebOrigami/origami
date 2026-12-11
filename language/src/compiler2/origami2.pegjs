@@ -25,7 +25,7 @@ function stripSeparators(digits) {
 __
   = (whitespaceChar / comment)*
 
-// Additive expressions: binary + and - (left-associative)
+// Binary + and - (left-associative)
 AdditiveExpression
   = left:MultiplicativeExpression rest:(space @AdditiveOperator space @MultiplicativeExpression)* {
       let result = left;
@@ -44,7 +44,7 @@ AdditiveOperator
   = "+"
   / "-"
 
-// Bitwise AND expressions: binary & (left-associative)
+// Arguments to a function call: comma-separated list of expressions
 Arguments
   = ConditionalExpression|0.., (__ "," __)|
 
@@ -61,21 +61,19 @@ ArrayLiteral
       return { type: "ArrayExpression", elements: elements ?? [] };
     }
 
-// BigInt literal suffix: n or N
 BigIntLiteralSuffix
   = "n" / "N"
 
-// Binary digit: 0 or 1
 BinaryDigit
   = [01]
 
-// Binary integer literal: 0b or 0B prefix
+// Binary integer with 0b or 0B prefix
 BinaryIntegerLiteral
   = prefix:$("0" [bB]) digits:$(BinaryDigit / NumericLiteralSeparator)+ {
       return { base: 2, digits: stripSeparators(digits), prefix };
     }
 
-// Boolean literal: true or false
+// Binary & (left-associative)
 BitwiseANDExpression
   = left:EqualityExpression rest:(space "&" space @EqualityExpression)* {
       let result = left;
@@ -90,7 +88,7 @@ BitwiseANDExpression
       return result;
     }
 
-// Bitwise OR expressions: binary | (left-associative)
+// Binary | (left-associative)
 BitwiseORExpression
   = left:BitwiseXORExpression rest:(space "|" space @BitwiseXORExpression)* {
       let result = left;
@@ -105,7 +103,7 @@ BitwiseORExpression
       return result;
     }
 
-// Bitwise XOR expressions: binary ^ (left-associative)
+// Binary ^ (left-associative)
 BitwiseXORExpression
   = left:BitwiseANDExpression rest:(space "^" space @BitwiseANDExpression)* {
       let result = left;
@@ -120,7 +118,6 @@ BitwiseXORExpression
       return result;
     }
 
-// Boolean literal: true or false
 BooleanLiteral
   = "true" {
       return { type: "Literal", value: true, raw: "true" };
@@ -129,7 +126,7 @@ BooleanLiteral
       return { type: "Literal", value: false, raw: "false" };
     }
 
-// Call expression: function calls with or without arguments, can chain with member access
+// Function calls with or without arguments, can chain with member access
 // e.g., fn(), fn(a, b), obj.method(), fn().prop, etc.
 CallExpression
   = callee:MemberExpression callOps:(__ "(" __ @Arguments? __ ")")* {
@@ -144,7 +141,7 @@ CallExpression
       return result;
     }
 
-// Comma expressions: comma operator (left-associative, lowest precedence)
+// Comma operator (left-associative, lowest precedence)
 CommaExpression
   = left:ConditionalExpression rest:(__ "," __ @ConditionalExpression)* {
       return rest.length === 0
@@ -185,18 +182,17 @@ DecimalBigIntegerLiteral
       };
     }
 
-// A single decimal digit (0-9)
 DecimalDigit
   = [0-9]
 
-// Decimal integer part: 0 or non-zero digit followed by zero or more digits/separators
+// 0 or non-zero digit followed by zero or more digits/separators
 DecimalIntegerPart
   = "0"
   / NonZeroDigit (DecimalDigit / NumericLiteralSeparator)* {
       return text();
     }
 
-// Decimal literal: decimal number with optional exponent
+// Decimal number with optional exponent
 DecimalLiteral
   = number:$DecimalNumberPart exponent:ExponentPart? {
     const clean = stripSeparators(number);
@@ -208,7 +204,7 @@ DecimalLiteral
     };
   }
 
-// Decimal number part: integer with optional fraction and/or exponent
+// Integer with optional fraction and/or exponent
 DecimalNumberPart
   = DecimalIntegerPart "." (DecimalDigit / NumericLiteralSeparator)*
   / "." (DecimalDigit / NumericLiteralSeparator)+
@@ -222,7 +218,7 @@ DoubleQuoteStringChar
 ElementList
   = ArrayElement|0.., (__ "," __)|
 
-// Equality expressions: binary == === != !== (left-associative)
+// Binary == === != !== (left-associative)
 EqualityExpression
   = left:RelationalExpression rest:(space @EqualityOperator space @RelationalExpression)* {
       let result = left;
@@ -237,11 +233,10 @@ EqualityExpression
       return result;
     }
 
-// Equality operators: ==, ===, !=, !==
 EqualityOperator
   = "===" / "!==" / "==" / "!="
 
-// Escaped character: backslash followed by special sequence or any character
+// Backslash followed by special sequence or any character
 EscapedChar
   = UnicodeCodePointEscapeSequence
   / UnicodeEscapeSequence
@@ -255,7 +250,7 @@ EscapedChar
   / "\\v" { return "\v"; }
   / "\\" @.
 
-// Exponentiation expressions: binary ** (right-associative)
+// Binary ** (right-associative)
 // Cannot have unary expressions as left operand (per ECMAScript spec)
 ExponentiationExpression
   = left:UpdateExpression right:(space "**" space @ExponentiationExpression)? {
@@ -269,7 +264,7 @@ ExponentiationExpression
         : left;
     }
 
-// Exponent part: e or E followed by optional sign and digits
+// e or E followed by optional sign and digits
 ExponentPart
   = $([eE] [+\-]? DecimalDigit+)
 
@@ -277,7 +272,6 @@ ExponentPart
 Expression
   = CommaExpression
 
-// Hexadecimal digit: 0-9, a-f, A-F
 HexDigit
   = [0-9a-fA-F]
 
@@ -285,7 +279,7 @@ HexDigit
 HexEscapeSequence
   = "\\x" hex:$(HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
 
-// Hexadecimal integer literal: 0x or 0X prefix
+// Hexadecimal integer with 0x or 0X prefix
 HexIntegerLiteral
   = prefix:$("0" [xX]) digits:$(HexDigit / NumericLiteralSeparator)+ {
       return { base: 16, digits: stripSeparators(digits), prefix };
@@ -310,7 +304,7 @@ Literal
   / UndefinedLiteral
   / NumericLiteral
 
-// Logical AND expressions: binary && (left-associative, short-circuits)
+// Binary && (left-associative, short-circuits)
 LogicalANDExpression
   = left:NullishCoalescingExpression rest:(space "&&" space @NullishCoalescingExpression)* {
       let result = left;
@@ -330,7 +324,7 @@ LogicalANDExpression
       return result;
     }
 
-// Logical OR expressions: binary || (left-associative, short-circuits)
+// Binary || (left-associative, short-circuits)
 LogicalORExpression
   = left:LogicalANDExpression rest:(space "||" space @LogicalANDExpression)* {
       let result = left;
@@ -350,7 +344,7 @@ LogicalORExpression
       return result;
     }
 
-// Dot or bracket notation member access - returns a partial MemberExpression node
+// Returns a partial MemberExpression node
 MemberAccess
   = __ "." __ property:Identifier {
       return {
@@ -367,8 +361,8 @@ MemberAccess
       };
     }
 
-// Member expression: property access (dot or bracket notation), can chain with calls
-// e.g., obj.prop, obj[prop], obj.prop.nested, etc.
+// Property access (dot or bracket notation), can chain with calls e.g.,
+// obj.prop, obj[prop], obj.prop.nested, etc.
 MemberExpression
   = object:PrimaryExpression members:MemberAccess* {
       let result = object;
@@ -378,7 +372,7 @@ MemberExpression
       return result;
     }
 
-// Multiplicative expressions: binary *, /, % (left-associative)
+// Binary *, /, % (left-associative)
 MultiplicativeExpression
   = left:ExponentiationExpression rest:(space @MultiplicativeOperator space @ExponentiationExpression)* {
       let result = left;
@@ -393,23 +387,20 @@ MultiplicativeExpression
       return result;
     }
 
-// Multiplicative operators: *, /, %
 MultiplicativeOperator
   = "*"
   / "/"
   / "%"
 
-// Non-decimal integer literal: hex, octal, or binary
 NonDecimalIntegerLiteral
   = HexIntegerLiteral
   / OctalIntegerLiteral
   / BinaryIntegerLiteral
 
-// Non-zero digit: 1-9
 NonZeroDigit
   = [1-9]
 
-// Nullish coalescing expressions: binary ?? (left-associative, short-circuits)
+// Binary ?? (left-associative, short-circuits)
 NullishCoalescingExpression
   = left:BitwiseORExpression rest:(space "??" space @BitwiseORExpression)* {
       let result = left;
@@ -429,13 +420,12 @@ NullishCoalescingExpression
       return result;
     }
 
-// Null literal
 NullLiteral
   = "null" {
       return { type: "Literal", value: null, raw: "null" };
     }
 
-// Numeric literal: hex, octal, binary, or decimal (with optional BigInt suffix)
+// Hex, octal, binary, or decimal (with optional BigInt suffix)
 NumericLiteral
   = number:NonDecimalIntegerLiteral suffix:BigIntLiteralSuffix? {
       return suffix
@@ -453,22 +443,19 @@ NumericLiteral
   / DecimalBigIntegerLiteral
   / DecimalLiteral
 
-// Numeric literal separator: underscore
 NumericLiteralSeparator
   = "_"
 
-// Octal digit: 0-7
 OctalDigit
   = [0-7]
 
-// Octal integer literal: 0o or 0O prefix
+// Octal integer with 0o or 0O prefix
 OctalIntegerLiteral
   = prefix:$("0" [oO]) digits:$(OctalDigit / NumericLiteralSeparator)+ {
       return { base: 8, digits: stripSeparators(digits), prefix };
     }
 
-// Atomic/indivisible expressions: the base building blocks that cannot be
-// decomposed further.
+// Base building blocks that cannot be decomposed further.
 PrimaryExpression
   = Literal
   / IdentifierReference
@@ -490,11 +477,11 @@ RegExpLiteral
       }
     }
 
-// Regular expression pattern: sequence of regex characters (not unescaped /)
+// Sequence of regex characters (not unescaped /)
 RegExpPattern
   = $(RegExpPatternChar+)
 
-// Single character in regex pattern: escaped sequence or non-/ character
+// Escaped sequence or non-/ character in regex pattern
 RegExpPatternChar
   = "\\" char:. { return "\\" + char; } // Escaped character: return backslash + char
   / !("/") @. // Any character except unescaped /
@@ -504,6 +491,7 @@ RegExpPatternChar
 RegExpPatternLike
   = [^/\n\r]* "/"
 
+// Binary relational expressions: <, >, <=, >=, in, instanceof (left-associative)
 RelationalExpression
   = left:ShiftExpression rest:(space @RelationalOperator space @ShiftExpression)* {
       let result = left;
@@ -518,7 +506,6 @@ RelationalExpression
       return result;
     }
 
-// Relational operators: <, >, <=, >=, in, instanceof
 RelationalOperator
   = "<="
   / ">="
@@ -527,11 +514,13 @@ RelationalOperator
   / "in"
   / "instanceof"
 
-// Shift expressions: binary <<, >>, >>> (left-associative)
 ReservedWord
-  = &"false" / &"true" / &"null" / &"undefined"
+  = &"false"
+  / &"true"
+  / &"null"
+  / &"undefined"
 
-// Shift expressions: binary <<, >>, >>> (left-associative)
+// Binary <<, >>, >>> (left-associative)
 ShiftExpression
   = left:AdditiveExpression rest:(space @ShiftOperator space @AdditiveExpression)* {
       let result = left;
@@ -546,16 +535,17 @@ ShiftExpression
       return result;
     }
 
-// Shift operators: <<, >>, >>>
 ShiftOperator
-  = ">>>" / "<<" / ">>"
+  = ">>>"
+  / "<<"
+  / ">>"
 
 // Single-quoted string character: escaped character or any char except quote/newline
 SingleQuoteStringChar
   = EscapedChar
   / !("'" / "\n" / "\r") @.
 
-// String literal: single-quoted or double-quoted
+// Single-quoted or double-quoted string
 StringLiteral
   = "\"" chars:DoubleQuoteStringChar* "\"" {
       return { type: "Literal", value: chars.join(""), raw: text() };
@@ -568,7 +558,6 @@ StringLiteral
 space
   = (whitespaceChar / comment)+
 
-// Unary operators: +, -, !, ~, typeof, void
 UnaryOperator
   = "+"
   / "-"
@@ -577,24 +566,23 @@ UnaryOperator
   / "typeof"
   / "void"
 
-// Unary expressions: prefix operators (right-associative)
+// Unary prefix operators (right-associative)
 UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
       return { type: "UnaryExpression", operator, argument };
     }
   / CallExpression
 
-// Undefined literal
 UndefinedLiteral
   = "undefined" {
       return { type: "Literal", value: undefined, raw: "undefined" };
     }
 
-// Unicode code point escape sequence: \u{HHHHHH}
+// \u{HHHHHH}
 UnicodeCodePointEscapeSequence
   = "\\u{" hex:$([0-9a-fA-F]+) "}" { return String.fromCodePoint(parseInt(hex, 16)); }
 
-// Unicode escape sequence: \uHHHH (four hex digits)
+// \uHHHH (four hex digits)
 UnicodeEscapeSequence
   = "\\u" hex:$(HexDigit HexDigit HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
 

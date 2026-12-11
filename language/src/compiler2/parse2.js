@@ -236,11 +236,11 @@ function peg$parse(input, options) {
     ReservedWord: peg$parseReservedWord,
     ShiftExpression: peg$parseShiftExpression,
     ShiftOperator: peg$parseShiftOperator,
-    space: peg$parsespace,
     SingleQuoteStringChar: peg$parseSingleQuoteStringChar,
     StringLiteral: peg$parseStringLiteral,
-    UnaryExpression: peg$parseUnaryExpression,
+    space: peg$parsespace,
     UnaryOperator: peg$parseUnaryOperator,
+    UnaryExpression: peg$parseUnaryExpression,
     UndefinedLiteral: peg$parseUndefinedLiteral,
     UnicodeCodePointEscapeSequence: peg$parseUnicodeCodePointEscapeSequence,
     UnicodeEscapeSequence: peg$parseUnicodeEscapeSequence,
@@ -3506,25 +3506,6 @@ function peg$parse(input, options) {
     return s0;
   }
 
-  function peg$parsespace() {
-    let s0, s1;
-
-    s0 = [];
-    for (;;) {
-      s1 = peg$parsewhitespaceChar();
-      if (s1 === peg$FAILED) {
-        s1 = peg$parsecomment();
-      }
-      if (s1 === peg$FAILED) { break; }
-      s0.push(s1);
-    }
-    if (s0.length < 1) {
-      s0 = peg$FAILED;
-    }
-
-    return s0;
-  }
-
   function peg$parseSingleQuoteStringChar() {
     let s0, s1, s2;
 
@@ -3645,27 +3626,20 @@ function peg$parse(input, options) {
     return s0;
   }
 
-  function peg$parseUnaryExpression() {
-    let s0, s1, s2, s3;
+  function peg$parsespace() {
+    let s0, s1;
 
-    s0 = peg$currPos;
-    s1 = peg$parseUnaryOperator();
-    if (s1 !== peg$FAILED) {
-      s2 = peg$parse__();
-      s3 = peg$parseUnaryExpression();
-      if (s3 !== peg$FAILED) {
-        peg$savedPos = s0;
-        s0 = peg$f43(s1, s3);
-      } else {
-        peg$currPos = s0;
-        s0 = peg$FAILED;
+    s0 = [];
+    for (;;) {
+      s1 = peg$parsewhitespaceChar();
+      if (s1 === peg$FAILED) {
+        s1 = peg$parsecomment();
       }
-    } else {
-      peg$currPos = s0;
-      s0 = peg$FAILED;
+      if (s1 === peg$FAILED) { break; }
+      s0.push(s1);
     }
-    if (s0 === peg$FAILED) {
-      s0 = peg$parseCallExpression();
+    if (s0.length < 1) {
+      s0 = peg$FAILED;
     }
 
     return s0;
@@ -3698,6 +3672,32 @@ function peg$parse(input, options) {
           if (peg$silentFails === 0) { peg$fail(peg$e74); }
         }
       }
+    }
+
+    return s0;
+  }
+
+  function peg$parseUnaryExpression() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseUnaryOperator();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parse__();
+      s3 = peg$parseUnaryExpression();
+      if (s3 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f43(s1, s3);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseCallExpression();
     }
 
     return s0;
@@ -3981,11 +3981,11 @@ const peg$allowedStartRules = [
   "ReservedWord",
   "ShiftExpression",
   "ShiftOperator",
-  "space",
   "SingleQuoteStringChar",
   "StringLiteral",
-  "UnaryExpression",
+  "space",
   "UnaryOperator",
+  "UnaryExpression",
   "UndefinedLiteral",
   "UnicodeCodePointEscapeSequence",
   "UnicodeEscapeSequence",
