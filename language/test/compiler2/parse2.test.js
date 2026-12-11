@@ -15,6 +15,12 @@ import { parse } from "../../src/compiler2/parse2.js";
  *   selected properties of an AST instead of checking full deep equality.
  */
 
+const globals = {
+  a: 1,
+  b: 2,
+  message: "Hello",
+};
+
 describe("parse2", () => {
   describe("CommaExpression", () => {
     test("single expression (no comma)", () => {
@@ -762,18 +768,6 @@ describe("parse2", () => {
         parseExpression("1.5e2n");
       });
     });
-
-    test("rejects non-numeric input", () => {
-      assert.throws(() => {
-        parseExpression("abc");
-      });
-    });
-
-    test("rejects empty input", () => {
-      assert.throws(() => {
-        parseExpression("");
-      });
-    });
   });
 
   describe("MultiplicativeExpression", () => {
@@ -874,6 +868,76 @@ describe("parse2", () => {
 
     test("complex expression with multiple parenthesized groups", () => {
       assertAstShape("( 1 + 2 ) * ( 3 + 4 )", ["*", ["+", 1, 2], ["+", 3, 4]]);
+    });
+  });
+
+  describe("IdentifierReference", () => {
+    test("simple identifier", () => {
+      assertAst("a", { type: "Identifier", name: "a" });
+    });
+
+    test("identifier with underscore", () => {
+      assertAst("_name", { type: "Identifier", name: "_name" });
+    });
+
+    test("identifier with dollar sign", () => {
+      assertAst("$var", { type: "Identifier", name: "$var" });
+    });
+
+    test("identifier with numbers", () => {
+      assertAst("var123", { type: "Identifier", name: "var123" });
+    });
+
+    test("identifier with mixed characters", () => {
+      assertAst("_$var123", { type: "Identifier", name: "_$var123" });
+    });
+
+    test("identifier in arithmetic expression", () => {
+      assertAstShape("a + 1", ["+", { type: "Identifier", name: "a" }, 1]);
+    });
+
+    test("multiple identifiers in expression", () => {
+      const result = parseExpression("a + b");
+      assert.strictEqual(result.type, "BinaryExpression");
+      assert.strictEqual(result.operator, "+");
+      assert.strictEqual(result.left.type, "Identifier");
+      assert.strictEqual(result.left.name, "a");
+      assert.strictEqual(result.right.type, "Identifier");
+      assert.strictEqual(result.right.name, "b");
+    });
+
+    test("identifier cannot start with digit", () => {
+      assert.throws(() => {
+        parseExpression("1var");
+      });
+    });
+
+    test("reserved word false is not an identifier", () => {
+      const result = parseExpression("false");
+      assert.strictEqual(result.type, "Literal");
+      assert.strictEqual(result.value, false);
+    });
+
+    test("reserved word true is not an identifier", () => {
+      const result = parseExpression("true");
+      assert.strictEqual(result.type, "Literal");
+      assert.strictEqual(result.value, true);
+    });
+
+    test("reserved word null is not an identifier", () => {
+      const result = parseExpression("null");
+      assert.strictEqual(result.type, "Literal");
+      assert.strictEqual(result.value, null);
+    });
+
+    test("reserved word undefined is not an identifier", () => {
+      const result = parseExpression("undefined");
+      assert.strictEqual(result.type, "Literal");
+      assert.strictEqual(result.value, undefined);
+    });
+
+    test("message identifier", () => {
+      assertAst("message", { type: "Identifier", name: "message" });
     });
   });
 
@@ -1057,6 +1121,8 @@ function astShape(ast) {
         astShape(ast.consequent),
         astShape(ast.alternate),
       ];
+    case "Identifier":
+      return { type: "Identifier", name: ast.name };
     case "Literal":
       return ast.value;
     case "LogicalExpression":

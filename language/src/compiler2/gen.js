@@ -81,6 +81,15 @@ const generators = {
     return [ops.conditional, testCode, consequentCode, alternateCode];
   },
 
+  Identifier(node, context) {
+    const { name } = node;
+    const { globals = {} } = context;
+    if (!(name in globals)) {
+      throw new ReferenceError(`${name} is not defined`);
+    }
+    return globals[name];
+  },
+
   Literal(node, context) {
     return node.value;
   },

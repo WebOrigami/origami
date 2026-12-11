@@ -173,6 +173,45 @@ describe("compile2", () => {
     "void on expression": "void (1 + 2)",
   });
 
+  describe("identifier", () => {
+    test("resolves global identifier to its value", async () => {
+      return assertCompile(
+        { text: "a", globals: { a: 42 } },
+        42,
+      );
+    });
+
+    test("resolves string global identifier", async () => {
+      return assertCompile(
+        { text: "greeting", globals: { greeting: "Hello" } },
+        "Hello",
+      );
+    });
+
+    test("identifier in arithmetic expression", async () => {
+      return assertCompile(
+        { text: "a + b", globals: { a: 10, b: 5 } },
+        15,
+      );
+    });
+
+    test("identifier with other globals available", async () => {
+      return assertCompile(
+        { text: "x", globals: { x: 100, y: 200, z: 300 } },
+        100,
+      );
+    });
+
+    test("throws ReferenceError for undefined identifier", async () => {
+      assert.throws(
+        () => {
+          expression("unknownVar");
+        },
+        ReferenceError,
+      );
+    });
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
@@ -203,8 +242,8 @@ describe("compile2", () => {
 // Assert evaluated result is both the expected result and the same as what
 // JavaScript would produce.
 async function assertCompile(source, expected) {
-  const text = typeof source === "string" ? source : source.text;
-  const fn = expression(text);
+  const sourceObj = typeof source === "string" ? { text: source } : source;
+  const fn = expression(sourceObj.text, { globals: sourceObj.globals });
   const result = await fn();
   assert.strictEqual(result, expected);
 }

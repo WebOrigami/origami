@@ -5,10 +5,9 @@ import * as ops from "../../src/runtime/ops.js";
 
 // Sample globals
 const globals = {
-  false: false,
-  null: null,
-  true: true,
-  undefined: undefined,
+  a: 1,
+  b: 2,
+  message: "Hello",
 };
 
 /**
@@ -74,6 +73,36 @@ describe("code generator", () => {
   describe("UndefinedLiteral", () => {
     test("undefined", () => {
       assertGen({ type: "Literal", value: undefined }, undefined);
+    });
+  });
+
+  describe("Identifier", () => {
+    test("resolves global to its value", () => {
+      assertGen({ type: "Identifier", name: "a" }, 1);
+    });
+
+    test("resolves another global to its value", () => {
+      assertGen({ type: "Identifier", name: "message" }, "Hello");
+    });
+
+    test("throws ReferenceError for undefined identifier", () => {
+      assert.throws(
+        () => {
+          gen({ type: "Identifier", name: "undefinedVar" }, { globals });
+        },
+        ReferenceError,
+        "undefinedVar is not defined",
+      );
+    });
+
+    test("throws ReferenceError when globals not provided", () => {
+      assert.throws(
+        () => {
+          gen({ type: "Identifier", name: "a" }, {});
+        },
+        ReferenceError,
+        "a is not defined",
+      );
     });
   });
 

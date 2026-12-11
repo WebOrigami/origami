@@ -39,7 +39,7 @@ function compile2(source, options) {
   //   globals,
   // });
 
-  const code = gen(ast);
+  const code = gen(ast, { globals });
 
   // Create a function that executes the code.
   const fn = createExpressionFunction({ code, globals, parent });

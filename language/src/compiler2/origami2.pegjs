@@ -235,6 +235,21 @@ HexIntegerLiteral
 HexDigit
   = [0-9a-fA-F]
 
+// Identifier: standard JavaScript identifier rules. Starts with letter,
+// underscore, or $; followed by letters, digits, underscores, or $.
+Identifier
+  = !ReservedWord @$([a-zA-Z_$][a-zA-Z0-9_$]*)
+
+// Reserved words to exclude from identifiers (future expansion)
+ReservedWord
+  = &"false" / &"true" / &"null" / &"undefined"
+
+// Identifier reference as a primary expression
+IdentifierReference
+  = name:Identifier {
+      return { type: "Identifier", name };
+    }
+
 Literal
   = BooleanLiteral
   / NullLiteral
@@ -372,9 +387,11 @@ OctalIntegerLiteral
 OctalDigit
   = [0-7]
 
-// Primary expressions: literal or parenthesized expression
+// Atomic/indivisible expressions: the base building blocks that cannot be
+// decomposed further.
 PrimaryExpression
   = Literal
+  / IdentifierReference
   / "(" __ @Expression __ ")"
 
 // Regular expression flags: combination of g, i, m, s, u, y
