@@ -25,31 +25,31 @@ const globals = {
  */
 describe("code generator", () => {
   describe("NumericLiteral", () => {
-    test("integer value", () => {
+    test("42", () => {
       assertGen({ type: "Literal", value: 42 }, 42);
     });
 
-    test("decimal with fraction", () => {
+    test("3.14", () => {
       assertGen({ type: "Literal", value: 3.14 }, 3.14);
     });
 
-    test("decimal with leading digits", () => {
+    test("10.5", () => {
       assertGen({ type: "Literal", value: 10.5 }, 10.5);
     });
 
-    test("decimal with trailing digits", () => {
+    test("0.5", () => {
       assertGen({ type: "Literal", value: 0.5 }, 0.5);
     });
 
-    test("exponential notation", () => {
+    test("1.5e2", () => {
       assertGen({ type: "Literal", value: 1.5e2 }, 150);
     });
 
-    test("exponential with negative exponent", () => {
+    test("1e-2", () => {
       assertGen({ type: "Literal", value: 1e-2 }, 0.01);
     });
 
-    test("decimal without leading digits", () => {
+    test("0.123", () => {
       assertGen({ type: "Literal", value: 0.123 }, 0.123);
     });
   });
@@ -77,11 +77,11 @@ describe("code generator", () => {
   });
 
   describe("Identifier", () => {
-    test("resolves global to its value", () => {
+    test("a", () => {
       assertGen({ type: "Identifier", name: "a" }, 1);
     });
 
-    test("resolves another global to its value", () => {
+    test("message", () => {
       assertGen({ type: "Identifier", name: "message" }, "Hello");
     });
 
@@ -107,11 +107,11 @@ describe("code generator", () => {
   });
 
   describe("ArrayExpression", () => {
-    test("empty array", () => {
+    test("[]", () => {
       assertGen({ type: "ArrayExpression", elements: [] }, [ops.array]);
     });
 
-    test("array with single element", () => {
+    test("[42]", () => {
       assertGen(
         {
           type: "ArrayExpression",
@@ -121,7 +121,7 @@ describe("code generator", () => {
       );
     });
 
-    test("array with multiple elements", () => {
+    test("[1, 2, 3]", () => {
       assertGen(
         {
           type: "ArrayExpression",
@@ -135,7 +135,7 @@ describe("code generator", () => {
       );
     });
 
-    test("sparse array with hole", () => {
+    test("[1, , 3]", () => {
       assertGen(
         {
           type: "ArrayExpression",
@@ -149,7 +149,7 @@ describe("code generator", () => {
       );
     });
 
-    test("array with expressions", () => {
+    test("[1, 2 + 3, 4]", () => {
       assertGen(
         {
           type: "ArrayExpression",
@@ -170,7 +170,7 @@ describe("code generator", () => {
   });
 
   describe("CallExpression", () => {
-    test("function call with no arguments", () => {
+    test("a()", () => {
       assertGen(
         {
           type: "CallExpression",
@@ -181,7 +181,7 @@ describe("code generator", () => {
       );
     });
 
-    test("function call with single argument", () => {
+    test("a(42)", () => {
       assertGen(
         {
           type: "CallExpression",
@@ -192,7 +192,7 @@ describe("code generator", () => {
       );
     });
 
-    test("function call with multiple arguments", () => {
+    test("a(1, 2)", () => {
       assertGen(
         {
           type: "CallExpression",
@@ -208,7 +208,7 @@ describe("code generator", () => {
   });
 
   describe("MemberExpression", () => {
-    test("dot notation property access", () => {
+    test("a.prop", () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -219,7 +219,7 @@ describe("code generator", () => {
       );
     });
 
-    test("bracket notation property access", () => {
+    test(`a["key"]`, () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -231,7 +231,7 @@ describe("code generator", () => {
       );
     });
 
-    test("bracket notation with numeric index", () => {
+    test("a[0]", () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -243,7 +243,7 @@ describe("code generator", () => {
       );
     });
 
-    test("optional property access", () => {
+    test("a?.prop", () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -258,17 +258,13 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [
-              ops.property,
-              [[ops.params, 0], 0],
-              "prop",
-            ],
+            [ops.property, [[ops.params, 0], 0], "prop"],
           ],
         ],
       );
     });
 
-    test("optional property access followed by another property", () => {
+    test("a?.b.c", () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -287,21 +283,13 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [
-              ops.property,
-              [
-                ops.property,
-                [[ops.params, 0], 0],
-                "b",
-              ],
-              "c",
-            ],
+            [ops.property, [ops.property, [[ops.params, 0], 0], "b"], "c"],
           ],
         ],
       );
     });
 
-    test("optional computed property access", () => {
+    test(`a?.["key"]`, () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -317,17 +305,13 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [
-              ops.property,
-              [[ops.params, 0], 0],
-              "key",
-            ],
+            [ops.property, [[ops.params, 0], 0], "key"],
           ],
         ],
       );
     });
 
-    test("chained optional property access", () => {
+    test("a?.b?.c", () => {
       assertGen(
         {
           type: "MemberExpression",
@@ -349,20 +333,12 @@ describe("code generator", () => {
             [["__optional__", [[ops.params, 0], 0]]],
             [
               ops.optional,
-              [
-                ops.property,
-                [[ops.params, 0], 0],
-                "b",
-              ],
+              [ops.property, [[ops.params, 0], 0], "b"],
               [
                 ops.lambda,
                 1,
                 [["__optional__", [[ops.params, 0], 0]]],
-                [
-                  ops.property,
-                  [[ops.params, 0], 0],
-                  "c",
-                ],
+                [ops.property, [[ops.params, 0], 0], "c"],
               ],
             ],
           ],
@@ -372,7 +348,7 @@ describe("code generator", () => {
   });
 
   describe("ConditionalExpression", () => {
-    test("conditional with literals", () => {
+    test("true ? 1 : 2", () => {
       assertGen(
         {
           type: "ConditionalExpression",
@@ -384,7 +360,7 @@ describe("code generator", () => {
       );
     });
 
-    test("conditional with binary expressions", () => {
+    test("2 === 2 ? 1 : 0", () => {
       assertGen(
         {
           type: "ConditionalExpression",
@@ -401,7 +377,7 @@ describe("code generator", () => {
       );
     });
 
-    test("conditional nested in consequent (right-associative)", () => {
+    test("true ? (false ? 1 : 2) : 3", () => {
       assertGen(
         {
           type: "ConditionalExpression",
@@ -420,7 +396,7 @@ describe("code generator", () => {
   });
 
   describe("SequenceExpression", () => {
-    test("two expressions", () => {
+    test("1, 2", () => {
       assertGen(
         {
           type: "SequenceExpression",
@@ -433,7 +409,7 @@ describe("code generator", () => {
       );
     });
 
-    test("three expressions", () => {
+    test("1, 2, 3", () => {
       assertGen(
         {
           type: "SequenceExpression",
@@ -447,7 +423,7 @@ describe("code generator", () => {
       );
     });
 
-    test("sequence with complex expressions", () => {
+    test("1 + 2, 3 * 4, 5", () => {
       assertGen(
         {
           type: "SequenceExpression",
@@ -472,7 +448,7 @@ describe("code generator", () => {
   });
 
   describe("ArrowFunctionExpression", () => {
-    test("zero-argument arrow function with literal", () => {
+    test("() => 42", () => {
       assertGen(
         {
           type: "ArrowFunctionExpression",
@@ -484,7 +460,7 @@ describe("code generator", () => {
       );
     });
 
-    test("zero-argument arrow function with expression", () => {
+    test("() => 1 + 2", () => {
       assertGen(
         {
           type: "ArrowFunctionExpression",
@@ -503,7 +479,7 @@ describe("code generator", () => {
   });
 
   describe("BinaryExpression", () => {
-    test("addition of two literals", () => {
+    test("2 + 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -515,7 +491,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested addition (left associative)", () => {
+    test("1 + 2 + 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -532,7 +508,7 @@ describe("code generator", () => {
       );
     });
 
-    test("subtraction of two literals", () => {
+    test("5 - 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -544,7 +520,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested subtraction (left associative)", () => {
+    test("10 - 3 - 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -563,7 +539,7 @@ describe("code generator", () => {
   });
 
   describe("ExponentiationExpression", () => {
-    test("exponentiation of two literals", () => {
+    test("2 ** 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -575,7 +551,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested exponentiation (right associative)", () => {
+    test("2 ** 3 ** 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -592,7 +568,7 @@ describe("code generator", () => {
       );
     });
 
-    test("exponentiation higher precedence than multiplication", () => {
+    test("2 * 3 ** 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -611,7 +587,7 @@ describe("code generator", () => {
   });
 
   describe("EqualityExpression", () => {
-    test("strict equality", () => {
+    test("1 === 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -623,7 +599,7 @@ describe("code generator", () => {
       );
     });
 
-    test("strict inequality", () => {
+    test("1 !== 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -635,7 +611,7 @@ describe("code generator", () => {
       );
     });
 
-    test("loose equality", () => {
+    test("1 == 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -647,7 +623,7 @@ describe("code generator", () => {
       );
     });
 
-    test("loose inequality", () => {
+    test("1 != 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -659,7 +635,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested equality (left associative)", () => {
+    test("1 === 1 === 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -678,7 +654,7 @@ describe("code generator", () => {
   });
 
   describe("LogicalExpression", () => {
-    test("logical AND", () => {
+    test("true && (() => false)", () => {
       assertGen(
         {
           type: "LogicalExpression",
@@ -695,7 +671,7 @@ describe("code generator", () => {
       );
     });
 
-    test("logical OR", () => {
+    test("true || (() => false)", () => {
       assertGen(
         {
           type: "LogicalExpression",
@@ -712,7 +688,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nullish coalescing", () => {
+    test("null ?? 42", () => {
       assertGen(
         {
           type: "LogicalExpression",
@@ -729,7 +705,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested logical AND (left associative)", () => {
+    test("true && (() => false) && (() => true)", () => {
       assertGen(
         {
           type: "LogicalExpression",
@@ -762,7 +738,7 @@ describe("code generator", () => {
   });
 
   describe("RelationalExpression", () => {
-    test("less than", () => {
+    test("2 < 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -774,7 +750,7 @@ describe("code generator", () => {
       );
     });
 
-    test("greater than", () => {
+    test("3 > 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -786,7 +762,7 @@ describe("code generator", () => {
       );
     });
 
-    test("less than or equal", () => {
+    test("2 <= 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -798,7 +774,7 @@ describe("code generator", () => {
       );
     });
 
-    test("greater than or equal", () => {
+    test("3 >= 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -810,7 +786,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested relational (left associative)", () => {
+    test("1 < 2 < 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -829,7 +805,7 @@ describe("code generator", () => {
   });
 
   describe("BitwiseExpression", () => {
-    test("bitwise AND", () => {
+    test("5 & 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -841,7 +817,7 @@ describe("code generator", () => {
       );
     });
 
-    test("bitwise OR", () => {
+    test("5 | 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -853,7 +829,7 @@ describe("code generator", () => {
       );
     });
 
-    test("bitwise XOR", () => {
+    test("5 ^ 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -865,7 +841,7 @@ describe("code generator", () => {
       );
     });
 
-    test("left shift", () => {
+    test("5 << 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -877,7 +853,7 @@ describe("code generator", () => {
       );
     });
 
-    test("right shift (signed)", () => {
+    test("5 >> 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -889,7 +865,7 @@ describe("code generator", () => {
       );
     });
 
-    test("right shift (unsigned)", () => {
+    test("5 >>> 1", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -901,7 +877,7 @@ describe("code generator", () => {
       );
     });
 
-    test("chained bitwise AND (left associative)", () => {
+    test("1 & 2 & 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -920,7 +896,7 @@ describe("code generator", () => {
   });
 
   describe("MultiplicativeExpression", () => {
-    test("multiplication of two literals", () => {
+    test("2 * 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -932,7 +908,7 @@ describe("code generator", () => {
       );
     });
 
-    test("nested multiplication (left associative)", () => {
+    test("2 * 3 * 4", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -952,7 +928,7 @@ describe("code generator", () => {
       );
     });
 
-    test("mixed addition and multiplication (respects precedence)", () => {
+    test("2 + 3 * 4", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -969,7 +945,7 @@ describe("code generator", () => {
       );
     });
 
-    test("division of two literals", () => {
+    test("6 / 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -981,7 +957,7 @@ describe("code generator", () => {
       );
     });
 
-    test("chained division (left associative)", () => {
+    test("24 / 2 / 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -998,7 +974,7 @@ describe("code generator", () => {
       );
     });
 
-    test("mixed multiplication and division", () => {
+    test("10 * (20 / 4)", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -1015,7 +991,7 @@ describe("code generator", () => {
       );
     });
 
-    test("modulo of two literals", () => {
+    test("10 % 3", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -1027,7 +1003,7 @@ describe("code generator", () => {
       );
     });
 
-    test("chained modulo (left associative)", () => {
+    test("10 % 3 % 2", () => {
       assertGen(
         {
           type: "BinaryExpression",
@@ -1074,7 +1050,7 @@ describe("code generator", () => {
   });
 
   describe("UnaryExpression", () => {
-    test("unary minus on literal", () => {
+    test("-5", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1085,7 +1061,7 @@ describe("code generator", () => {
       );
     });
 
-    test("unary minus on binary expression", () => {
+    test("-(2 + 3)", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1101,7 +1077,7 @@ describe("code generator", () => {
       );
     });
 
-    test("double negation", () => {
+    test("--7", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1116,7 +1092,7 @@ describe("code generator", () => {
       );
     });
 
-    test("unary plus on literal", () => {
+    test("+5", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1127,7 +1103,7 @@ describe("code generator", () => {
       );
     });
 
-    test("mixed unary operators", () => {
+    test("-(+7)", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1142,7 +1118,7 @@ describe("code generator", () => {
       );
     });
 
-    test("logical NOT on literal", () => {
+    test("!1", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1153,7 +1129,7 @@ describe("code generator", () => {
       );
     });
 
-    test("bitwise NOT on literal", () => {
+    test("~42", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1164,7 +1140,7 @@ describe("code generator", () => {
       );
     });
 
-    test("typeof on literal", () => {
+    test("typeof 42", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1175,7 +1151,7 @@ describe("code generator", () => {
       );
     });
 
-    test("void on literal", () => {
+    test("void 0", () => {
       assertGen(
         {
           type: "UnaryExpression",
@@ -1186,7 +1162,7 @@ describe("code generator", () => {
       );
     });
 
-    test("stacked logical NOT", () => {
+    test("!!1", () => {
       assertGen(
         {
           type: "UnaryExpression",
