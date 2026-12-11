@@ -392,7 +392,25 @@ OctalDigit
 PrimaryExpression
   = Literal
   / IdentifierReference
+  / ArrayLiteral
   / "(" __ @Expression __ ")"
+
+// Array literal: [1, 2, 3] or sparse arrays [1, , 3]
+ArrayLiteral
+  = "[" __ elements:ElementList? __ "]" {
+      return { type: "ArrayExpression", elements: elements ?? [] };
+    }
+
+// Comma-separated list of array elements (may include holes for sparse arrays)
+ElementList
+  = ArrayElement|0.., (__ "," __)|
+
+// Individual array element or hole (undefined for sparse arrays)
+ArrayElement
+  = ConditionalExpression
+  / &"," {
+      return { type: "Literal", value: undefined };
+    }
 
 // Regular expression flags: combination of g, i, m, s, u, y
 RegExpFlags

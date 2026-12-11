@@ -106,6 +106,69 @@ describe("code generator", () => {
     });
   });
 
+  describe("ArrayExpression", () => {
+    test("empty array", () => {
+      assertGen({ type: "ArrayExpression", elements: [] }, [ops.array]);
+    });
+
+    test("array with single element", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [{ type: "Literal", value: 42 }],
+        },
+        [ops.array, 42],
+      );
+    });
+
+    test("array with multiple elements", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+            { type: "Literal", value: 3 },
+          ],
+        },
+        [ops.array, 1, 2, 3],
+      );
+    });
+
+    test("sparse array with hole", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: undefined },
+            { type: "Literal", value: 3 },
+          ],
+        },
+        [ops.array, 1, undefined, 3],
+      );
+    });
+
+    test("array with expressions", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            { type: "Literal", value: 1 },
+            {
+              type: "BinaryExpression",
+              operator: "+",
+              left: { type: "Literal", value: 2 },
+              right: { type: "Literal", value: 3 },
+            },
+            { type: "Literal", value: 4 },
+          ],
+        },
+        [ops.array, 1, [ops.addition, 2, 3], 4],
+      );
+    });
+  });
+
   describe("ConditionalExpression", () => {
     test("conditional with literals", () => {
       assertGen(

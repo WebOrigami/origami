@@ -35,6 +35,12 @@ const generators = {
     return [ops.lambda, 0, [], bodyCode];
   },
 
+  ArrayExpression(node, context) {
+    const { elements } = node;
+    const elementCodes = elements.map((element) => gen(element, context));
+    return [ops.array, ...elementCodes];
+  },
+
   BinaryExpression(node, context) {
     const { operator, left, right } = node;
     const binaryOps = {

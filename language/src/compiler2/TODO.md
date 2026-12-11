@@ -32,8 +32,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Array & Object Literals
 
-- Array literals: `[1, 2, 3]`
-- Sparse arrays: `[1, , 3]`
 - Object literals: `{a: 1, b: 2}`
 - Shorthand properties: `{a, b}` (when `a` and `b` are variables)
 - Computed properties: `{[expr]: value}`
@@ -41,15 +39,18 @@ This document lists standard JavaScript features present in the original `origam
 - Spread in arrays: `[...arr]`
 - Rest in objects: `{...obj}`
 
-### Destructuring
-
-- Array destructuring: `[a, b] = arr`
-- Object destructuring: `{x, y} = obj`
-- Nested destructuring: `{a: {b}} = obj`
-- With defaults: `{x = 10} = obj`
-
-### Arrow Functions
+## Arrow Functions
 
 - Single parameter: `x => expr`
 - Multiple parameters: `(x, y) => expr`
-- Implicit return: `x => x + 1`
+- Default parameters: `(x = 1) => expr`
+- Rest parameters
+
+### Parameter destructuring
+
+In Origami these are only available in function parameter declarations
+
+- Array destructuring: `[a, b]`
+- Array destructuring with rest: `[head, ...tail]`
+- Object destructuring: `{x, y}`
+- Nested destructuring: `{a: {b}}`

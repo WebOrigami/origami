@@ -175,10 +175,7 @@ describe("compile2", () => {
 
   describe("identifier", () => {
     test("resolves global identifier to its value", async () => {
-      return assertCompile(
-        { text: "a", globals: { a: 42 } },
-        42,
-      );
+      return assertCompile({ text: "a", globals: { a: 42 } }, 42);
     });
 
     test("resolves string global identifier", async () => {
@@ -189,10 +186,7 @@ describe("compile2", () => {
     });
 
     test("identifier in arithmetic expression", async () => {
-      return assertCompile(
-        { text: "a + b", globals: { a: 10, b: 5 } },
-        15,
-      );
+      return assertCompile({ text: "a + b", globals: { a: 10, b: 5 } }, 15);
     });
 
     test("identifier with other globals available", async () => {
@@ -203,11 +197,41 @@ describe("compile2", () => {
     });
 
     test("throws ReferenceError for undefined identifier", async () => {
-      assert.throws(
-        () => {
-          expression("unknownVar");
-        },
-        ReferenceError,
+      assert.throws(() => {
+        expression("unknownVar");
+      }, ReferenceError);
+    });
+  });
+
+  assertJsEquivalence("array literals", {
+    "empty array": "[]",
+    "array with single element": "[42]",
+    "array with multiple elements": "[1, 2, 3]",
+    "array with mixed types": "[1, 'hello', true, null]",
+    "array with expressions": "[1 + 2, 3 * 4]",
+    "nested arrays": "[[1, 2], [3, 4]]",
+  });
+
+  // Can't do deepEqual for sparse arrays with holes
+  describe("array literals with sparse arrays", () => {
+    test("sparse array with single hole", async () => {
+      return assertCompile("[1, , 3]", [1, undefined, 3]);
+    });
+
+    test("sparse array with multiple holes", async () => {
+      return assertCompile("[1, , , 4]", [1, undefined, undefined, 4]);
+    });
+
+    test("array with leading hole", async () => {
+      return assertCompile("[, 2]", [undefined, 2]);
+    });
+  });
+
+  describe("array literals with identifiers", () => {
+    test("array with identifier references", async () => {
+      return assertCompile(
+        { text: "[a, b, 3]", globals: { a: 10, b: 20 } },
+        [10, 20, 3],
       );
     });
   });
@@ -245,7 +269,7 @@ async function assertCompile(source, expected) {
   const sourceObj = typeof source === "string" ? { text: source } : source;
   const fn = expression(sourceObj.text, { globals: sourceObj.globals });
   const result = await fn();
-  assert.strictEqual(result, expected);
+  assert.deepEqual(result, expected);
 }
 
 // Assert that each of the given labeled source strings in `tests` evaluates to the same result
