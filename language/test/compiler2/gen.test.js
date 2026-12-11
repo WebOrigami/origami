@@ -214,7 +214,6 @@ describe("code generator", () => {
           type: "MemberExpression",
           object: { type: "Identifier", name: "a" },
           property: { type: "Identifier", name: "prop" },
-          computed: false,
         },
         [ops.property, 1, "prop"],
       );
@@ -241,6 +240,133 @@ describe("code generator", () => {
           computed: true,
         },
         [ops.property, 1, 0],
+      );
+    });
+
+    test("optional property access", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: { type: "Identifier", name: "a" },
+          property: { type: "Identifier", name: "prop" },
+          optional: true,
+        },
+        [
+          ops.optional,
+          1,
+          [
+            ops.lambda,
+            1,
+            [["__optional__", [[ops.params, 0], 0]]],
+            [
+              ops.property,
+              [[ops.params, 0], 0],
+              "prop",
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("optional property access followed by another property", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: {
+            type: "MemberExpression",
+            object: { type: "Identifier", name: "a" },
+            property: { type: "Identifier", name: "b" },
+            optional: true,
+          },
+          property: { type: "Identifier", name: "c" },
+        },
+        [
+          ops.optional,
+          1,
+          [
+            ops.lambda,
+            1,
+            [["__optional__", [[ops.params, 0], 0]]],
+            [
+              ops.property,
+              [
+                ops.property,
+                [[ops.params, 0], 0],
+                "b",
+              ],
+              "c",
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("optional computed property access", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: { type: "Identifier", name: "a" },
+          property: { type: "Literal", value: "key" },
+          computed: true,
+          optional: true,
+        },
+        [
+          ops.optional,
+          1,
+          [
+            ops.lambda,
+            1,
+            [["__optional__", [[ops.params, 0], 0]]],
+            [
+              ops.property,
+              [[ops.params, 0], 0],
+              "key",
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("chained optional property access", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: {
+            type: "MemberExpression",
+            object: { type: "Identifier", name: "a" },
+            property: { type: "Identifier", name: "b" },
+            optional: true,
+          },
+          property: { type: "Identifier", name: "c" },
+          optional: true,
+        },
+        [
+          ops.optional,
+          1,
+          [
+            ops.lambda,
+            1,
+            [["__optional__", [[ops.params, 0], 0]]],
+            [
+              ops.optional,
+              [
+                ops.property,
+                [[ops.params, 0], 0],
+                "b",
+              ],
+              [
+                ops.lambda,
+                1,
+                [["__optional__", [[ops.params, 0], 0]]],
+                [
+                  ops.property,
+                  [[ops.params, 0], 0],
+                  "c",
+                ],
+              ],
+            ],
+          ],
+        ],
       );
     });
   });

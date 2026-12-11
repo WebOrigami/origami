@@ -348,11 +348,25 @@ LogicalORExpression
 
 // Returns a partial MemberExpression node
 MemberAccess
-  = __ "." __ property:Identifier {
+  = __ "?." __ property:Identifier {
       return {
         type: "MemberExpression",
         property: { type: "Identifier", name: property },
-        computed: false
+        optional: true
+      };
+    }
+  / __ "?.[" __ property:Expression __ "]" {
+      return {
+        type: "MemberExpression",
+        property,
+        computed: true,
+        optional: true
+      };
+    }
+  / __ "." __ property:Identifier {
+      return {
+        type: "MemberExpression",
+        property: { type: "Identifier", name: property }
       };
     }
   / __ "[" __ property:Expression __ "]" {

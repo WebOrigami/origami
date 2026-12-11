@@ -1069,6 +1069,52 @@ describe("parse2", () => {
     });
   });
 
+  describe("MemberExpression and optional chaining", () => {
+    test("dot notation property access", () => {
+      assertAstShape("a.b", [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }]);
+    });
+
+    test("chained property access", () => {
+      assertAstShape("a.b.c", [".", [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }], { type: "Identifier", name: "c" }]);
+    });
+
+    test("bracket notation property access", () => {
+      assertAstShape("a[b]", ["[", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }]);
+    });
+
+    test("optional property access", () => {
+      const ast = parseExpression("a?.b");
+      assert.strictEqual(ast.type, "MemberExpression");
+      assert.strictEqual(ast.optional, true);
+      assert.strictEqual(ast.property.name, "b");
+    });
+
+    test("optional property followed by regular property", () => {
+      const ast = parseExpression("a?.b.c");
+      assert.strictEqual(ast.type, "MemberExpression");
+      assert.strictEqual(ast.optional, undefined);
+      assert.strictEqual(ast.property.name, "c");
+      assert.strictEqual(ast.object.optional, true);
+      assert.strictEqual(ast.object.property.name, "b");
+    });
+
+    test("chained optional property access", () => {
+      const ast = parseExpression("a?.b?.c");
+      assert.strictEqual(ast.type, "MemberExpression");
+      assert.strictEqual(ast.optional, true);
+      assert.strictEqual(ast.property.name, "c");
+      assert.strictEqual(ast.object.optional, true);
+      assert.strictEqual(ast.object.property.name, "b");
+    });
+
+    test("optional computed property access", () => {
+      const ast = parseExpression("a?.[b]");
+      assert.strictEqual(ast.type, "MemberExpression");
+      assert.strictEqual(ast.optional, true);
+      assert.strictEqual(ast.computed, true);
+    });
+  });
+
   describe("comments", () => {
     test("single-line comment", () => {
       assertAstShape("2 // comment\n+ 3", ["+", 2, 3]);
@@ -1127,6 +1173,9 @@ function astShape(ast) {
       return ast.value;
     case "LogicalExpression":
       return [ast.operator, astShape(ast.left), astShape(ast.right)];
+    case "MemberExpression":
+      const operator = ast.computed ? "[" : ".";
+      return [operator, astShape(ast.object), astShape(ast.property)];
     case "SequenceExpression":
       return [",", ...ast.expressions.map(astShape)];
     case "UnaryExpression":

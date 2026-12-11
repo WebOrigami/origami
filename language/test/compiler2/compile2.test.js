@@ -223,6 +223,11 @@ describe("compile2", () => {
     "property then method": "Math.PI.toFixed(2)",
   });
 
+  assertJsEquivalence("optional chaining", {
+    "optional property access on null": "null?.b",
+    "optional property access on undefined": "undefined?.b",
+  });
+
   assertJsEquivalence("array literals", {
     "empty array": "[]",
     "array with single element": "[42]",
