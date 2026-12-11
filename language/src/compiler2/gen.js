@@ -76,6 +76,14 @@ const generators = {
     return [binaryOp, leftCode, rightCode];
   },
 
+  CallExpression(node, context) {
+    const { callee, arguments: args } = node;
+    const calleeCode = gen(callee, context);
+    const argsCode = args.map((arg) => gen(arg, context));
+    // TODO: For function calls with argument spreads, use ops.apply.
+    return [calleeCode, ...argsCode];
+  },
+
   ConditionalExpression(node, context) {
     const { test, consequent, alternate } = node;
     // TODO: Implement standard JS short-circuiting by wrapping consequent and
@@ -98,6 +106,13 @@ const generators = {
 
   Literal(node, context) {
     return node.value;
+  },
+
+  MemberExpression(node, context) {
+    const { object, property, computed } = node;
+    const objectCode = gen(object, context);
+    const propertyCode = computed ? gen(property, context) : property.name;
+    return [ops.property, objectCode, propertyCode];
   },
 
   LogicalExpression(node, context) {

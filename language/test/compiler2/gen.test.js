@@ -169,6 +169,82 @@ describe("code generator", () => {
     });
   });
 
+  describe("CallExpression", () => {
+    test("function call with no arguments", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [],
+        },
+        [1],
+      );
+    });
+
+    test("function call with single argument", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [{ type: "Literal", value: 42 }],
+        },
+        [1, 42],
+      );
+    });
+
+    test("function call with multiple arguments", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+          ],
+        },
+        [1, 1, 2],
+      );
+    });
+  });
+
+  describe("MemberExpression", () => {
+    test("dot notation property access", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: { type: "Identifier", name: "a" },
+          property: { type: "Identifier", name: "prop" },
+          computed: false,
+        },
+        [ops.property, 1, "prop"],
+      );
+    });
+
+    test("bracket notation property access", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: { type: "Identifier", name: "a" },
+          property: { type: "Literal", value: "key" },
+          computed: true,
+        },
+        [ops.property, 1, "key"],
+      );
+    });
+
+    test("bracket notation with numeric index", () => {
+      assertGen(
+        {
+          type: "MemberExpression",
+          object: { type: "Identifier", name: "a" },
+          property: { type: "Literal", value: 0 },
+          computed: true,
+        },
+        [ops.property, 1, 0],
+      );
+    });
+  });
+
   describe("ConditionalExpression", () => {
     test("conditional with literals", () => {
       assertGen(

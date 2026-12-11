@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { describe, test } from "node:test";
 import { expression } from "../../src/compiler2/compile2.js";
+import jsGlobals from "../../src/project/jsGlobals.js";
 
 /**
  * End-to-end compile+run evaluation tests for JavaScript language equivalence
@@ -203,6 +204,25 @@ describe("compile2", () => {
     });
   });
 
+  assertJsEquivalence("member access (dot notation)", {
+    "constant property": "Math.PI",
+    "nested property access": "Object.prototype.constructor",
+    "property of function": "parseInt.length",
+  });
+
+  assertJsEquivalence("function calls", {
+    "function with single argument": "parseInt('42')",
+    "function with multiple arguments": "parseInt('42', 10)",
+    "method call": "String.fromCharCode(65)",
+    "function indirection": "(parseInt)('42')",
+    "function indirection with multiple arguments": "(parseInt)('42', 10)",
+    "method indirection": "(String.fromCharCode)(65)",
+  });
+
+  assertJsEquivalence("member access and chaining", {
+    "property then method": "Math.PI.toFixed(2)",
+  });
+
   assertJsEquivalence("array literals", {
     "empty array": "[]",
     "array with single element": "[42]",
@@ -267,7 +287,10 @@ describe("compile2", () => {
 // JavaScript would produce.
 async function assertCompile(source, expected) {
   const sourceObj = typeof source === "string" ? { text: source } : source;
-  const fn = expression(sourceObj.text, { globals: sourceObj.globals });
+  const globals = sourceObj.globals
+    ? { ...jsGlobals, ...sourceObj.globals }
+    : jsGlobals;
+  const fn = expression(sourceObj.text, { globals });
   const result = await fn();
   assert.deepEqual(result, expected);
 }

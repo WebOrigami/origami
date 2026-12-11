@@ -18,15 +18,10 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Member Access
 
-- Dot notation: `obj.prop`
-- Bracket notation: `obj[prop]`
 - Optional chaining: `obj?.prop`, `obj?.[prop]`, `obj?.method()`
 
 ### Function Calls
 
-- Direct calls: `fn(arg1, arg2)`
-- Chained calls: `fn(x)(y)(z)`
-- Method calls: `obj.method()`
 - Constructor calls: `new Class()`
 - Constructor without args: `new Class`
 
