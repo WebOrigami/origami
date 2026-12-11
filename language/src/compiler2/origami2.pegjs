@@ -62,7 +62,7 @@ ArrayLiteral
     }
 
 BigIntLiteralSuffix
-  = "n" / "N"
+  = [nN]
 
 BinaryDigit
   = [01]

@@ -307,7 +307,7 @@ function peg$parse(input, options) {
   const peg$e1 = peg$literalExpectation(",", false);
   const peg$e2 = peg$literalExpectation("[", false);
   const peg$e3 = peg$literalExpectation("]", false);
-  const peg$e4 = peg$classExpectation(["N", "n"], false, false, false);
+  const peg$e4 = peg$classExpectation(["n", "N"], false, false, false);
   const peg$e5 = peg$classExpectation(["0", "1"], false, false, false);
   const peg$e6 = peg$literalExpectation("0", false);
   const peg$e7 = peg$classExpectation(["b", "B"], false, false, false);
@@ -1043,7 +1043,7 @@ function peg$parse(input, options) {
     let s0;
 
     s0 = input.charAt(peg$currPos);
-    if ((peg$charCode = s0.charCodeAt(0), peg$charCode === 78 || peg$charCode === 110)) {
+    if ((peg$charCode = s0.charCodeAt(0), peg$charCode === 110 || peg$charCode === 78)) {
       peg$currPos++;
     } else {
       s0 = peg$FAILED;
