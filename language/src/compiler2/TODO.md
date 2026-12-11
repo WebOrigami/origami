@@ -24,13 +24,13 @@ This document lists standard JavaScript features present in the original `origam
 
 - Constructor calls: `new Class()`
 - Constructor without args: `new Class`
+- Argument spreads: `fn(...a, b, ...c)`
 
 ### Array & Object Literals
 
 - Object literals: `{a: 1, b: 2}`
 - Shorthand properties: `{a, b}` (when `a` and `b` are variables)
 - Computed properties: `{[expr]: value}`
-- Getters/setters: `get prop() {}`, `set prop(v) {}`
 - Spread in arrays: `[...arr]`
 - Rest in objects: `{...obj}`
 
@@ -43,7 +43,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Parameter destructuring
 
-In Origami these are only available in function parameter declarations
+In Origami these are only available in arrow function parameters:
 
 - Array destructuring: `[a, b]`
 - Array destructuring with rest: `[head, ...tail]`

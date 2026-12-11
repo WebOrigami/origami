@@ -57,8 +57,8 @@ ArrayElement
 
 // Array literal: [1, 2, 3] or sparse arrays [1, , 3]
 ArrayLiteral
-  = "[" __ elements:ElementList? __ "]" {
-      return { type: "ArrayExpression", elements: elements ?? [] };
+  = "[" __ elements:ElementList __ "]" {
+      return { type: "ArrayExpression", elements };
     }
 
 BigIntLiteralSuffix
@@ -277,7 +277,9 @@ HexDigit
 
 // Hex escape sequence: \xHH (two hex digits)
 HexEscapeSequence
-  = "\\x" hex:$(HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
+  = "\\x" hex:$(HexDigit HexDigit) {
+      return String.fromCharCode(parseInt(hex, 16));
+    }
 
 // Hexadecimal integer with 0x or 0X prefix
 HexIntegerLiteral
@@ -473,6 +475,7 @@ RegExpLiteral
         const regex = new RegExp(pattern, flags || "");
         return { type: "Literal", value: regex, raw: text() };
       } catch (e) {
+        // Unbalanced brackets, invalid quantifier, etc.
         error("Invalid regular expression: " + e.message);
       }
     }
