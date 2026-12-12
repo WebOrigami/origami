@@ -19,6 +19,37 @@ function stripSeparators(digits) {
   return digits.replace(/_/g, "");
 }
 
+// Check if a node or any of its descendants has optional: true
+function containsOptional(node) {
+  if (!node || typeof node !== "object") {
+    return false;
+  }
+  if (node.optional === true) {
+    return true;
+  }
+  if (node.object && containsOptional(node.object)) {
+    return true;
+  }
+  if (node.callee && containsOptional(node.callee)) {
+    return true;
+  }
+  if (node.expression && containsOptional(node.expression)) {
+    return true;
+  }
+  return false;
+}
+
+// Wrap expression in ChainExpression if it contains optional chaining
+function wrapInChainExpression(node) {
+  if (containsOptional(node)) {
+    return {
+      type: "ChainExpression",
+      expression: node
+    };
+  }
+  return node;
+}
+
 }}
 
 // Optional whitespace (zero or more spaces)
@@ -131,6 +162,10 @@ BooleanLiteral
 CallExpression
   = callee:MemberExpression callOps:(__ "(" __ @Arguments? __ ")")* {
       let result = callee;
+      // Unwrap ChainExpression if present, since we'll re-wrap at the end
+      if (result.type === "ChainExpression") {
+        result = result.expression;
+      }
       for (const args of callOps) {
         result = {
           type: "CallExpression",
@@ -138,7 +173,7 @@ CallExpression
           arguments: args ?? []
         };
       }
-      return result;
+      return wrapInChainExpression(result);
     }
 
 // Comma operator (left-associative, lowest precedence)
@@ -385,7 +420,7 @@ MemberExpression
       for (const member of members) {
         result = { ...member, object: result };
       }
-      return result;
+      return wrapInChainExpression(result);
     }
 
 // Binary *, /, % (left-associative)

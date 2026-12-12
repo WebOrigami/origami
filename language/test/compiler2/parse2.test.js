@@ -1084,34 +1084,42 @@ describe("parse2", () => {
 
     test("optional property access", () => {
       const ast = parseExpression("a?.b");
-      assert.strictEqual(ast.type, "MemberExpression");
-      assert.strictEqual(ast.optional, true);
-      assert.strictEqual(ast.property.name, "b");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "MemberExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.strictEqual(expr.property.name, "b");
     });
 
     test("optional property followed by regular property", () => {
       const ast = parseExpression("a?.b.c");
-      assert.strictEqual(ast.type, "MemberExpression");
-      assert.strictEqual(ast.optional, undefined);
-      assert.strictEqual(ast.property.name, "c");
-      assert.strictEqual(ast.object.optional, true);
-      assert.strictEqual(ast.object.property.name, "b");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "MemberExpression");
+      assert.strictEqual(expr.optional, undefined);
+      assert.strictEqual(expr.property.name, "c");
+      assert.strictEqual(expr.object.optional, true);
+      assert.strictEqual(expr.object.property.name, "b");
     });
 
     test("chained optional property access", () => {
       const ast = parseExpression("a?.b?.c");
-      assert.strictEqual(ast.type, "MemberExpression");
-      assert.strictEqual(ast.optional, true);
-      assert.strictEqual(ast.property.name, "c");
-      assert.strictEqual(ast.object.optional, true);
-      assert.strictEqual(ast.object.property.name, "b");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "MemberExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.strictEqual(expr.property.name, "c");
+      assert.strictEqual(expr.object.optional, true);
+      assert.strictEqual(expr.object.property.name, "b");
     });
 
     test("optional computed property access", () => {
       const ast = parseExpression("a?.[b]");
-      assert.strictEqual(ast.type, "MemberExpression");
-      assert.strictEqual(ast.optional, true);
-      assert.strictEqual(ast.computed, true);
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "MemberExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.strictEqual(expr.computed, true);
     });
   });
 

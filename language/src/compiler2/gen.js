@@ -84,6 +84,12 @@ const generators = {
     return [calleeCode, ...argsCode];
   },
 
+  // This is just a wrapper for ESTree compliance
+  ChainExpression(node, context) {
+    // Delegate to the inner expression
+    return gen(node.expression, context);
+  },
+
   ConditionalExpression(node, context) {
     const { test, consequent, alternate } = node;
     // TODO: Implement standard JS short-circuiting by wrapping consequent and
