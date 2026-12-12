@@ -15,39 +15,29 @@
 //
 // @ts-nocheck
 
-function stripSeparators(digits) {
-  return digits.replace(/_/g, "");
-}
-
 // Check if a node or any of its descendants has optional: true
 function containsOptional(node) {
   if (!node || typeof node !== "object") {
     return false;
   }
-  if (node.optional === true) {
-    return true;
-  }
-  if (node.object && containsOptional(node.object)) {
-    return true;
-  }
-  if (node.callee && containsOptional(node.callee)) {
-    return true;
-  }
-  if (node.expression && containsOptional(node.expression)) {
-    return true;
-  }
-  return false;
+  return node.optional
+    || containsOptional(node.callee)
+    || containsOptional(node.expression)
+    || containsOptional(node.object);
+}
+
+function stripSeparators(digits) {
+  return digits.replace(/_/g, "");
 }
 
 // Wrap expression in ChainExpression if it contains optional chaining
 function wrapInChainExpression(node) {
-  if (containsOptional(node)) {
-    return {
+  return containsOptional(node)
+    ? {
       type: "ChainExpression",
       expression: node
-    };
-  }
-  return node;
+    }
+    : node;
 }
 
 }}
