@@ -264,10 +264,10 @@ function generateOptionalAccess(baseCode, keyCode, chain, context) {
  */
 function memberAccessChain(node) {
   // If object is a MemberExpression, recursively collect from it
-  const accesses =
+  const chain =
     node.object.type === "MemberExpression"
       ? memberAccessChain(node.object)
       : [];
-  accesses.push(node);
-  return accesses;
+  chain.push(node);
+  return chain;
 }
