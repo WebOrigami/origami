@@ -125,34 +125,12 @@ const generators = {
   },
 
   MemberExpression(node, context) {
-    const accesses = collectMemberAccesses(node);
-
-    // Check if there's any optional access
-    const hasOptional = accesses.some((access) => access.optional);
-
-    if (!hasOptional) {
-      // No optional access, generate normally
-      const baseNode = getBaseNode(node);
-      let result = gen(baseNode, context);
-      for (const access of accesses) {
-        const propertyCode = access.computed
-          ? gen(access.property, context)
-          : access.property.name;
-        result = [ops.property, result, propertyCode];
-      }
-      return result;
-    }
-
-    // Has optional access(es) - use optional chaining
-    const baseNode = getBaseNode(node);
-    const baseCode = gen(baseNode, context);
-    const lambdaBody = buildAccessChain(accesses);
-
-    return [
-      ops.optional,
-      baseCode,
-      [ops.lambda, 1, [["__optional__", [[ops.params, 0], 0]]], lambdaBody],
-    ];
+    // Flatten AST into a chain of member accesses
+    const chain = memberAccessChain(node);
+    // The first node holds the base `object` to which the chain is applied
+    const baseObject = chain[0].object;
+    const baseCode = gen(baseObject, context);
+    return generateAccessChain(baseCode, chain, context);
   },
 
   SequenceExpression(node, context) {
@@ -181,71 +159,109 @@ const generators = {
 };
 
 /**
- * Build the lambda body that applies a chain of accesses to __optional__.
- * When an optional access is encountered (after the first one), the remaining accesses
- * are wrapped in a nested ops.optional call.
- * @param {Array} accesses - Array of { property, computed, optional }
+ * Apply a chain of property accesses to a base code value.
+ *
+ * This handles the first item in the chain, then calls another function (which
+ * could be itself recursively) to handle the rest.
  */
-function buildAccessChain(accesses) {
-  if (accesses.length === 0) {
-    return [[ops.params, 0], 0]; // just return the parameter
+function generateAccessChain(baseCode, chain, context) {
+  if (chain.length === 0) {
+    return baseCode;
   }
 
-  // Build chain starting with first access
-  const firstAccess = accesses[0];
-  const firstPropertyCode = firstAccess.computed
-    ? gen(firstAccess.property, {})
-    : firstAccess.property.name;
+  // Get the next access in the chain
+  const access = chain.shift();
 
-  let result = [ops.property, [[ops.params, 0], 0], firstPropertyCode];
+  // Construct the code required to access that property key
+  const keyCode = access.computed
+    ? gen(access.property, context)
+    : access.property.name;
 
-  for (let i = 1; i < accesses.length; i++) {
-    const access = accesses[i];
-    const propertyCode = access.computed
-      ? gen(access.property, {})
-      : access.property.name;
-
-    if (access.optional) {
-      // For optional access, wrap in nested ops.optional
-      return [
-        ops.optional,
-        result,
-        [
-          ops.lambda,
-          1,
-          [["__optional__", [[ops.params, 0], 0]]],
-          buildAccessChain(accesses.slice(i)),
-        ],
-      ];
-    } else {
-      result = [ops.property, result, propertyCode];
-    }
+  if (access.optional) {
+    return generateOptionalAccess(baseCode, keyCode, chain, context);
+  } else {
+    // Get the property from the base code, recurse to continue chain
+    const newBaseCode = [ops.property, baseCode, keyCode];
+    return generateAccessChain(newBaseCode, chain, context);
   }
-
-  return result;
 }
 
 /**
- * Collect all accesses in a MemberExpression chain.
- * Returns an array of { property, computed, optional } objects.
+ * Generate an ops.optional call for an optional property access and remaining
+ * accesses.
+ *
+ * We're asked to handle something of the form
+ *
+ *     base?.key.x.y.z
+ *
+ * The chain short-circuits on null or undefined, so we wrap the attempt to
+ * access `key` and the remaining chain `.x.y.z` in a lambda function. The
+ * lambda has a single parameter, `__optional__`, which represents the evaluated
+ * value of `base`. We transform the above to:
+ *
+ *     ((__optional__) =>
+ *       __optional__ == null
+ *         ? undefined
+ *         : __optional__.key.x.y.z
+ *     )(base)
+ *
+ * This transforms `base?.key` into a call `base.key` that's only made if `base`
+ * exists. If the remaining chain contains optional properties, they'll generate
+ * nested lambdas.
+ *
+ * @param {any} baseCode - The code for the base object
+ * @param {any} keyCode - The code for the current property key being accessed
+ * @param {Array} chain - The remaining accesses in the chain
+ * @param {Object} context - The context for code generation
  */
-function collectMemberAccesses(node) {
+function generateOptionalAccess(baseCode, keyCode, chain, context) {
+  // Start with a property access __optional__.key
+  let optionalKeyCode = [ops.property, [[ops.params, 0], 0], keyCode];
+
+  // Apply the remaining accesses to __optional__.key
+  let bodyCode = generateAccessChain(optionalKeyCode, chain, context);
+
+  // Construct the lambda
+  const lambdaCode = [
+    ops.lambda,
+    1,
+    [["__optional__", [[ops.params, 0], 0]]],
+    bodyCode,
+  ];
+
+  return [ops.optional, baseCode, lambdaCode];
+}
+
+/**
+ * Collect all nodes in a MemberExpression chain into an order that can be
+ * handled left to right.
+ *
+ * The ESTree representation of a MemberExpression chain is unfortunately not
+ * the shape we want. Something like `a.b.c` is represented as nested
+ * MemberExpressions:
+ *
+ *     {
+ *       type: "MemberExpression",
+ *       object: {
+ *         type: "MemberExpression",
+ *         object: { type: "Identifier", name: "a" },
+ *         property: { type: "Identifier", name: "b" },
+ *       },
+ *       property: { type: "Identifier", name: "c" },
+ *     }
+ *
+ * So the root of the tree is the *last* access, and the leftmost leaf is the
+ * base object.
+ *
+ * We flatten this along the left side of the tree and return the nodes from the
+ * bottom up.
+ */
+function memberAccessChain(node) {
   // If object is a MemberExpression, recursively collect from it
   const accesses =
     node.object.type === "MemberExpression"
-      ? collectMemberAccesses(node.object)
+      ? memberAccessChain(node.object)
       : [];
-  accesses.push({
-    property: node.property,
-    computed: node.computed,
-    optional: node.optional,
-  });
+  accesses.push(node);
   return accesses;
-}
-
-/**
- * Find the leftmost (base) node in a MemberExpression chain.
- */
-function getBaseNode(node) {
-  return node.type === "MemberExpression" ? getBaseNode(node.object) : node;
 }

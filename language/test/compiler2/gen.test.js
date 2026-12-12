@@ -5,8 +5,8 @@ import * as ops from "../../src/runtime/ops.js";
 
 // Sample globals
 const globals = {
-  a: 1,
-  b: 2,
+  a: "A",
+  b: "B",
   message: "Hello",
 };
 
@@ -78,7 +78,7 @@ describe("code generator", () => {
 
   describe("Identifier", () => {
     test("a", () => {
-      assertGen({ type: "Identifier", name: "a" }, 1);
+      assertGen({ type: "Identifier", name: "a" }, "A");
     });
 
     test("message", () => {
@@ -177,7 +177,7 @@ describe("code generator", () => {
           callee: { type: "Identifier", name: "a" },
           arguments: [],
         },
-        [1],
+        ["A"],
       );
     });
 
@@ -188,7 +188,7 @@ describe("code generator", () => {
           callee: { type: "Identifier", name: "a" },
           arguments: [{ type: "Literal", value: 42 }],
         },
-        [1, 42],
+        ["A", 42],
       );
     });
 
@@ -202,7 +202,7 @@ describe("code generator", () => {
             { type: "Literal", value: 2 },
           ],
         },
-        [1, 1, 2],
+        ["A", 1, 2],
       );
     });
   });
@@ -215,7 +215,7 @@ describe("code generator", () => {
           object: { type: "Identifier", name: "a" },
           property: { type: "Identifier", name: "prop" },
         },
-        [ops.property, 1, "prop"],
+        [ops.property, "A", "prop"],
       );
     });
 
@@ -227,7 +227,7 @@ describe("code generator", () => {
           property: { type: "Literal", value: "key" },
           computed: true,
         },
-        [ops.property, 1, "key"],
+        [ops.property, "A", "key"],
       );
     });
 
@@ -239,7 +239,7 @@ describe("code generator", () => {
           property: { type: "Literal", value: 0 },
           computed: true,
         },
-        [ops.property, 1, 0],
+        [ops.property, "A", 0],
       );
     });
 
@@ -253,7 +253,7 @@ describe("code generator", () => {
         },
         [
           ops.optional,
-          1,
+          "A",
           [
             ops.lambda,
             1,
@@ -278,7 +278,7 @@ describe("code generator", () => {
         },
         [
           ops.optional,
-          1,
+          "A",
           [
             ops.lambda,
             1,
@@ -300,7 +300,7 @@ describe("code generator", () => {
         },
         [
           ops.optional,
-          1,
+          "A",
           [
             ops.lambda,
             1,
@@ -326,7 +326,7 @@ describe("code generator", () => {
         },
         [
           ops.optional,
-          1,
+          "A",
           [
             ops.lambda,
             1,

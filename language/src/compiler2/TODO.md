@@ -22,6 +22,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Function Calls
 
+- Optional function calls: `func?.(args)` [How does ESTree represent that?]
 - Constructor calls: `new Class()`
 - Constructor without args: `new Class`
 - Argument spreads: `fn(...a, b, ...c)`
