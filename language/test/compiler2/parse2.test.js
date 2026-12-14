@@ -15,12 +15,6 @@ import { parse } from "../../src/compiler2/parse2.js";
  *   selected properties of an AST instead of checking full deep equality.
  */
 
-const globals = {
-  a: 1,
-  b: 2,
-  message: "Hello",
-};
-
 describe("parse2", () => {
   describe("CommaExpression", () => {
     test("single expression (no comma)", () => {
@@ -1065,24 +1059,42 @@ describe("parse2", () => {
     });
 
     test("new with arguments", () => {
-      assertAstShape("new a(42)", ["new", { type: "Identifier", name: "a" }, 42]);
+      assertAstShape("new a(42)", [
+        "new",
+        { type: "Identifier", name: "a" },
+        42,
+      ]);
     });
 
     test("new with multiple arguments", () => {
-      assertAstShape("new a(1, 2, 3)", ["new", { type: "Identifier", name: "a" }, 1, 2, 3]);
+      assertAstShape("new a(1, 2, 3)", [
+        "new",
+        { type: "Identifier", name: "a" },
+        1,
+        2,
+        3,
+      ]);
     });
 
     test("new with member expression callee", () => {
       assertAstShape("new a.Constructor()", [
         "new",
-        [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "Constructor" }],
+        [
+          ".",
+          { type: "Identifier", name: "a" },
+          { type: "Identifier", name: "Constructor" },
+        ],
       ]);
     });
 
     test("new with computed member expression", () => {
       assertAstShape("new a[b]()", [
         "new",
-        ["[", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }],
+        [
+          "[",
+          { type: "Identifier", name: "a" },
+          { type: "Identifier", name: "b" },
+        ],
       ]);
     });
   });
@@ -1103,15 +1115,31 @@ describe("parse2", () => {
 
   describe("MemberExpression and optional chaining", () => {
     test("dot notation property access", () => {
-      assertAstShape("a.b", [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }]);
+      assertAstShape("a.b", [
+        ".",
+        { type: "Identifier", name: "a" },
+        { type: "Identifier", name: "b" },
+      ]);
     });
 
     test("chained property access", () => {
-      assertAstShape("a.b.c", [".", [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }], { type: "Identifier", name: "c" }]);
+      assertAstShape("a.b.c", [
+        ".",
+        [
+          ".",
+          { type: "Identifier", name: "a" },
+          { type: "Identifier", name: "b" },
+        ],
+        { type: "Identifier", name: "c" },
+      ]);
     });
 
     test("bracket notation property access", () => {
-      assertAstShape("a[b]", ["[", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }]);
+      assertAstShape("a[b]", [
+        "[",
+        { type: "Identifier", name: "a" },
+        { type: "Identifier", name: "b" },
+      ]);
     });
 
     test("optional property access", () => {

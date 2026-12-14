@@ -3,8 +3,18 @@
 //
 // This parser generates an ESTree-compatible AST.
 //
-// Term names that correspond to terms from the ECMAScript specification use the
-// spec's names.
+// The grammar attempts to closely follow the ECMAScript specification at
+// https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html. When
+// possible, it uses the same grammar structure as the spec; this parallelism
+// makes the parser easier to understand and compare. Grammar terms that
+// correspond to spec terms use the spec's names.
+//
+// Portions of this parser were inspired by the Peggy sample JavaScript grammar
+// at https://github.com/peggyjs/peggy/blob/main/examples/javascript.pegjs. That
+// parser already strives for parallelism with the ECMAScript specification, so
+// this parser generally follows that sample one. That said, the sample parser
+// implements an older JavaScript grammar, so this grammar makes adjustments to
+// support modern JavaScript.
 //
 // In Peggy, the order of term definition is irrelevant. Instead of trying to
 // order the grammar terms to roughly reflect term hierarchy, we treat the terms
@@ -136,7 +146,7 @@ ArrowFunctionExpression
   / ConditionalExpression
 
 ArrowParameterList
-  = IdentifierReference|0.., (__ "," __)|
+  = IdentifierName|0.., (__ "," __)|
 
 BigIntLiteralSuffix
   = [nN]
@@ -359,7 +369,8 @@ ExponentiationExpression
 ExponentPart
   = $([eE] [+\-]? DecimalDigit+)
 
-// Entry point
+// Main expression entry point. The ECMAScript spec defines this as
+// AssignmentExpression, but Origami doesn't have assignments.
 Expression
   = CommaExpression
 
@@ -396,14 +407,8 @@ HexIntegerLiteral
 Identifier
   = !ReservedWord @$([a-zA-Z_$][a-zA-Z0-9_$]*)
 
-// Identifier name for property access (returns Identifier node)
+// Identifier reference
 IdentifierName
-  = name:Identifier {
-      return { type: "Identifier", name };
-    }
-
-// Identifier reference as a primary expression
-IdentifierReference
   = name:Identifier {
       return { type: "Identifier", name };
     }
@@ -674,7 +679,7 @@ OptionalExpression
 // Base building blocks that cannot be decomposed further.
 PrimaryExpression
   = Literal
-  / IdentifierReference
+  / IdentifierName
   / ArrayLiteral
   / "(" __ @Expression __ ")"
 
