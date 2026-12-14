@@ -196,10 +196,10 @@ BitwiseXORExpression
     }
 
 BooleanLiteral
-  = "true" {
+  = TrueToken {
       return { type: "Literal", value: true, raw: "true" };
     }
-  / "false" {
+  / FalseToken {
       return { type: "Literal", value: false, raw: "false" };
     }
 
@@ -363,6 +363,11 @@ ExponentPart
 Expression
   = CommaExpression
 
+// Tokens for unary operators and other keywords
+// Each includes a word boundary check to prevent matching partial words like "newVariable"
+FalseToken
+  = "false" !([a-zA-Z0-9_$])
+
 HexDigit
   = [0-9a-fA-F]
 
@@ -395,60 +400,12 @@ IdentifierReference
       return { type: "Identifier", name };
     }
 
-// Optional chain operations (per spec)
-// OptionalChain builds up with optional and regular member access after the initial ?. operator
-OptionalChain
-  = head:(
-      __ "?." __ args:Arguments {
-        return { type: "CallExpression", arguments: args, optional: true };
-      }
-      / __ "?.[" __ property:Expression __ "]" {
-        return { type: "MemberExpression", property, computed: true, optional: true };
-      }
-      / __ "?." __ property:IdentifierName {
-        return { type: "MemberExpression", property, optional: true };
-      }
-    )
-    tail:(
-        __ args:Arguments {
-          return { type: "CallExpression", arguments: args };
-        }
-        / __ "[" __ property:Expression __ "]" {
-          return { type: "MemberExpression", property, computed: true };
-        }
-        / __ "." __ property:IdentifierName {
-          return { type: "MemberExpression", property };
-        }
-    )*
-    {
-      let result = head;
-      for (const element of tail) {
-        if (element.type === "CallExpression") {
-          element.callee = result;
-        } else {
-          element.object = result;
-        }
-        result = element;
-      }
-      return result;
-    }
-
-// Optional chaining expression - can have zero or more optional chains
-// Applies optional chaining to any left-hand side base
-OptionalExpression
-  = base:(CallExpression / MemberExpression) chain:OptionalChain* {
-      let result = base;
-      for (const chain_node of chain) {
-        // Attach the previous result to the leftmost node of this chain
-        result = attachBase(chain_node, result);
-      }
-      return wrapInChainExpression(result);
-    }
-
-// Left-hand side expressions. Per spec, we'd want this to allow NewExpression, CallExpression, OptionalExpression.
-// However, in a PEG grammar, ordered choice commits to the first match without backtracking, so having
-// multiple overlapping alternatives causes parsing ambiguity. OptionalExpression with zero-or-more chains
-// unifies all cases: plain members/calls (zero chains), optional chaining (one+ chains), and new expressions.
+// Left-hand side expressions. Per spec, we'd want this to allow NewExpression,
+// CallExpression, OptionalExpression. But in a PEG grammar ordered choice
+// commits to the first match without backtracking, so having multiple
+// overlapping alternatives causes parsing ambiguity. OptionalExpression with
+// zero-or-more chains unifies all cases: plain members/calls (zero chains),
+// optional chaining (one+ chains), and new expressions.
 LeftHandSideExpression
   = OptionalExpression
 
@@ -533,13 +490,13 @@ MemberAccess
 
 // Property access (dot or bracket notation), can chain with calls e.g.,
 // obj.prop, obj[prop], obj.prop.nested, etc.
+// Also handles `new` with arguments: new Date()
 MemberExpression
   = head:(
         PrimaryExpression
-      // TODO: Restore NewExpression support after optional chaining works
-      // / NewToken __ callee:MemberExpression __ args:Arguments {
-      //     return { type: "NewExpression", callee, arguments: args };
-      //   }
+      / NewToken __ callee:MemberExpression __ args:Arguments {
+          return { type: "NewExpression", callee, arguments: args };
+        }
     )
     tail:(
         __ "[" __ property:Expression __ "]" {
@@ -578,6 +535,9 @@ MultiplicativeOperator
   / "/"
   / "%"
 
+NewToken
+  = "new" !([a-zA-Z0-9_$])
+
 NonDecimalIntegerLiteral
   = HexIntegerLiteral
   / OctalIntegerLiteral
@@ -607,9 +567,12 @@ NullishCoalescingExpression
     }
 
 NullLiteral
-  = "null" {
+  = NullToken {
       return { type: "Literal", value: null, raw: "null" };
     }
+
+NullToken
+  = "null" !([a-zA-Z0-9_$])
 
 // Hex, octal, binary, or decimal (with optional BigInt suffix)
 NumericLiteral
@@ -639,6 +602,65 @@ OctalDigit
 OctalIntegerLiteral
   = prefix:$("0" [oO]) digits:$(OctalDigit / NumericLiteralSeparator)+ {
       return { base: 8, digits: stripSeparators(digits), prefix };
+    }
+
+// This just handles `new` expressions without parentheses, e.g., `new Date`.
+// The most common case for `new` is with parentheses after the constructor,
+// `new Date()`, which is handled separately by MemberExpression.
+NewExpression
+  = MemberExpression
+  / NewToken __ callee:NewExpression {
+      return { type: "NewExpression", callee, arguments: [] };
+    }
+
+// Optional chain operations (per spec)
+// OptionalChain builds up with optional and regular member access after the initial ?. operator
+OptionalChain
+  = head:(
+      __ "?." __ args:Arguments {
+        return { type: "CallExpression", arguments: args, optional: true };
+      }
+      / __ "?.[" __ property:Expression __ "]" {
+        return { type: "MemberExpression", property, computed: true, optional: true };
+      }
+      / __ "?." __ property:IdentifierName {
+        return { type: "MemberExpression", property, optional: true };
+      }
+    )
+    tail:(
+        __ args:Arguments {
+          return { type: "CallExpression", arguments: args };
+        }
+        / __ "[" __ property:Expression __ "]" {
+          return { type: "MemberExpression", property, computed: true };
+        }
+        / __ "." __ property:IdentifierName {
+          return { type: "MemberExpression", property };
+        }
+    )*
+    {
+      let result = head;
+      for (const element of tail) {
+        if (element.type === "CallExpression") {
+          element.callee = result;
+        } else {
+          element.object = result;
+        }
+        result = element;
+      }
+      return result;
+    }
+
+// Optional chaining expression - can have zero or more optional chains
+// Applies optional chaining to any left-hand side base
+OptionalExpression
+  = base:(CallExpression / NewExpression) chain:OptionalChain* {
+      let result = base;
+      for (const chain_node of chain) {
+        // Attach the previous result to the leftmost node of this chain
+        result = attachBase(chain_node, result);
+      }
+      return wrapInChainExpression(result);
     }
 
 // Base building blocks that cannot be decomposed further.
@@ -702,10 +724,12 @@ RelationalOperator
   / "instanceof"
 
 ReservedWord
-  = &"false"
-  / &"true"
-  / &"null"
-  / &"undefined"
+  = FalseToken
+  / NewToken
+  / NullToken
+  / TrueToken
+  / TypeofToken
+  / UndefinedToken
 
 // Binary <<, >>, >>> (left-associative)
 ShiftExpression
@@ -745,13 +769,18 @@ StringLiteral
 space
   = (whitespaceChar / comment)+
 
+TrueToken
+  = "true" !([a-zA-Z0-9_$])
+
+TypeofToken
+  = "typeof" !([a-zA-Z0-9_$])
+
 UnaryOperator
   = "+"
   / "-"
   / "!"
   / "~"
-  / "typeof"
-  / "void"
+  / $TypeofToken
 
 // Unary prefix operators (right-associative)
 UnaryExpression
@@ -761,9 +790,12 @@ UnaryExpression
   / LeftHandSideExpression
 
 UndefinedLiteral
-  = "undefined" {
+  = UndefinedToken {
       return { type: "Literal", value: undefined, raw: "undefined" };
     }
+
+UndefinedToken
+  = "undefined" !([a-zA-Z0-9_$])
 
 // \u{HHHHHH}
 UnicodeCodePointEscapeSequence

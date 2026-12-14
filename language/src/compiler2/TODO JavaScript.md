@@ -18,6 +18,7 @@ This document lists standard JavaScript features present in the original `origam
 
 - `instanceof` — use this in compile2.test.js for constructor tests
 - `in`
+- `void`
 
 ### Function Calls
 
