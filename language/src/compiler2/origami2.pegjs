@@ -51,30 +51,6 @@ function wrapInChainExpression(node) {
     : node;
 }
 
-// Find the leftmost node in a chain and set its object/callee
-function attachBase(chainNode, base) {
-  if (!chainNode) return base;
-  
-  // Find the leftmost node by following object/callee pointers
-  let leftmost = chainNode;
-  while (leftmost.object || leftmost.callee) {
-    if (leftmost.object) {
-      leftmost = leftmost.object;
-    } else if (leftmost.callee) {
-      leftmost = leftmost.callee;
-    }
-  }
-  
-  // Now leftmost is the leftmost node in the chain, set its object/callee
-  if (chainNode.type === "CallExpression") {
-    leftmost.callee = base;
-  } else {
-    leftmost.object = base;
-  }
-  
-  return chainNode;
-}
-
 }}
 
 // Optional whitespace (zero or more spaces)
@@ -629,7 +605,7 @@ NewExpression
 // Optional chain operations (per spec)
 // OptionalChain builds up with optional and regular member access after the initial ?. operator
 OptionalChain
-  = head:(
+  = operations:(
       __ "?." __ args:Arguments {
         return { type: "CallExpression", arguments: args, optional: true };
       }
@@ -639,39 +615,31 @@ OptionalChain
       / __ "?." __ property:IdentifierName {
         return { type: "MemberExpression", property, optional: true };
       }
-    )
-    tail:(
-        __ args:Arguments {
-          return { type: "CallExpression", arguments: args };
-        }
-        / __ "[" __ property:Expression __ "]" {
-          return { type: "MemberExpression", property, computed: true };
-        }
-        / __ "." __ property:IdentifierName {
-          return { type: "MemberExpression", property };
-        }
-    )*
-    {
-      let result = head;
-      for (const element of tail) {
-        if (element.type === "CallExpression") {
-          element.callee = result;
-        } else {
-          element.object = result;
-        }
-        result = element;
+      / __ args:Arguments {
+        return { type: "CallExpression", arguments: args };
       }
-      return result;
+      / __ "[" __ property:Expression __ "]" {
+        return { type: "MemberExpression", property, computed: true };
+      }
+      / __ "." __ property:IdentifierName {
+        return { type: "MemberExpression", property };
+      }
+    )* {
+      return operations;
     }
 
 // Optional chaining expression - can have zero or more optional chains
 // Applies optional chaining to any left-hand side base
 OptionalExpression
-  = base:(CallExpression / NewExpression) chain:OptionalChain* {
+  = base:(CallExpression / NewExpression) operations:OptionalChain {
       let result = base;
-      for (const chain_node of chain) {
-        // Attach the previous result to the leftmost node of this chain
-        result = attachBase(chain_node, result);
+      for (const op of operations) {
+        if (op.type === "CallExpression") {
+          op.callee = result;
+        } else {
+          op.object = result;
+        }
+        result = op;
       }
       return wrapInChainExpression(result);
     }
