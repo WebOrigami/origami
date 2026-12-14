@@ -284,6 +284,7 @@ describe("compile2", () => {
     "new Object": "typeof new Object() === 'object'",
     "new Array": "typeof new Array() === 'object'",
     "new Date": "typeof new Date() === 'object'",
+    "new Date without parens": "typeof new Date === 'object'",
   });
 
   describe("compilation errors", () => {

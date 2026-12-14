@@ -1,2 +1,5 @@
 node_modules
 .DS_Store
+language/src/compiler2/spec.html
+language/src/compiler2/spec_files
+language/src/compiler2/jsSample.pegjs
