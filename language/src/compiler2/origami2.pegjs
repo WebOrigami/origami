@@ -41,6 +41,30 @@ function wrapInChainExpression(node) {
     : node;
 }
 
+// Find the leftmost node in a chain and set its object/callee
+function attachBase(chainNode, base) {
+  if (!chainNode) return base;
+  
+  // Find the leftmost node by following object/callee pointers
+  let leftmost = chainNode;
+  while (leftmost.object || leftmost.callee) {
+    if (leftmost.object) {
+      leftmost = leftmost.object;
+    } else if (leftmost.callee) {
+      leftmost = leftmost.callee;
+    }
+  }
+  
+  // Now leftmost is the leftmost node in the chain, set its object/callee
+  if (chainNode.type === "CallExpression") {
+    leftmost.callee = base;
+  } else {
+    leftmost.object = base;
+  }
+  
+  return chainNode;
+}
+
 }}
 
 // Optional whitespace (zero or more spaces)
@@ -179,14 +203,11 @@ BooleanLiteral
       return { type: "Literal", value: false, raw: "false" };
     }
 
-// Function calls with or without arguments, can chain with member access
-// e.g., fn(), fn(a, b), obj.method(), fn().prop, etc.
+// Function calls and member access chains
+// Can be just a MemberExpression, or MemberExpression with calls/member access after
+// e.g., fn(), fn(a, b), obj.method(), fn().prop, x.y.z, etc.
 CallExpression
-  = head:(
-      callee:MemberExpression __ args:Arguments {
-        return { type: "CallExpression", callee, arguments: args };
-      }
-    )
+  = head:MemberExpression
     tail:(
         __ args:Arguments {
           return { type: "CallExpression", arguments: args };
@@ -374,10 +395,62 @@ IdentifierReference
       return { type: "Identifier", name };
     }
 
-// Left-hand side expressions (CallExpression or NewExpression)
+// Optional chain operations (per spec)
+// OptionalChain builds up with optional and regular member access after the initial ?. operator
+OptionalChain
+  = head:(
+      __ "?." __ args:Arguments {
+        return { type: "CallExpression", arguments: args, optional: true };
+      }
+      / __ "?.[" __ property:Expression __ "]" {
+        return { type: "MemberExpression", property, computed: true, optional: true };
+      }
+      / __ "?." __ property:IdentifierName {
+        return { type: "MemberExpression", property, optional: true };
+      }
+    )
+    tail:(
+        __ args:Arguments {
+          return { type: "CallExpression", arguments: args };
+        }
+        / __ "[" __ property:Expression __ "]" {
+          return { type: "MemberExpression", property, computed: true };
+        }
+        / __ "." __ property:IdentifierName {
+          return { type: "MemberExpression", property };
+        }
+    )*
+    {
+      let result = head;
+      for (const element of tail) {
+        if (element.type === "CallExpression") {
+          element.callee = result;
+        } else {
+          element.object = result;
+        }
+        result = element;
+      }
+      return result;
+    }
+
+// Optional chaining expression - can have zero or more optional chains
+// Applies optional chaining to any left-hand side base
+OptionalExpression
+  = base:(CallExpression / MemberExpression) chain:OptionalChain* {
+      let result = base;
+      for (const chain_node of chain) {
+        // Attach the previous result to the leftmost node of this chain
+        result = attachBase(chain_node, result);
+      }
+      return wrapInChainExpression(result);
+    }
+
+// Left-hand side expressions. Per spec, we'd want this to allow NewExpression, CallExpression, OptionalExpression.
+// However, in a PEG grammar, ordered choice commits to the first match without backtracking, so having
+// multiple overlapping alternatives causes parsing ambiguity. OptionalExpression with zero-or-more chains
+// unifies all cases: plain members/calls (zero chains), optional chaining (one+ chains), and new expressions.
 LeftHandSideExpression
-  = CallExpression
-  / NewExpression
+  = OptionalExpression
 
 Literal
   = BooleanLiteral
@@ -463,9 +536,10 @@ MemberAccess
 MemberExpression
   = head:(
         PrimaryExpression
-      / "new" __ callee:MemberExpression __ args:Arguments {
-          return { type: "NewExpression", callee, arguments: args };
-        }
+      // TODO: Restore NewExpression support after optional chaining works
+      // / NewToken __ callee:MemberExpression __ args:Arguments {
+      //     return { type: "NewExpression", callee, arguments: args };
+      //   }
     )
     tail:(
         __ "[" __ property:Expression __ "]" {
@@ -530,12 +604,6 @@ NullishCoalescingExpression
         };
       }
       return result;
-    }
-
-NewExpression
-  = MemberExpression
-  / "new" __ callee:NewExpression {
-      return { type: "NewExpression", callee, arguments: [] };
     }
 
 NullLiteral
