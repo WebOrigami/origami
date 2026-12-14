@@ -18,19 +18,12 @@ This document lists standard JavaScript features present in the original `origam
 
 - Template literals/backticks: `` `...` ``
 
-## Complex Expressions
-
-- `instanceof` — use this in compile2.test.js for constructor tests
-- `in`
-- `void`
-
-### Function Calls
+## Function Calls
 
 - Optional function calls: `func?.(args)`
-- Constructor without args: `new Class`
 - Argument spreads: `fn(...a, b, ...c)`
 
-### Array & Object Literals
+## Array & Object Literals
 
 - Object literals: `{a: 1, b: 2}`
 - Shorthand properties: `{a, b}` (when `a` and `b` are variables)
@@ -42,8 +35,6 @@ This document lists standard JavaScript features present in the original `origam
 
 - Default parameters: `(x = 1) => expr`
 - Rest parameters
-
-### Parameter destructuring
 
 In Origami these are only available in arrow function parameters:
 

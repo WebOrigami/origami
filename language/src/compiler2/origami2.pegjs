@@ -740,6 +740,7 @@ ReservedWord
   / TrueToken
   / TypeofToken
   / UndefinedToken
+  / VoidToken
 
 // Binary <<, >>, >>> (left-associative)
 ShiftExpression
@@ -785,19 +786,20 @@ TrueToken
 TypeofToken
   = "typeof" !([a-zA-Z0-9_$])
 
-UnaryOperator
-  = "+"
-  / "-"
-  / "!"
-  / "~"
-  / $TypeofToken
-
 // Unary prefix operators (right-associative)
 UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
       return { type: "UnaryExpression", operator, argument };
     }
   / LeftHandSideExpression
+
+UnaryOperator
+  = "+"
+  / "-"
+  / "!"
+  / "~"
+  / $TypeofToken
+  / $VoidToken
 
 UndefinedLiteral
   = UndefinedToken {
@@ -820,6 +822,9 @@ UnicodeEscapeSequence
 // statement-based)
 UpdateExpression
   = UnaryExpression
+
+VoidToken
+  = "void" !([a-zA-Z0-9_$])
 
 // Whitespace character: any character matched by /\s/
 whitespaceChar

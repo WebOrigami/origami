@@ -1034,11 +1034,11 @@ describe("parse2", () => {
       assertAstShape("typeof(42)", ["typeof", 42]);
     });
 
-    test.skip("void on literal", () => {
+    test("void on literal", () => {
       assertAstShape("void 0", ["void", 0]);
     });
 
-    test.skip("void without space", () => {
+    test("void without space", () => {
       assertAstShape("void(0)", ["void", 0]);
     });
 

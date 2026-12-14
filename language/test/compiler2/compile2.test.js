@@ -169,11 +169,10 @@ describe("compile2", () => {
     "typeof on arithmetic": "typeof (1 + 2)",
   });
 
-  // TODO: Implement void support when needed
-  // assertJsEquivalence("void", {
-  //   "void on number": "void 0",
-  //   "void on expression": "void (1 + 2)",
-  // });
+  assertJsEquivalence("void", {
+    "void on number": "void 0",
+    "void on expression": "void (1 + 2)",
+  });
 
   describe("identifier", () => {
     test("resolves global identifier to its value", async () => {
