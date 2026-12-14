@@ -280,6 +280,12 @@ describe("compile2", () => {
     "shorthand with member access": "(s => s.length)('test')",
   });
 
+  assertJsEquivalence("new expressions", {
+    "new Object": "typeof new Object() === 'object'",
+    "new Array": "typeof new Array() === 'object'",
+    "new Date": "typeof new Date() === 'object'",
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {

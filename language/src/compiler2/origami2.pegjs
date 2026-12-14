@@ -174,7 +174,7 @@ BooleanLiteral
 // Function calls with or without arguments, can chain with member access
 // e.g., fn(), fn(a, b), obj.method(), fn().prop, etc.
 CallExpression
-  = callee:MemberExpression callOps:(__ "(" __ @Arguments? __ ")")* {
+  = callee:MemberExpression callOps:(__ "(" __ @Arguments? __ ")")* tail:MemberAccess* {
       let result = callee;
       // Unwrap ChainExpression if present, since we'll re-wrap at the end
       if (result.type === "ChainExpression") {
@@ -186,6 +186,9 @@ CallExpression
           callee: result,
           arguments: args ?? []
         };
+      }
+      for (const member of tail) {
+        result = { ...member, object: result };
       }
       return wrapInChainExpression(result);
     }
@@ -485,6 +488,23 @@ NullishCoalescingExpression
       return result;
     }
 
+NewExpression
+  = "new" __ callee:MemberExpression args:(__ "(" __ @Arguments __ ")")? tail:MemberAccess* {
+      if (containsOptional(callee)) {
+        throw new Error("Optional chaining cannot be used with the 'new' operator");
+      }
+      let result = {
+        type: "NewExpression",
+        callee,
+        arguments: args || []
+      };
+      for (const member of tail) {
+        result = { ...member, object: result };
+      }
+      return wrapInChainExpression(result);
+    }
+  / CallExpression
+
 NullLiteral
   = "null" {
       return { type: "Literal", value: null, raw: "null" };
@@ -637,7 +657,7 @@ UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
       return { type: "UnaryExpression", operator, argument };
     }
-  / CallExpression
+  / NewExpression
 
 UndefinedLiteral
   = "undefined" {

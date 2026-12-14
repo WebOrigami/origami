@@ -347,6 +347,59 @@ describe("code generator", () => {
     });
   });
 
+  describe("NewExpression", () => {
+    test("new a()", () => {
+      assertGen(
+        {
+          type: "NewExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [],
+        },
+        [ops.construct, "A"],
+      );
+    });
+
+    test("new a(42)", () => {
+      assertGen(
+        {
+          type: "NewExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [{ type: "Literal", value: 42 }],
+        },
+        [ops.construct, "A", 42],
+      );
+    });
+
+    test("new a(1, 2)", () => {
+      assertGen(
+        {
+          type: "NewExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+          ],
+        },
+        [ops.construct, "A", 1, 2],
+      );
+    });
+
+    test("new a.Constructor()", () => {
+      assertGen(
+        {
+          type: "NewExpression",
+          callee: {
+            type: "MemberExpression",
+            object: { type: "Identifier", name: "a" },
+            property: { type: "Identifier", name: "Constructor" },
+          },
+          arguments: [],
+        },
+        [ops.construct, [ops.property, "A", "Constructor"]],
+      );
+    });
+  });
+
   describe("ConditionalExpression", () => {
     test("true ? 1 : 2", () => {
       assertGen(

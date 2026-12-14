@@ -111,6 +111,7 @@ export async function construct(constructor, ...args) {
   }
   return Reflect.construct(constructor, args);
 }
+addOpLabel(construct, "«ops.construct»");
 
 /**
  * Return the deep text of the arguments

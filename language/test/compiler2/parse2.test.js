@@ -1055,6 +1055,52 @@ describe("parse2", () => {
     });
   });
 
+  describe("NewExpression", () => {
+    test("new with identifier", () => {
+      assertAst("new a", {
+        type: "NewExpression",
+        callee: { type: "Identifier", name: "a" },
+        arguments: [],
+      });
+    });
+
+    test("new with identifier and empty arguments", () => {
+      assertAst("new a()", {
+        type: "NewExpression",
+        callee: { type: "Identifier", name: "a" },
+        arguments: [],
+      });
+    });
+
+    test("new with arguments", () => {
+      assertAstShape("new a(42)", ["new", { type: "Identifier", name: "a" }, 42]);
+    });
+
+    test("new with multiple arguments", () => {
+      assertAstShape("new a(1, 2, 3)", ["new", { type: "Identifier", name: "a" }, 1, 2, 3]);
+    });
+
+    test("new with member expression callee", () => {
+      assertAstShape("new a.Constructor()", [
+        "new",
+        [".", { type: "Identifier", name: "a" }, { type: "Identifier", name: "Constructor" }],
+      ]);
+    });
+
+    test("new with computed member expression", () => {
+      assertAstShape("new a[b]()", [
+        "new",
+        ["[", { type: "Identifier", name: "a" }, { type: "Identifier", name: "b" }],
+      ]);
+    });
+
+    test("new with optional chaining rejects", () => {
+      assert.throws(() => {
+        parseExpression("new a?.Constructor()");
+      }, /Optional chaining cannot be used with the 'new' operator/);
+    });
+  });
+
   describe("whitespace handling", () => {
     test("grammar accepts different whitespace types", () => {
       assertAstShape("2 \t\n + \r 3", ["+", 2, 3]);
@@ -1233,6 +1279,8 @@ function astShape(ast) {
       return ["lambda", astShape(ast.body)];
     case "BinaryExpression":
       return [ast.operator, astShape(ast.left), astShape(ast.right)];
+    case "CallExpression":
+      return ["call", astShape(ast.callee), ...ast.arguments.map(astShape)];
     case "ConditionalExpression":
       return [
         "?:",
@@ -1249,6 +1297,8 @@ function astShape(ast) {
     case "MemberExpression":
       const operator = ast.computed ? "[" : ".";
       return [operator, astShape(ast.object), astShape(ast.property)];
+    case "NewExpression":
+      return ["new", astShape(ast.callee), ...ast.arguments.map(astShape)];
     case "SequenceExpression":
       return [",", ...ast.expressions.map(astShape)];
     case "UnaryExpression":

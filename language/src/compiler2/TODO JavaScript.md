@@ -16,14 +16,9 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Complex Expressions
 
-### Member Access
-
-- Optional chaining: `obj?.prop`, `obj?.[prop]`, `obj?.method()`
-
 ### Function Calls
 
 - Optional function calls: `func?.(args)`
-- Constructor calls: `new Class()`
 - Constructor without args: `new Class`
 - Argument spreads: `fn(...a, b, ...c)`
 
@@ -37,7 +32,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Arrow Functions
 
-- Single parameter without parens: `x => expr`
 - Default parameters: `(x = 1) => expr`
 - Rest parameters
 

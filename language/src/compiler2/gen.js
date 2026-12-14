@@ -165,6 +165,13 @@ const generators = {
     return generateAccessChain(baseCode, chain, context);
   },
 
+  NewExpression(node, context) {
+    const { callee, arguments: args } = node;
+    const calleeCode = gen(callee, context);
+    const argCodes = args.map((arg) => gen(arg, context));
+    return [ops.construct, calleeCode, ...argCodes];
+  },
+
   SequenceExpression(node, context) {
     const { expressions } = node;
     const codes = expressions.map((expr) => gen(expr, context));
