@@ -282,10 +282,17 @@ describe("compile2", () => {
   });
 
   assertJsEquivalence("new expressions", {
-    "new Object": "typeof new Object() === 'object'",
-    "new Array": "typeof new Array() === 'object'",
-    "new Date": "typeof new Date() === 'object'",
-    "new Date without parentheses": "typeof new Date === 'object'",
+    "new Object": "new Object() instanceof Object",
+    "new Array": "new Array() instanceof Array",
+    "new Date": "new Date() instanceof Date",
+    "new Date without parentheses": "new Date instanceof Date",
+  });
+
+  assertJsEquivalence("relational operators", {
+    instanceof: "123 instanceof Number === false",
+    "instanceof with constructor": "new Date() instanceof Date === true",
+    "in operator": "'length' in [] === true",
+    "in operator false": "'foo' in ['bar'] === false",
   });
 
   describe("compilation errors", () => {

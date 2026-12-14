@@ -2,6 +2,10 @@
 
 This document lists standard JavaScript features present in the original `origami.pegjs` grammar that are not yet implemented in the new `origami2.pegjs` grammar.
 
+## Identifiers
+
+- Spec-compliant identifiers
+
 ## Operators
 
 ## Await

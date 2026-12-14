@@ -371,6 +371,14 @@ FalseToken
 HexDigit
   = [0-9a-fA-F]
 
+// "instanceof" operator token with word boundary check
+InstanceofToken
+  = "instanceof" !([a-zA-Z0-9_$])
+
+// "in" operator token with word boundary check
+InToken
+  = "in" !([a-zA-Z0-9_$])
+
 // Hex escape sequence: \xHH (two hex digits)
 HexEscapeSequence
   = "\\x" hex:$(HexDigit HexDigit) {
@@ -720,11 +728,13 @@ RelationalOperator
   / ">="
   / "<"
   / ">"
-  / "in"
-  / "instanceof"
+  / $InToken
+  / $InstanceofToken
 
 ReservedWord
   = FalseToken
+  / InstanceofToken
+  / InToken
   / NewToken
   / NullToken
   / TrueToken
