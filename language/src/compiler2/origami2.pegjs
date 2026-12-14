@@ -15,15 +15,16 @@
 //
 // @ts-nocheck
 
+// This section contains helpers used to by grammar terms to generate the AST
+
 // Check if a node or any of its descendants has optional: true
 function containsOptional(node) {
-  if (!node || typeof node !== "object") {
-    return false;
-  }
-  return node.optional
-    || containsOptional(node.callee)
-    || containsOptional(node.expression)
-    || containsOptional(node.object);
+  return node && typeof node === "object" && (
+      node.optional
+      || containsOptional(node.callee)
+      || containsOptional(node.expression)
+      || containsOptional(node.object)
+    );
 }
 
 function stripSeparators(digits) {
@@ -81,6 +82,29 @@ ArrayLiteral
   = "[" __ elements:ElementList __ "]" {
       return { type: "ArrayExpression", elements };
     }
+
+// Arrow function: (params) => body or single => body
+ArrowFunctionExpression
+  = "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:ConditionalExpression {
+      return {
+        type: "ArrowFunctionExpression",
+        params,
+        body,
+        expression: true
+      };
+    }
+  / param:Identifier __ "=>" __ body:ConditionalExpression {
+      return {
+        type: "ArrowFunctionExpression",
+        params: [{ type: "Identifier", name: param }],
+        body,
+        expression: true
+      };
+    }
+  / ConditionalExpression
+
+ArrowParameterList
+  = IdentifierReference|0.., (__ "," __)|
 
 BigIntLiteralSuffix
   = [nN]
@@ -168,7 +192,7 @@ CallExpression
 
 // Comma operator (left-associative, lowest precedence)
 CommaExpression
-  = left:ConditionalExpression rest:(__ "," __ @ConditionalExpression)* {
+  = left:ArrowFunctionExpression rest:(__ "," __ @ArrowFunctionExpression)* {
       return rest.length === 0
         ? left
         : {

@@ -476,6 +476,77 @@ describe("code generator", () => {
         [ops.lambda, 0, [], [ops.addition, 1, 2]],
       );
     });
+
+    test("(a) => a", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [{ type: "Identifier", name: "a" }],
+          body: { type: "Identifier", name: "a" },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [["a", [[ops.params, 0], 0]]],
+          [[ops.params, 0], [ops.literal, "a"]],
+        ],
+      );
+    });
+
+    test("(a) => a + 1", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [{ type: "Identifier", name: "a" }],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Literal", value: 1 },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [["a", [[ops.params, 0], 0]]],
+          [ops.addition, [[ops.params, 0], [ops.literal, "a"]], 1],
+        ],
+      );
+    });
+
+    test("(a, b) => a + b", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            { type: "Identifier", name: "a" },
+            { type: "Identifier", name: "b" },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          2,
+          [
+            ["a", [[ops.params, 0], 0]],
+            ["b", [[ops.params, 0], 1]],
+          ],
+          [
+            ops.addition,
+            [[ops.params, 0], [ops.literal, "a"]],
+            [[ops.params, 0], [ops.literal, "b"]],
+          ],
+        ],
+      );
+    });
   });
 
   describe("BinaryExpression", () => {

@@ -29,16 +29,29 @@ export default function gen(node, context = {}) {
 }
 
 const generators = {
-  ArrowFunctionExpression(node, context) {
-    const { body } = node;
-    const bodyCode = gen(body, context);
-    return [ops.lambda, 0, [], bodyCode];
-  },
-
   ArrayExpression(node, context) {
     const { elements } = node;
     const elementCodes = elements.map((element) => gen(element, context));
     return [ops.array, ...elementCodes];
+  },
+
+  ArrowFunctionExpression(node, context) {
+    const { params, body } = node;
+
+    // Extract parameter names
+    const names = params.map((param) => param.name);
+
+    // Create parameter bindings: ["paramName", [[ops.params, 0], index]]
+    const paramBindings = names.map((name, index) => [
+      name,
+      [[ops.params, 0], index],
+    ]);
+
+    // Generate body with new locals scope
+    const locals = [...(context.locals || []), { names }];
+    const bodyCode = gen(body, { ...context, locals });
+
+    return [ops.lambda, names.length, paramBindings, bodyCode];
   },
 
   BinaryExpression(node, context) {
@@ -103,7 +116,20 @@ const generators = {
 
   Identifier(node, context) {
     const { name } = node;
-    const { globals = {} } = context;
+    const { locals = [], globals = {} } = context;
+
+    // Search for the name in locals, from innermost (end) to outermost (start)
+    for (let depth = locals.length - 1; depth >= 0; depth--) {
+      const scope = locals[depth];
+      const paramIndex = scope.names.indexOf(name);
+      if (paramIndex !== -1) {
+        // Found in locals at this depth
+        // Use the parameter name (wrapped in ops.literal) to look up the binding
+        return [[ops.params, depth], [ops.literal, name]];
+      }
+    }
+
+    // Not found in locals, check globals
     if (!(name in globals)) {
       throw new ReferenceError(`${name} is not defined`);
     }

@@ -22,7 +22,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ### Function Calls
 
-- Optional function calls: `func?.(args)` [How does ESTree represent that?]
+- Optional function calls: `func?.(args)`
 - Constructor calls: `new Class()`
 - Constructor without args: `new Class`
 - Argument spreads: `fn(...a, b, ...c)`
@@ -37,8 +37,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Arrow Functions
 
-- Single parameter: `x => expr`
-- Multiple parameters: `(x, y) => expr`
+- Single parameter without parens: `x => expr`
 - Default parameters: `(x = 1) => expr`
 - Rest parameters
 
@@ -50,3 +49,17 @@ In Origami these are only available in arrow function parameters:
 - Array destructuring with rest: `[head, ...tail]`
 - Object destructuring: `{x, y}`
 - Nested destructuring: `{a: {b}}`
+
+## Unsupported JavaScript Features
+
+Origami intentionally does **not** support:
+
+- Statements and control flow: `if`, `for`, `while`, `do`, `switch`, `try`, etc.
+- Variable/constant declarations: `var`, `let`, `const`
+- Function declarations: `function` keyword
+- Class definitions: `class`, `extends`, `super`
+- Generators: `function*`, `yield`
+- Side-effect operators: `++`, `--`, `=`, `+=`, etc.
+- Delete operator
+- `this` binding
+- Module imports (use paths instead)

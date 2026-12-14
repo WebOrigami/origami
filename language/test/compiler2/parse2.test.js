@@ -1123,6 +1123,71 @@ describe("parse2", () => {
     });
   });
 
+  describe("ArrowFunctionExpression", () => {
+    test("() => 42", () => {
+      assertAstShape("() => 42", ["lambda", 42]);
+    });
+
+    test("() => 1 + 2", () => {
+      assertAstShape("() => 1 + 2", ["lambda", ["+", 1, 2]]);
+    });
+
+    test("(a) => a", () => {
+      const ast = parseExpression("(a) => a");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.name, "a");
+    });
+
+    test("(a) => a + 1", () => {
+      const ast = parseExpression("(a) => a + 1");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.body.type, "BinaryExpression");
+      assert.strictEqual(ast.body.operator, "+");
+    });
+
+    test("(a, b) => a + b", () => {
+      const ast = parseExpression("(a, b) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.params[1].name, "b");
+      assert.strictEqual(ast.body.type, "BinaryExpression");
+      assert.strictEqual(ast.body.operator, "+");
+    });
+
+    test("(a, b, c) => a + b + c", () => {
+      const ast = parseExpression("(a, b, c) => a + b + c");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 3);
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.params[1].name, "b");
+      assert.strictEqual(ast.params[2].name, "c");
+    });
+
+    test("x => x (single param without parens)", () => {
+      const ast = parseExpression("x => x");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "x");
+      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.name, "x");
+    });
+
+    test("x => x + 1 (single param without parens with expression)", () => {
+      const ast = parseExpression("x => x + 1");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "x");
+      assert.strictEqual(ast.body.type, "BinaryExpression");
+      assert.strictEqual(ast.body.operator, "+");
+    });
+  });
+
   describe("comments", () => {
     test("single-line comment", () => {
       assertAstShape("2 // comment\n+ 3", ["+", 2, 3]);

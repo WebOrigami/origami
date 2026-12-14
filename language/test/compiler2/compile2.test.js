@@ -261,6 +261,25 @@ describe("compile2", () => {
     });
   });
 
+  assertJsEquivalence("arrow functions", {
+    "no parameters": "(() => 42)()",
+    "no parameters with expression": "(() => 1 + 2)()",
+    "single parameter": "((a) => a)(5)",
+    "single parameter with arithmetic": "((a) => a + 1)(10)",
+    "multiple parameters": "((a, b) => a + b)(3, 4)",
+    "three parameters": "((a, b, c) => a + b + c)(1, 2, 3)",
+    "parameter with conditional": "((x) => x > 0 ? x : -x)(-5)",
+    "parameter with member access": "((str) => str.length)('hello')",
+    "parameters with logical AND": "((a, b) => a && b)(true, false)",
+    "parameters with logical OR": "((a, b) => a || b)(false, 42)",
+    "nested in array": "[(() => 1)(), (() => 2)()]",
+    "arithmetic with multiple params": "((a, b, c) => a * 2 + b - c)(5, 3, 1)",
+    "shorthand single parameter": "(x => x)(5)",
+    "shorthand with arithmetic": "(x => x * 2)(3)",
+    "shorthand with conditional": "(n => n > 0 ? n : -n)(-7)",
+    "shorthand with member access": "(s => s.length)('test')",
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
