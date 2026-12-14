@@ -602,10 +602,9 @@ NewExpression
       return { type: "NewExpression", callee, arguments: [] };
     }
 
-// Optional chain operations (per spec)
-// OptionalChain builds up with optional and regular member access after the initial ?. operator
+// Optional and regular member access
 OptionalChain
-  = operations:(
+  = (
       __ "?." __ args:Arguments {
         return { type: "CallExpression", arguments: args, optional: true };
       }
@@ -624,12 +623,9 @@ OptionalChain
       / __ "." __ property:IdentifierName {
         return { type: "MemberExpression", property };
       }
-    )* {
-      return operations;
-    }
+    )*
 
 // Optional chaining expression - can have zero or more optional chains
-// Applies optional chaining to any left-hand side base
 OptionalExpression
   = base:(CallExpression / NewExpression) operations:OptionalChain {
       let result = base;

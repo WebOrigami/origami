@@ -90,10 +90,17 @@ const generators = {
   },
 
   CallExpression(node, context) {
-    const { callee, arguments: args } = node;
+    const { callee, arguments: args, optional } = node;
     const calleeCode = gen(callee, context);
     const argsCode = args.map((arg) => gen(arg, context));
-    // TODO: For function calls with argument spreads, use ops.apply.
+
+    if (optional) {
+      // Wrap optional calls so they only complete if callee exists
+      return generateOptionalWrapper(calleeCode, (paramCode) => {
+        return [paramCode, ...argsCode];
+      });
+    }
+
     return [calleeCode, ...argsCode];
   },
 
@@ -125,7 +132,10 @@ const generators = {
       if (paramIndex !== -1) {
         // Found in locals at this depth
         // Use the parameter name (wrapped in ops.literal) to look up the binding
-        return [[ops.params, depth], [ops.literal, name]];
+        return [
+          [ops.params, depth],
+          [ops.literal, name],
+        ];
       }
     }
 
@@ -254,19 +264,36 @@ function generateAccessChain(baseCode, chain, context) {
  * @param {Object} context - The context for code generation
  */
 function generateOptionalAccess(baseCode, keyCode, chain, context) {
-  // Start with a property access __optional__.key
-  let optionalKeyCode = [ops.property, [[ops.params, 0], 0], keyCode];
+  return generateOptionalWrapper(baseCode, (paramCode) => {
+    // Create a new base for the rest of the chain
+    const optionalKeyCode = [ops.property, paramCode, keyCode];
+    // Apply the remaining accesses to the property value
+    return generateAccessChain(optionalKeyCode, chain, context);
+  });
+}
 
-  // Apply the remaining accesses to __optional__.key
-  let bodyCode = generateAccessChain(optionalKeyCode, chain, context);
+/**
+ * Generate a lambda wrapper for optional operations.
+ *
+ * Both optional property access and optional function calls need to wrap their
+ * operation in a lambda that short-circuits if the base value is null/undefined.
+ *
+ * @param {any} baseCode - The code for the base value
+ * @param {Function} bodyCodeFn - Function that takes the parameter name code and returns the body code
+ * @returns {Array} The ops code for the optional operation
+ */
+function generateOptionalWrapper(baseCode, bodyCodeFn) {
+  // The lambda will bind the 0th argument passed to it to `__optional__`.
+  const bindingCode = [["__optional__", [[ops.params, 0], 0]]];
 
-  // Construct the lambda
-  const lambdaCode = [
-    ops.lambda,
-    1,
-    [["__optional__", [[ops.params, 0], 0]]],
-    bodyCode,
+  // Incorporate a reference to that bound parameter into the body code.
+  const paramCode = [
+    [ops.params, 0],
+    [ops.literal, "__optional__"],
   ];
+  const bodyCode = bodyCodeFn(paramCode);
+
+  const lambdaCode = [ops.lambda, 1, bindingCode, bodyCode];
 
   return [ops.optional, baseCode, lambdaCode];
 }

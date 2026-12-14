@@ -258,7 +258,7 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [[ops.params, 0], 0], "prop"],
+            [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "prop"],
           ],
         ],
       );
@@ -283,7 +283,7 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [ops.property, [[ops.params, 0], 0], "b"], "c"],
+            [ops.property, [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "b"], "c"],
           ],
         ],
       );
@@ -305,7 +305,7 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [[ops.params, 0], 0], "key"],
+            [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "key"],
           ],
         ],
       );
@@ -333,12 +333,12 @@ describe("code generator", () => {
             [["__optional__", [[ops.params, 0], 0]]],
             [
               ops.optional,
-              [ops.property, [[ops.params, 0], 0], "b"],
+              [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "b"],
               [
                 ops.lambda,
                 1,
                 [["__optional__", [[ops.params, 0], 0]]],
-                [ops.property, [[ops.params, 0], 0], "c"],
+                [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "c"],
               ],
             ],
           ],

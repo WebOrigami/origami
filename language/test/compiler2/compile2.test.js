@@ -226,6 +226,9 @@ describe("compile2", () => {
   assertJsEquivalence("optional chaining", {
     "optional property access on null": "null?.b",
     "optional property access on undefined": "undefined?.b",
+    "optional function call": "(() => 42)?.()",
+    "optional call with arguments": "((x) => x * 2)?.(21)",
+    "optional call with undefined function": "Math.foo?.()",
   });
 
   assertJsEquivalence("array literals", {

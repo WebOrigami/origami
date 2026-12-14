@@ -1181,6 +1181,34 @@ describe("parse2", () => {
       assert.strictEqual(expr.optional, true);
       assert.strictEqual(expr.computed, true);
     });
+
+    test("optional function call", () => {
+      const ast = parseExpression("func?.()");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "CallExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.deepStrictEqual(expr.arguments, []);
+    });
+
+    test("optional function call with arguments", () => {
+      const ast = parseExpression("func?.(1, 2)");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "CallExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.strictEqual(expr.arguments.length, 2);
+    });
+
+    test("optional call on member expression", () => {
+      const ast = parseExpression("obj.method?.()");
+      assert.strictEqual(ast.type, "ChainExpression");
+      const expr = ast.expression;
+      assert.strictEqual(expr.type, "CallExpression");
+      assert.strictEqual(expr.optional, true);
+      assert.strictEqual(expr.callee.type, "MemberExpression");
+      assert.strictEqual(expr.callee.property.name, "method");
+    });
   });
 
   describe("ArrowFunctionExpression", () => {
