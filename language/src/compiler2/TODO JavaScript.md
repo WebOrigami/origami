@@ -16,6 +16,9 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Complex Expressions
 
+- `instanceof` — use this in compile2.test.js for constructor tests
+- `in`
+
 ### Function Calls
 
 - Optional function calls: `func?.(args)`

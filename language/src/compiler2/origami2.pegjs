@@ -66,9 +66,17 @@ AdditiveOperator
   = "+"
   / "-"
 
-// Arguments to a function call: comma-separated list of expressions
+// Individual argument in a function call
+ArgumentListItem
+  = ConditionalExpression
+
+// Comma-separated list of arguments (without parentheses)
+ArgumentList
+  = ArgumentListItem|0.., (__ "," __)|
+
+// Arguments to a function call: parentheses and comma-separated argument list
 Arguments
-  = ConditionalExpression|0.., (__ "," __)|
+  = "(" __ @ArgumentList __ ")"
 
 // Individual array element or hole (undefined for sparse arrays)
 ArrayElement
@@ -174,21 +182,31 @@ BooleanLiteral
 // Function calls with or without arguments, can chain with member access
 // e.g., fn(), fn(a, b), obj.method(), fn().prop, etc.
 CallExpression
-  = callee:MemberExpression callOps:(__ "(" __ @Arguments? __ ")")* tail:MemberAccess* {
-      let result = callee;
-      // Unwrap ChainExpression if present, since we'll re-wrap at the end
-      if (result.type === "ChainExpression") {
-        result = result.expression;
+  = head:(
+      callee:MemberExpression __ args:Arguments {
+        return { type: "CallExpression", callee, arguments: args };
       }
-      for (const args of callOps) {
-        result = {
-          type: "CallExpression",
-          callee: result,
-          arguments: args ?? []
-        };
-      }
-      for (const member of tail) {
-        result = { ...member, object: result };
+    )
+    tail:(
+        __ args:Arguments {
+          return { type: "CallExpression", arguments: args };
+        }
+      / __ "[" __ property:Expression __ "]" {
+          return { type: "MemberExpression", property, computed: true };
+        }
+      / __ "." __ property:IdentifierName {
+          return { type: "MemberExpression", property, computed: false };
+        }
+    )*
+    {
+      let result = head;
+      for (const element of tail) {
+        if (element.type === "CallExpression") {
+          element.callee = result;
+        } else {
+          element.object = result;
+        }
+        result = element;
       }
       return wrapInChainExpression(result);
     }
@@ -344,11 +362,22 @@ HexIntegerLiteral
 Identifier
   = !ReservedWord @$([a-zA-Z_$][a-zA-Z0-9_$]*)
 
+// Identifier name for property access (returns Identifier node)
+IdentifierName
+  = name:Identifier {
+      return { type: "Identifier", name };
+    }
+
 // Identifier reference as a primary expression
 IdentifierReference
   = name:Identifier {
       return { type: "Identifier", name };
     }
+
+// Left-hand side expressions (CallExpression or NewExpression)
+LeftHandSideExpression
+  = CallExpression
+  / NewExpression
 
 Literal
   = BooleanLiteral
@@ -432,10 +461,25 @@ MemberAccess
 // Property access (dot or bracket notation), can chain with calls e.g.,
 // obj.prop, obj[prop], obj.prop.nested, etc.
 MemberExpression
-  = object:PrimaryExpression members:MemberAccess* {
-      let result = object;
-      for (const member of members) {
-        result = { ...member, object: result };
+  = head:(
+        PrimaryExpression
+      / "new" __ callee:MemberExpression __ args:Arguments {
+          return { type: "NewExpression", callee, arguments: args };
+        }
+    )
+    tail:(
+        __ "[" __ property:Expression __ "]" {
+          return { type: "MemberExpression", property, computed: true };
+        }
+      / __ "." __ property:IdentifierName {
+          return { type: "MemberExpression", property, computed: false };
+        }
+    )*
+    {
+      let result = head;
+      for (const element of tail) {
+        element.object = result;
+        result = element;
       }
       return wrapInChainExpression(result);
     }
@@ -489,21 +533,10 @@ NullishCoalescingExpression
     }
 
 NewExpression
-  = "new" __ callee:MemberExpression args:(__ "(" __ @Arguments __ ")")? tail:MemberAccess* {
-      if (containsOptional(callee)) {
-        throw new Error("Optional chaining cannot be used with the 'new' operator");
-      }
-      let result = {
-        type: "NewExpression",
-        callee,
-        arguments: args || []
-      };
-      for (const member of tail) {
-        result = { ...member, object: result };
-      }
-      return wrapInChainExpression(result);
+  = MemberExpression
+  / "new" __ callee:NewExpression {
+      return { type: "NewExpression", callee, arguments: [] };
     }
-  / CallExpression
 
 NullLiteral
   = "null" {
@@ -657,7 +690,7 @@ UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
       return { type: "UnaryExpression", operator, argument };
     }
-  / NewExpression
+  / LeftHandSideExpression
 
 UndefinedLiteral
   = "undefined" {
