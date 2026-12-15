@@ -826,6 +826,31 @@ describe("parse2", () => {
       assert.strictEqual(ast.properties[0].value.type, "ObjectExpression");
       assert.strictEqual(ast.properties[0].value.properties.length, 1);
     });
+
+    test("computed property with expression", () => {
+      const ast = parseExpression("{ [1 + 1]: 'two' }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties[0].key.type, "ComputedPropertyName");
+      assert.strictEqual(ast.properties[0].key.expression.type, "BinaryExpression");
+      assert.strictEqual(ast.properties[0].key.expression.operator, "+");
+    });
+
+    test("computed property with string concatenation", () => {
+      const ast = parseExpression('{ ["a" + "b"]: 42 }');
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties[0].key.type, "ComputedPropertyName");
+      assert.strictEqual(ast.properties[0].key.expression.type, "BinaryExpression");
+      assert.strictEqual(ast.properties[0].key.expression.operator, "+");
+    });
+
+    test("mixed literal and computed properties", () => {
+      const ast = parseExpression("{ a: 1, [1 + 1]: 2, b: 3 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 3);
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[1].key.type, "ComputedPropertyName");
+      assert.strictEqual(ast.properties[2].key, "b");
+    });
   });
 
   describe("MultiplicativeExpression", () => {

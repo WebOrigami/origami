@@ -24,9 +24,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Array & Object Literals
 
-- Object literals: `{a: 1, b: 2}`
 - Shorthand properties: `{a, b}` (when `a` and `b` are variables)
-- Computed properties: `{[expr]: value}`
 - Spread in arrays: `[...arr]`
 - Rest in objects: `{...obj}`
 

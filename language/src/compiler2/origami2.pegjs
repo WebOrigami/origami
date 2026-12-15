@@ -236,6 +236,11 @@ comment
   = !("//" RegExpPatternLike) "//" [^\n\r]*
   / "/*" (!"*/" .)* "*/"
 
+ComputedPropertyName
+  = "[" __ expression:ConditionalExpression __ "]" {
+      return { type: "ComputedPropertyName", expression };
+    }
+
 // Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
 ConditionalExpression
   = condition:LogicalORExpression operands:(space "?" space @LogicalORExpression space ":" space @ConditionalExpression)? {
@@ -659,7 +664,8 @@ Property
     }
 
 PropertyName
-  = Identifier
+  = ComputedPropertyName
+  / Identifier
   / StringLiteral
   / NumericLiteral
 

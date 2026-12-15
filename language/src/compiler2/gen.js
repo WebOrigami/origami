@@ -35,26 +35,6 @@ const generators = {
     return [ops.array, ...elementCodes];
   },
 
-  ObjectExpression(node, context) {
-    const { properties } = node;
-    // Convert properties to [key, value] pairs for ops.object
-    const entries = properties.map((prop) => {
-      // PropertyKey can be a string (from Identifier rule), or a Literal node
-      let keyCode;
-      if (typeof prop.key === "string") {
-        keyCode = prop.key;
-      } else if (prop.key.type === "Literal") {
-        // Convert numeric keys to strings for consistency with JavaScript
-        keyCode = String(prop.key.value);
-      } else {
-        throw new Error(`Unsupported property key type: ${prop.key.type}`);
-      }
-      const valueCode = gen(prop.value, context);
-      return [keyCode, valueCode];
-    });
-    return [ops.object, null, ...entries];
-  },
-
   ArrowFunctionExpression(node, context) {
     const { params, body } = node;
 
@@ -200,6 +180,29 @@ const generators = {
     const calleeCode = gen(callee, context);
     const argCodes = args.map((arg) => gen(arg, context));
     return [ops.construct, calleeCode, ...argCodes];
+  },
+
+  ObjectExpression(node, context) {
+    const { properties } = node;
+    // Convert properties to [key, value] pairs for ops.object
+    const entries = properties.map((prop) => {
+      // PropertyKey can be a string (from Identifier rule), a Literal node, or a ComputedPropertyName
+      let keyCode;
+      if (typeof prop.key === "string") {
+        keyCode = prop.key;
+      } else if (prop.key.type === "Literal") {
+        // Convert numeric keys to strings for consistency with JavaScript
+        keyCode = String(prop.key.value);
+      } else if (prop.key.type === "ComputedPropertyName") {
+        // For computed properties, generate the expression code
+        keyCode = gen(prop.key.expression, context);
+      } else {
+        throw new Error(`Unsupported property key type: ${prop.key.type}`);
+      }
+      const valueCode = gen(prop.value, context);
+      return [keyCode, valueCode];
+    });
+    return [ops.object, null, ...entries];
   },
 
   SequenceExpression(node, context) {

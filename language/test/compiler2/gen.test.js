@@ -264,6 +264,68 @@ describe("code generator", () => {
         [ops.object, null, ["a", [ops.addition, 1, 2]]],
       );
     });
+
+    test('{ [1 + 1]: "two" }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: {
+                type: "ComputedPropertyName",
+                expression: {
+                  type: "BinaryExpression",
+                  operator: "+",
+                  left: { type: "Literal", value: 1 },
+                  right: { type: "Literal", value: 1 },
+                },
+              },
+              value: { type: "Literal", value: "two" },
+            },
+          ],
+        },
+        [ops.object, null, [[ops.addition, 1, 1], "two"]],
+      );
+    });
+
+    test('{ a: 1, [2 + 2]: "four", b: 3 }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: { type: "Literal", value: 1 },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: {
+                type: "ComputedPropertyName",
+                expression: {
+                  type: "BinaryExpression",
+                  operator: "+",
+                  left: { type: "Literal", value: 2 },
+                  right: { type: "Literal", value: 2 },
+                },
+              },
+              value: { type: "Literal", value: "four" },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: "b",
+              value: { type: "Literal", value: 3 },
+            },
+          ],
+        },
+        [ops.object, null, ["a", 1], [[ops.addition, 2, 2], "four"], ["b", 3]],
+      );
+    });
   });
 
   describe("CallExpression", () => {

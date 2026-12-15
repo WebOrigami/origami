@@ -319,6 +319,14 @@ describe("compile2", () => {
     });
   });
 
+  assertJsEquivalence("computed property names", {
+    "computed number key": "({ [1 + 1]: 'two' })",
+    "computed string key": "({ ['a' + 'b']: 42 })",
+    "multiple computed keys": "({ [1]: 'one', [2]: 'two', [3]: 'three' })",
+    "mixed computed and literal": "({ a: 1, [2]: 'two', b: 3 })",
+    "computed key with complex expression": "({ [1 + 2 * 3]: 'result' })",
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
