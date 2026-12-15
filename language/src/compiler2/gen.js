@@ -32,10 +32,6 @@ const generators = {
   ArrayExpression(node, context) {
     const { codes, hasSpreads } = codesForListWithSpreads(
       node.elements,
-      (elements, context) => {
-        const elementCodes = elements.map((element) => gen(element, context));
-        return [ops.array, ...elementCodes];
-      },
       context,
     );
     return hasSpreads ? [ops.flat, ...codes] : codes[0];
@@ -99,15 +95,7 @@ const generators = {
     const { callee, arguments: args, optional } = node;
     const calleeCode = gen(callee, context);
 
-    const { codes, hasSpreads } = codesForListWithSpreads(
-      args,
-      // We presume we'll need to wrap a group of arguments in an array
-      (elements, context) => [
-        ops.array,
-        ...elements.map((element) => gen(element, context)),
-      ],
-      context,
-    );
+    const { codes, hasSpreads } = codesForListWithSpreads(args, context);
 
     if (hasSpreads) {
       if (optional) {
@@ -173,14 +161,14 @@ const generators = {
     if (!(name in globals)) {
       throw new ReferenceError(`${name} is not defined`);
     }
-    // For globals, we could return the value directly (compile-time resolution)
-    // However, if the value is an array or complex object that might be used
-    // in a context where it would be executed as code, we need to wrap it
-    // to prevent that. We only wrap arrays and objects.
-    const value = globals[name];
-    if (Array.isArray(value) || (typeof value === "object" && value !== null)) {
-      return [ops.literal, value];
+
+    let value = globals[name];
+
+    if (Array.isArray(value)) {
+      // Wrap in ops.array so this array won't get interpreted as code
+      value = [ops.array, ...value];
     }
+
     return value;
   },
 
@@ -221,26 +209,44 @@ const generators = {
   },
 
   ObjectExpression(node, context) {
-    const { properties } = node;
-    // Convert properties to [key, value] pairs for ops.object
-    const entries = properties.map((prop) => {
-      // PropertyKey can be a string (from Identifier rule), a Literal node, or a ComputedPropertyName
-      let keyCode;
-      if (typeof prop.key === "string") {
-        keyCode = prop.key;
-      } else if (prop.key.type === "Literal") {
-        // Convert numeric keys to strings for consistency with JavaScript
-        keyCode = String(prop.key.value);
-      } else if (prop.key.type === "ComputedPropertyName") {
-        // For computed properties, generate the expression code
-        keyCode = gen(prop.key.expression, context);
+    const inlined = inlineObjectExpressions(node.properties);
+
+    const { codes, hasSpreads } = codesForListWithSpreads(inlined, context);
+
+    if (hasSpreads) {
+      if (codes.length === 0) {
+        return [ops.object, null];
+      } else if (codes.length === 1) {
+        // Single spread equates to unpack
+        return [ops.unpack, codes[0]];
       } else {
-        throw new Error(`Unsupported property key type: ${prop.key.type}`);
+        // Merge multiple spreads/objects
+        return generateMergedObject(codes);
       }
-      const valueCode = gen(prop.value, context);
-      return [keyCode, valueCode];
-    });
-    return [ops.object, null, ...entries];
+    } else {
+      // No spreads, just use first group
+      return [ops.object, null, ...codes[0].slice(1)];
+    }
+  },
+
+  // Property key/value in an object; not a complete expression but nevertheless
+  // produces the [keyCode, valueCode] needed by ObjectExpression.
+  Property(node, context) {
+    let keyCode;
+    if (typeof node.key === "string") {
+      // Use string key as is
+      keyCode = node.key;
+    } else if (node.key.type === "Literal") {
+      // Convert numeric keys to strings for consistency with JavaScript
+      keyCode = String(node.key.value);
+    } else if (node.key.type === "ComputedPropertyName") {
+      // For computed properties, generate the expression code
+      keyCode = gen(node.key.expression, context);
+    } else {
+      throw new Error(`Unsupported property key type: ${node.key.type}`);
+    }
+    const valueCode = gen(node.value, context);
+    return [keyCode, valueCode];
   },
 
   SequenceExpression(node, context) {
@@ -272,40 +278,44 @@ const generators = {
  * This helper supports three cases where an AST holds a list of elements, some
  * of which might be a SpreadElement: arrays, objects, and function arguments.
  *
- * This function groups consecutive non-spread elements together using the
- * provided groupCodeFn, which should return the code for those For
- * SpreadElement nodes, it generates the code for their individual `argument`
- * values.
+ * This function groups consecutive non-spread elements together. The code for
+ * each individual element is generated, and the results are returned as
+ * [ops.array, ...codes].
  *
- * This returns an array of generated codes, plus a `hasSpreads` flag indicating
- * whether any SpreadElement nodes were encountered.
+ * For SpreadElement nodes, this helper generates the code for their individual
+ * `argument` values.
+ *
+ * This returns an array of generated codes for the groups/spreads, plus a
+ * `hasSpreads` flag indicating whether any SpreadElement nodes were
+ * encountered.
  *
  * Example: if an array has [a, b, ...c, d], it will group [a, b] together, get
  * the argument of the spread c, and finally group [d]. The code for the two
  * groups and the spread will be generated and returned as `codes`, along with
  * `hasSpreads` set to true because a spread was encountered.
  */
-function codesForListWithSpreads(elements, groupCodeFn, context) {
+function codesForListWithSpreads(elements, context) {
   const codes = [];
-  let currentGroup = [];
+  let currentGroup = [ops.array];
   let hasSpreads = false;
 
   for (const element of elements) {
     if (element.type === "SpreadElement") {
       hasSpreads = true;
-      if (currentGroup.length > 0) {
-        codes.push(groupCodeFn(currentGroup, context));
-        currentGroup = [];
+      if (currentGroup.length > 1) {
+        codes.push(currentGroup);
+        currentGroup = [ops.array];
       }
       codes.push(gen(element.argument, context));
     } else {
-      currentGroup.push(element);
+      const elementCode = gen(element, context);
+      currentGroup.push(elementCode);
     }
   }
 
-  if (elements.length === 0 || currentGroup.length > 0) {
+  if (elements.length === 0 || currentGroup.length > 1) {
     // Generate code for an empty list or the final group
-    codes.push(groupCodeFn(currentGroup, context));
+    codes.push(currentGroup);
   }
 
   return { codes, hasSpreads };
@@ -337,6 +347,19 @@ function generateAccessChain(baseCode, chain, context) {
     const newBaseCode = [ops.property, baseCode, keyCode];
     return generateAccessChain(newBaseCode, chain, context);
   }
+}
+
+/**
+ * Given codes for multiple objects or spreads, return the code to create a
+ * merged object.
+ */
+function generateMergedObject(codes) {
+  const mergedCodes = codes.map((code) =>
+    code instanceof Array && code[0] === ops.array
+      ? [ops.object, null, ...code.slice(1)]
+      : code,
+  );
+  return [ops.merge, ...mergedCodes];
 }
 
 /**
@@ -400,6 +423,19 @@ function generateOptionalWrapper(baseCode, bodyCodeFn) {
   const lambdaCode = [ops.lambda, 1, bindingCode, bodyCode];
 
   return [ops.optional, baseCode, lambdaCode];
+}
+
+/**
+ * Given an ObjectExpression's properties, inline any properites which are
+ * themselves ObjectExpressions. This transforms `{ a, ...{ b: 1 }}` into `{ a,
+ * b: 1 }`.
+ */
+function inlineObjectExpressions(properties) {
+  return properties.flatMap((prop) =>
+    prop.type === "SpreadElement" && prop.argument.type === "ObjectExpression"
+      ? inlineObjectExpressions(prop.argument.properties)
+      : [prop],
+  );
 }
 
 /**

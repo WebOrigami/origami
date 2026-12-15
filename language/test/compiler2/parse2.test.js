@@ -943,6 +943,58 @@ describe("parse2", () => {
     });
   });
 
+  describe("ObjectSpread", () => {
+    test("single spread element", () => {
+      const ast = parseExpression("{ ...obj }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 1);
+      assert.strictEqual(ast.properties[0].type, "SpreadElement");
+      assert.strictEqual(ast.properties[0].argument.type, "Identifier");
+      assert.strictEqual(ast.properties[0].argument.name, "obj");
+    });
+
+    test("spread with preceding property", () => {
+      const ast = parseExpression("{ a: 1, ...obj }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].type, "Property");
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[1].type, "SpreadElement");
+      assert.strictEqual(ast.properties[1].argument.name, "obj");
+    });
+
+    test("spread with following property", () => {
+      const ast = parseExpression("{ ...obj, b: 2 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].type, "SpreadElement");
+      assert.strictEqual(ast.properties[1].type, "Property");
+      assert.strictEqual(ast.properties[1].key, "b");
+    });
+
+    test("multiple spreads", () => {
+      const ast = parseExpression("{ ...obj1, ...obj2 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].type, "SpreadElement");
+      assert.strictEqual(ast.properties[0].argument.name, "obj1");
+      assert.strictEqual(ast.properties[1].type, "SpreadElement");
+      assert.strictEqual(ast.properties[1].argument.name, "obj2");
+    });
+
+    test("spread with identifier argument", () => {
+      const ast = parseExpression("{ ...x }");
+      assert.strictEqual(ast.properties[0].argument.type, "Identifier");
+      assert.strictEqual(ast.properties[0].argument.name, "x");
+    });
+
+    test("spread with function call", () => {
+      const ast = parseExpression("{ ...foo() }");
+      assert.strictEqual(ast.properties[0].argument.type, "CallExpression");
+      assert.strictEqual(ast.properties[0].argument.callee.name, "foo");
+    });
+  });
+
   describe("MultiplicativeExpression", () => {
     test("multiplication", () => {
       assertAst("2 * 3", {

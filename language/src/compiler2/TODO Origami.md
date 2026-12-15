@@ -52,6 +52,7 @@ This document lists Origami-specific language features that extend or modify sta
 - Object properties can reference other properties in the same object by name
 - Example: `{ a: 1, b: a }` where `b` gets the value of `a`
 - Avoids recursive self-references (references look up the scope chain)
+- Special handling for spreads
 
 ### Keys with Trailing Slashes
 

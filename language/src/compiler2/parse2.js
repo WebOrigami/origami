@@ -4105,6 +4105,9 @@ function peg$parse(input, options) {
         s1 = peg$f58(s1);
       }
       s0 = s1;
+      if (s0 === peg$FAILED) {
+        s0 = peg$parseSpreadElement();
+      }
     }
 
     return s0;

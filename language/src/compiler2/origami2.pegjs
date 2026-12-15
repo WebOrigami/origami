@@ -673,6 +673,7 @@ PropertyDefinition
         value: key,
       };
     }
+  / SpreadElement
 
 PropertyDefinitionList
   = @PropertyDefinition|0.., separator| separator?

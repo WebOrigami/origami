@@ -8,6 +8,7 @@ const globals = {
   a: "A",
   b: "B",
   message: "Hello",
+  more: {},
 };
 
 /**
@@ -396,6 +397,87 @@ describe("code generator", () => {
           ],
         },
         [ops.object, null, ["a", 1], [[ops.addition, 2, 2], "four"], ["b", 3]],
+      );
+    });
+
+    test("{ ...a }", () => {
+      // A single spread expression turns into an unpack
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "SpreadElement",
+              argument: { type: "Identifier", name: "a" },
+            },
+          ],
+        },
+        [ops.unpack, "A"],
+      );
+    });
+
+    test("{ a: 1, ...{ b: 2 } }", () => {
+      // Spreads with an object literal inlines the literal's properties
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: { type: "Literal", value: 1 },
+            },
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ObjectExpression",
+                properties: [
+                  {
+                    type: "Property",
+                    kind: "init",
+                    key: "b",
+                    value: { type: "Literal", value: 2 },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        [ops.object, null, ["a", 1], ["b", 2]],
+      );
+    });
+
+    // Spread with expression
+    test("{ a: 1, ...more, c: 2 }", () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: { type: "Literal", value: 1 },
+            },
+            {
+              type: "SpreadElement",
+              argument: { type: "Identifier", name: "more" },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: "c",
+              value: { type: "Literal", value: 2 },
+            },
+          ],
+        },
+        [
+          ops.merge,
+          [ops.object, null, ["a", 1]],
+          globals.more,
+          [ops.object, null, ["c", 2]],
+        ],
       );
     });
   });

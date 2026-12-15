@@ -20,7 +20,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Array & Object Literals
 
-- Rest in objects: `{...obj}` [need to wait for Origami inherited references]
+- Rest in objects: `{...obj}`
 
 ## Arrow Functions
 
