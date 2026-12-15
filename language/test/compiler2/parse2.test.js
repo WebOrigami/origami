@@ -831,7 +831,10 @@ describe("parse2", () => {
       const ast = parseExpression("{ [1 + 1]: 'two' }");
       assert.strictEqual(ast.type, "ObjectExpression");
       assert.strictEqual(ast.properties[0].key.type, "ComputedPropertyName");
-      assert.strictEqual(ast.properties[0].key.expression.type, "BinaryExpression");
+      assert.strictEqual(
+        ast.properties[0].key.expression.type,
+        "BinaryExpression",
+      );
       assert.strictEqual(ast.properties[0].key.expression.operator, "+");
     });
 
@@ -839,7 +842,10 @@ describe("parse2", () => {
       const ast = parseExpression('{ ["a" + "b"]: 42 }');
       assert.strictEqual(ast.type, "ObjectExpression");
       assert.strictEqual(ast.properties[0].key.type, "ComputedPropertyName");
-      assert.strictEqual(ast.properties[0].key.expression.type, "BinaryExpression");
+      assert.strictEqual(
+        ast.properties[0].key.expression.type,
+        "BinaryExpression",
+      );
       assert.strictEqual(ast.properties[0].key.expression.operator, "+");
     });
 
@@ -850,6 +856,14 @@ describe("parse2", () => {
       assert.strictEqual(ast.properties[0].key, "a");
       assert.strictEqual(ast.properties[1].key.type, "ComputedPropertyName");
       assert.strictEqual(ast.properties[2].key, "b");
+    });
+
+    test("shorthand properties", () => {
+      const ast = parseExpression("{ a, b }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[1].key, "b");
     });
   });
 

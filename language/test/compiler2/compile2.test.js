@@ -317,6 +317,13 @@ describe("compile2", () => {
         { a: 10, b: 20, c: 30 },
       );
     });
+
+    test("object with shorthand properties", async () => {
+      return assertCompile(
+        { text: "{ a: 1, b, c }", globals: { b: 2, c: 3 } },
+        { a: 1, b: 2, c: 3 },
+      );
+    });
   });
 
   assertJsEquivalence("computed property names", {

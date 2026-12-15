@@ -599,7 +599,7 @@ NumericLiteralSeparator
   = "_"
 
 ObjectLiteral
-  = "{" __ properties:PropertyNameAndValueList __ "}" {
+  = "{" __ properties:PropertyDefinitionList __ "}" {
       return { type: "ObjectExpression", properties };
     }
 
@@ -658,19 +658,28 @@ PrimaryExpression
   / ObjectLiteral
   / "(" __ @Expression __ ")"
 
-Property
+PropertyDefinition
   = key:PropertyName __ ":" __ value:ConditionalExpression {
-      return { type: "Property", key, value, kind: "init" };
+      return { type: "Property", kind: "init", key, value };
     }
+  // Shorthand property
+  / key:IdentifierName {
+      return {
+        type: "Property",
+        kind: "init",
+        key: key.name,
+        value: key,
+      };
+    }
+
+PropertyDefinitionList
+  = @PropertyDefinition|0.., separator| separator?
 
 PropertyName
   = ComputedPropertyName
   / Identifier
   / StringLiteral
   / NumericLiteral
-
-PropertyNameAndValueList
-  = @Property|0.., separator| separator?
 
 // Regular expression flags: combination of g, i, m, s, u, y
 RegExpFlags
