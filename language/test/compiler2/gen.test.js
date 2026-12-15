@@ -433,6 +433,78 @@ describe("code generator", () => {
         ["A", 1, 2],
       );
     });
+
+    test("a(...[1, 2])", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [
+                  { type: "Literal", value: 1 },
+                  { type: "Literal", value: 2 },
+                ],
+              },
+            },
+          ],
+        },
+        [ops.apply, "A", [ops.flat, [ops.array, 1, 2]]],
+      );
+    });
+
+    test("a(1, ...[2, 3])", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [
+            { type: "Literal", value: 1 },
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [
+                  { type: "Literal", value: 2 },
+                  { type: "Literal", value: 3 },
+                ],
+              },
+            },
+          ],
+        },
+        [ops.apply, "A", [ops.flat, [ops.array, 1], [ops.array, 2, 3]]],
+      );
+    });
+
+    test("a(...[1], ...[2], 3)", () => {
+      assertGen(
+        {
+          type: "CallExpression",
+          callee: { type: "Identifier", name: "a" },
+          arguments: [
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [{ type: "Literal", value: 1 }],
+              },
+            },
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [{ type: "Literal", value: 2 }],
+              },
+            },
+            { type: "Literal", value: 3 },
+          ],
+        },
+        [ops.apply, "A", [ops.flat, [ops.array, 1], [ops.array, 2], [ops.array, 3]]],
+      );
+    });
   });
 
   describe("MemberExpression", () => {

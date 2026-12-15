@@ -1106,7 +1106,10 @@ function peg$parse(input, options) {
   function peg$parseArgumentListItem() {
     let s0;
 
-    s0 = peg$parseConditionalExpression();
+    s0 = peg$parseSpreadElement();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseConditionalExpression();
+    }
 
     return s0;
   }
@@ -1115,13 +1118,13 @@ function peg$parse(input, options) {
     let s0, s1, s2;
 
     s0 = [];
-    s1 = peg$parseConditionalExpression();
+    s1 = peg$parseArgumentListItem();
     while (s1 !== peg$FAILED) {
       s0.push(s1);
       s1 = peg$currPos;
       s2 = peg$parseseparator();
       if (s2 !== peg$FAILED) {
-        s2 = peg$parseConditionalExpression();
+        s2 = peg$parseArgumentListItem();
         if (s2 === peg$FAILED) {
           peg$currPos = s1;
           s1 = peg$FAILED;

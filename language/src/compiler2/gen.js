@@ -31,15 +31,7 @@ export default function gen(node, context = {}) {
 const generators = {
   ArrayExpression(node, context) {
     const { elements } = node;
-
-    const hasSpread = elements.some((el) => el.type === "SpreadElement");
-    if (hasSpread) {
-      return generateArrayWithSpreads(elements, context);
-    }
-
-    // Simple array
-    const elementCodes = elements.map((element) => gen(element, context));
-    return [ops.array, ...elementCodes];
+    return generateWithSpreads(elements, context);
   },
 
   ArrowFunctionExpression(node, context) {
@@ -99,16 +91,35 @@ const generators = {
   CallExpression(node, context) {
     const { callee, arguments: args, optional } = node;
     const calleeCode = gen(callee, context);
-    const argsCode = args.map((arg) => gen(arg, context));
+
+    // Check if any arguments are spread elements
+    const hasSpread = args.some((arg) => arg.type === "SpreadElement");
+
+    if (!hasSpread) {
+      // No spreads: simple call
+      const argsCode = args.map((arg) => gen(arg, context));
+
+      if (optional) {
+        // Wrap optional calls so they only complete if callee exists
+        return generateOptionalWrapper(calleeCode, (paramCode) => {
+          return [paramCode, ...argsCode];
+        });
+      }
+
+      return [calleeCode, ...argsCode];
+    }
+
+    // With spreads: use ops.apply with flattened arguments
+    const flattenedArgs = generateWithSpreads(args, context);
 
     if (optional) {
-      // Wrap optional calls so they only complete if callee exists
+      // Wrap optional calls
       return generateOptionalWrapper(calleeCode, (paramCode) => {
-        return [paramCode, ...argsCode];
+        return [ops.apply, paramCode, flattenedArgs];
       });
     }
 
-    return [calleeCode, ...argsCode];
+    return [ops.apply, calleeCode, flattenedArgs];
   },
 
   // This is just a wrapper for ESTree compliance
@@ -273,33 +284,6 @@ function generateAccessChain(baseCode, chain, context) {
   }
 }
 
-function generateArrayWithSpreads(elements, context) {
-  const groups = [];
-  let currentGroup = [];
-
-  for (const element of elements) {
-    if (element.type === "SpreadElement") {
-      // End current group if any
-      if (currentGroup.length > 0) {
-        groups.push([ops.array, ...currentGroup]);
-        currentGroup = [];
-      }
-      // Add the spread argument as-is
-      groups.push(gen(element.argument, context));
-    } else {
-      // Add to current group
-      currentGroup.push(gen(element, context));
-    }
-  }
-
-  // End final group if any
-  if (currentGroup.length > 0) {
-    groups.push([ops.array, ...currentGroup]);
-  }
-
-  return [ops.flat, ...groups];
-}
-
 /**
  * Generate an ops.optional call for an optional property access and remaining
  * accesses.
@@ -361,6 +345,51 @@ function generateOptionalWrapper(baseCode, bodyCodeFn) {
   const lambdaCode = [ops.lambda, 1, bindingCode, bodyCode];
 
   return [ops.optional, baseCode, lambdaCode];
+}
+
+/**
+ * Handle a list of elements that may include spreads.
+ * Groups consecutive non-spread elements and returns [ops.flat, ...groups]
+ * or just [ops.array, ...elements] if no spreads.
+ *
+ * @param {any[]} elements - Array of elements/arguments (may include SpreadElement nodes)
+ * @param {any} context - Code generation context
+ * @returns {any} Generated code for the flattened/grouped elements
+ */
+function generateWithSpreads(elements, context) {
+  // Group consecutive non-spread elements and collect spread arguments
+  const groups = [];
+  let currentGroup = [ops.array];
+  let hasSpread = false;
+
+  for (const element of elements) {
+    if (element.type === "SpreadElement") {
+      hasSpread = true;
+      // End current group if any
+      if (currentGroup.length > 1) {
+        groups.push(currentGroup);
+        currentGroup = [ops.array];
+      }
+      // Add the spread argument as-is
+      groups.push(gen(element.argument, context));
+    } else {
+      // Add to current group
+      currentGroup.push(gen(element, context));
+    }
+  }
+
+  // End final group if any
+  if (currentGroup.length > 1 || groups.length === 0) {
+    groups.push(currentGroup);
+  }
+
+  // If no spreads, return the single group directly
+  if (!hasSpread) {
+    return groups[0];
+  }
+
+  // Any spreads present: use ops.flat to combine them
+  return [ops.flat, ...groups];
 }
 
 /**

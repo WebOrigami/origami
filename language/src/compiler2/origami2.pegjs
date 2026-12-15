@@ -78,7 +78,8 @@ AdditiveOperator
 
 // Individual argument in a function call
 ArgumentListItem
-  = ConditionalExpression
+  = SpreadElement
+  / ConditionalExpression
 
 // Comma-separated list of arguments (without parentheses)
 ArgumentList

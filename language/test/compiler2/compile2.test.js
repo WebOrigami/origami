@@ -300,6 +300,13 @@ describe("compile2", () => {
     "shorthand with member access": "(s => s.length)('test')",
   });
 
+  assertJsEquivalence("function call spreads", {
+    "spread array literal": "((arr) => arr.length)(...[1, 2, 3])",
+    "spread with preceding argument": "((a, b) => a + b)(1, ...[2])",
+    "spread with following argument": "((a, b) => a + b)(...[1], 2)",
+    "multiple spreads": "((a, b, c) => a + b + c)(...[1], ...[2], 3)",
+  });
+
   assertJsEquivalence("new expressions", {
     "new Object": "new Object() instanceof Object",
     "new Array": "new Array() instanceof Array",
