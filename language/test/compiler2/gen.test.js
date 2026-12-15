@@ -167,6 +167,75 @@ describe("code generator", () => {
         [ops.array, 1, [ops.addition, 2, 3], 4],
       );
     });
+
+    test("[...[1, 2]]", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [
+                  { type: "Literal", value: 1 },
+                  { type: "Literal", value: 2 },
+                ],
+              },
+            },
+          ],
+        },
+        [ops.flat, [ops.array, 1, 2]],
+      );
+    });
+
+    test("[1, ...[2, 3]]", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            { type: "Literal", value: 1 },
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [
+                  { type: "Literal", value: 2 },
+                  { type: "Literal", value: 3 },
+                ],
+              },
+            },
+          ],
+        },
+        [ops.flat, [ops.array, 1], [ops.array, 2, 3]],
+      );
+    });
+
+    test("[...[1], 2, ...[3]]", () => {
+      assertGen(
+        {
+          type: "ArrayExpression",
+          elements: [
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [{ type: "Literal", value: 1 }],
+              },
+            },
+            { type: "Literal", value: 2 },
+            {
+              type: "SpreadElement",
+              argument: {
+                type: "ArrayExpression",
+                elements: [{ type: "Literal", value: 3 }],
+              },
+            },
+          ],
+        },
+        [ops.flat, [ops.array, 1], [ops.array, 2], [ops.array, 3]],
+      );
+    });
   });
 
   describe("ObjectExpression", () => {

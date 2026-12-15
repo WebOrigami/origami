@@ -265,6 +265,22 @@ describe("compile2", () => {
     });
   });
 
+  assertJsEquivalence("array spreads", {
+    "spread array literal": "[...[1, 2]]",
+    "spread with preceding element": "[0, ...[1, 2]]",
+    "spread with following element": "[...[1, 2], 3]",
+    "multiple spreads": "[...[1], ...[2], 3]",
+  });
+
+  describe("array spreads with identifiers", () => {
+    test("spread with identifier", async () => {
+      return assertCompile(
+        { text: "[...arr, 4]", globals: { arr: [1, 2, 3] } },
+        [1, 2, 3, 4],
+      );
+    });
+  });
+
   assertJsEquivalence("arrow functions", {
     "no parameters": "(() => 42)()",
     "no parameters with expression": "(() => 1 + 2)()",

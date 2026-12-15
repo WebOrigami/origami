@@ -31,6 +31,13 @@ export default function gen(node, context = {}) {
 const generators = {
   ArrayExpression(node, context) {
     const { elements } = node;
+
+    const hasSpread = elements.some((el) => el.type === "SpreadElement");
+    if (hasSpread) {
+      return generateArrayWithSpreads(elements, context);
+    }
+
+    // Simple array
     const elementCodes = elements.map((element) => gen(element, context));
     return [ops.array, ...elementCodes];
   },
@@ -143,7 +150,15 @@ const generators = {
     if (!(name in globals)) {
       throw new ReferenceError(`${name} is not defined`);
     }
-    return globals[name];
+    // For globals, we could return the value directly (compile-time resolution)
+    // However, if the value is an array or complex object that might be used
+    // in a context where it would be executed as code, we need to wrap it
+    // to prevent that. We only wrap arrays and objects.
+    const value = globals[name];
+    if (Array.isArray(value) || (typeof value === "object" && value !== null)) {
+      return [ops.literal, value];
+    }
+    return value;
   },
 
   Literal(node, context) {
@@ -256,6 +271,33 @@ function generateAccessChain(baseCode, chain, context) {
     const newBaseCode = [ops.property, baseCode, keyCode];
     return generateAccessChain(newBaseCode, chain, context);
   }
+}
+
+function generateArrayWithSpreads(elements, context) {
+  const groups = [];
+  let currentGroup = [];
+
+  for (const element of elements) {
+    if (element.type === "SpreadElement") {
+      // End current group if any
+      if (currentGroup.length > 0) {
+        groups.push([ops.array, ...currentGroup]);
+        currentGroup = [];
+      }
+      // Add the spread argument as-is
+      groups.push(gen(element.argument, context));
+    } else {
+      // Add to current group
+      currentGroup.push(gen(element, context));
+    }
+  }
+
+  // End final group if any
+  if (currentGroup.length > 0) {
+    groups.push([ops.array, ...currentGroup]);
+  }
+
+  return [ops.flat, ...groups];
 }
 
 /**

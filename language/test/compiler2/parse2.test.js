@@ -764,6 +764,82 @@ describe("parse2", () => {
     });
   });
 
+  describe("ArrayLiteral", () => {
+    test("empty array", () => {
+      const ast = parseExpression("[]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.deepStrictEqual(ast.elements, []);
+    });
+
+    test("array with single element", () => {
+      const ast = parseExpression("[1]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 1);
+      assert.strictEqual(ast.elements[0].value, 1);
+    });
+
+    test("array with multiple elements", () => {
+      const ast = parseExpression("[1, 2, 3]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 3);
+      assert.strictEqual(ast.elements[0].value, 1);
+      assert.strictEqual(ast.elements[1].value, 2);
+      assert.strictEqual(ast.elements[2].value, 3);
+    });
+  });
+
+  describe("ArraySpread", () => {
+    test("single spread element", () => {
+      const ast = parseExpression("[...[1, 2]]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 1);
+      assert.strictEqual(ast.elements[0].type, "SpreadElement");
+      assert.strictEqual(ast.elements[0].argument.type, "ArrayExpression");
+    });
+
+    test("spread with preceding element", () => {
+      const ast = parseExpression("[1, ...[2, 3]]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 2);
+      assert.strictEqual(ast.elements[0].type, "Literal");
+      assert.strictEqual(ast.elements[0].value, 1);
+      assert.strictEqual(ast.elements[1].type, "SpreadElement");
+    });
+
+    test("spread with following element", () => {
+      const ast = parseExpression("[...[1, 2], 3]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 2);
+      assert.strictEqual(ast.elements[0].type, "SpreadElement");
+      assert.strictEqual(ast.elements[1].type, "Literal");
+      assert.strictEqual(ast.elements[1].value, 3);
+    });
+
+    test("multiple spreads", () => {
+      const ast = parseExpression("[...[1], ...[2], 3]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements.length, 3);
+      assert.strictEqual(ast.elements[0].type, "SpreadElement");
+      assert.strictEqual(ast.elements[1].type, "SpreadElement");
+      assert.strictEqual(ast.elements[2].type, "Literal");
+    });
+
+    test("spread with identifier argument", () => {
+      const ast = parseExpression("[...arr]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements[0].type, "SpreadElement");
+      assert.strictEqual(ast.elements[0].argument.type, "Identifier");
+      assert.strictEqual(ast.elements[0].argument.name, "arr");
+    });
+
+    test("spread with function call", () => {
+      const ast = parseExpression("[...foo()]");
+      assert.strictEqual(ast.type, "ArrayExpression");
+      assert.strictEqual(ast.elements[0].type, "SpreadElement");
+      assert.strictEqual(ast.elements[0].argument.type, "CallExpression");
+    });
+  });
+
   describe("ObjectLiteral", () => {
     test("empty object", () => {
       const ast = parseExpression("{}");

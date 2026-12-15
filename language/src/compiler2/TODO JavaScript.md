@@ -24,9 +24,7 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Array & Object Literals
 
-- Shorthand properties: `{a, b}` (when `a` and `b` are variables)
-- Spread in arrays: `[...arr]`
-- Rest in objects: `{...obj}`
+- Rest in objects: `{...obj}` [need to wait for Origami inherited references]
 
 ## Arrow Functions
 

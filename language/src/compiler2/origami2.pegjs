@@ -88,9 +88,10 @@ ArgumentList
 Arguments
   = "(" __ @ArgumentList __ ")"
 
-// Individual array element or hole (undefined for sparse arrays)
 ArrayElement
-  = ConditionalExpression
+  = SpreadElement
+  / ConditionalExpression
+  // Hole in a sparse array
   / &"," {
       return { type: "Literal", value: undefined };
     }
@@ -772,6 +773,11 @@ ShiftOperator
 SingleQuoteStringChar
   = EscapedChar
   / !("'" / "\n" / "\r") @.
+
+SpreadElement
+  = "..." __ argument:ConditionalExpression {
+      return { type: "SpreadElement", argument };
+    }
 
 // Single-quoted or double-quoted string
 StringLiteral
