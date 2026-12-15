@@ -481,8 +481,8 @@ MemberAccess
       };
     }
 
-// A single member access or tagged template operation
-// Used in the tail of both MemberExpression and CallExpression
+// A single member access or tagged template operation in the tail of a
+// MemberExpression and CallExpression
 MemberAccessOrTemplate
   = __ "[" __ property:Expression __ "]" {
       return { type: "MemberExpression", property, computed: true };
