@@ -655,6 +655,7 @@ OptionalExpression
 // Base building blocks that cannot be decomposed further.
 PrimaryExpression
   = Literal
+  / TemplateLiteral
   / IdentifierName
   / ArrayLiteral
   / ObjectLiteral
@@ -793,6 +794,56 @@ StringLiteral
 // Required whitespace (one or more spaces, comments, or newlines)
 space
   = (whitespaceChar / comment)+
+
+// Character in a template literal (not $ or `)
+TemplateChar
+  = !("`" / "$" "{") @.
+  / $("$") !"{"
+  / $("\\" char:. )
+
+// Template literal: `foo ${expr} bar`
+TemplateLiteral
+  = "`" parts:TemplateLiteralPart* "`" {
+      const quasis = [];
+      const expressions = [];
+
+      const empty = { type: "TemplateElement", value: { raw: "", cooked: "" } };
+     
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (typeof part === "object" && part.type === "TemplateElement") {
+          quasis.push(part);
+        } else {
+          if (i === 0) {
+            quasis.push(empty); // Empty initial quasi before first expression
+          }
+          expressions.push(part);
+          if (i === parts.length - 1) {
+            quasis.push(empty); // Empty final quasi after last expression
+          }
+        }
+      }
+
+      if (quasis.length === 0) {
+        quasis.push(empty); // Ensure at least one quasi exists
+      }
+
+      // Mark last quasi as tail
+      quasis.at(-1).tail = true;
+
+      return { type: "TemplateLiteral", quasis, expressions };
+    }
+
+// A ${...} expression or raw text
+TemplateLiteralPart
+  = "${" __ @Expression __ "}"
+  / $TemplateChar+ {
+    return {
+      type: "TemplateElement",
+      value: { raw: text(), cooked: text() },
+      tail: false
+    }
+  }
 
 TrueToken
   = "true" !([a-zA-Z0-9_$])

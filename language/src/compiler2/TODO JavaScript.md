@@ -16,14 +16,12 @@ This document lists standard JavaScript features present in the original `origam
 
 ### String Literals
 
-- Template literals/backticks: `` `...` ``
-
-## Array & Object Literals
-
-- Rest in objects: `{...obj}`
+- Simple template literals with backticks
+- Tagged template literals
 
 ## Arrow Functions
 
+- arrow function on its own already works? Spec has ArrowFunction in AssignmentExpression
 - Default parameters: `(x = 1) => expr`
 - Rest parameters
 

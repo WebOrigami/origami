@@ -610,6 +610,77 @@ describe("parse2", () => {
     });
   });
 
+  describe("TemplateLiteral", () => {
+    test("empty template", () => {
+      const ast = parseExpression("``");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 1);
+      assert.strictEqual(ast.quasis[0].value.raw, "");
+      assert.deepStrictEqual(ast.expressions, []);
+    });
+
+    test("simple template without expressions", () => {
+      const ast = parseExpression("`hello`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 1);
+      assert.strictEqual(ast.quasis[0].value.raw, "hello");
+      assert.deepStrictEqual(ast.expressions, []);
+    });
+
+    test("template with single expression", () => {
+      const ast = parseExpression("`hello ${name}`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 2);
+      assert.strictEqual(ast.quasis[0].value.raw, "hello ");
+      assert.strictEqual(ast.quasis[1].value.raw, "");
+      assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].type, "Identifier");
+      assert.strictEqual(ast.expressions[0].name, "name");
+    });
+
+    test("template with expression before and after", () => {
+      const ast = parseExpression("`foo ${x} bar`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 2);
+      assert.strictEqual(ast.quasis[0].value.raw, "foo ");
+      assert.strictEqual(ast.quasis[0].tail, false);
+      assert.strictEqual(ast.quasis[1].value.raw, " bar");
+      assert.strictEqual(ast.quasis[1].tail, true);
+      assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].name, "x");
+    });
+
+    test("template with multiple expressions", () => {
+      const ast = parseExpression("`a ${x} b ${y} c`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 3);
+      assert.strictEqual(ast.quasis[0].value.raw, "a ");
+      assert.strictEqual(ast.quasis[1].value.raw, " b ");
+      assert.strictEqual(ast.quasis[2].value.raw, " c");
+      assert.strictEqual(ast.expressions.length, 2);
+      assert.strictEqual(ast.expressions[0].name, "x");
+      assert.strictEqual(ast.expressions[1].name, "y");
+    });
+
+    test("template with expression at start", () => {
+      const ast = parseExpression("`${x} world`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasis.length, 2);
+      assert.strictEqual(ast.quasis[0].value.raw, "");
+      assert.strictEqual(ast.quasis[1].value.raw, " world");
+      assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].name, "x");
+    });
+
+    test("template with complex expression", () => {
+      const ast = parseExpression("`result: ${a + b}`");
+      assert.strictEqual(ast.type, "TemplateLiteral");
+      assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].type, "BinaryExpression");
+      assert.strictEqual(ast.expressions[0].operator, "+");
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });
