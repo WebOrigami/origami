@@ -681,6 +681,55 @@ describe("parse2", () => {
     });
   });
 
+  describe("TaggedTemplateLiteral", () => {
+    test("simple tagged template", () => {
+      const ast = parseExpression("tag`hello`");
+      assert.strictEqual(ast.type, "TaggedTemplateExpression");
+      assert.strictEqual(ast.tag.type, "Identifier");
+      assert.strictEqual(ast.tag.name, "tag");
+      assert.strictEqual(ast.quasi.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasi.quasis.length, 1);
+      assert.strictEqual(ast.quasi.quasis[0].value.raw, "hello");
+    });
+
+    test("tagged template with expression", () => {
+      const ast = parseExpression("tag`hello ${x}`");
+      assert.strictEqual(ast.type, "TaggedTemplateExpression");
+      assert.strictEqual(ast.tag.type, "Identifier");
+      assert.strictEqual(ast.tag.name, "tag");
+      assert.strictEqual(ast.quasi.type, "TemplateLiteral");
+      assert.strictEqual(ast.quasi.quasis.length, 2);
+      assert.strictEqual(ast.quasi.expressions.length, 1);
+      assert.strictEqual(ast.quasi.expressions[0].name, "x");
+    });
+
+    test("tagged template with member expression tag", () => {
+      const ast = parseExpression("obj.tag`template`");
+      assert.strictEqual(ast.type, "TaggedTemplateExpression");
+      assert.strictEqual(ast.tag.type, "MemberExpression");
+      assert.strictEqual(ast.tag.object.name, "obj");
+      assert.strictEqual(ast.tag.property.name, "tag");
+      assert.strictEqual(ast.quasi.type, "TemplateLiteral");
+    });
+
+    test("tagged template with multiple expressions", () => {
+      const ast = parseExpression("tag`a ${1} b ${2} c`");
+      assert.strictEqual(ast.type, "TaggedTemplateExpression");
+      assert.strictEqual(ast.quasi.quasis.length, 3);
+      assert.strictEqual(ast.quasi.expressions.length, 2);
+      assert.strictEqual(ast.quasi.expressions[0].value, 1);
+      assert.strictEqual(ast.quasi.expressions[1].value, 2);
+    });
+
+    test("tagged template with call expression tag", () => {
+      const ast = parseExpression("getTag()`template`");
+      assert.strictEqual(ast.type, "TaggedTemplateExpression");
+      assert.strictEqual(ast.tag.type, "CallExpression");
+      assert.strictEqual(ast.tag.callee.name, "getTag");
+      assert.strictEqual(ast.quasi.type, "TemplateLiteral");
+    });
+  });
+
   describe("NumericLiteral", () => {
     test("single digit", () => {
       assertAst("5", { type: "Literal", value: 5, raw: "5" });

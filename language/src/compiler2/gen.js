@@ -255,15 +255,21 @@ const generators = {
     return [ops.comma, ...codes];
   },
 
+  TaggedTemplateExpression(node, context) {
+    // Generate a standard template literal with [ops.templateText, ...]
+    const templateCode = gen(node.quasi, context);
+
+    // Overwrite the standard ops.templateText with the custom tag
+    templateCode[0] = gen(node.tag, context);
+
+    return templateCode;
+  },
+
   TemplateLiteral(node, context) {
     const { quasis, expressions } = node;
     const quasisCodes = quasis.map((quasi) => quasi.value.raw);
     const expressionsCodes = expressions.map((expr) => gen(expr, context));
-    return [
-      ops.templateText,
-      [ops.literal, quasisCodes],
-      ...expressionsCodes,
-    ];
+    return [ops.templateText, [ops.literal, quasisCodes], ...expressionsCodes];
   },
 
   UnaryExpression(node, context) {

@@ -168,6 +168,86 @@ describe("code generator", () => {
     });
   });
 
+  describe("TaggedTemplateExpression", () => {
+    test("simple tagged template", () => {
+      assertGen(
+        {
+          type: "TaggedTemplateExpression",
+          tag: { type: "Identifier", name: "a" },
+          quasi: {
+            type: "TemplateLiteral",
+            quasis: [{ type: "TemplateElement", value: { raw: "hello", cooked: "hello" }, tail: true }],
+            expressions: [],
+          },
+        },
+        ["A", [ops.literal, ["hello"]]],
+      );
+    });
+
+    test("tagged template with expression", () => {
+      assertGen(
+        {
+          type: "TaggedTemplateExpression",
+          tag: { type: "Identifier", name: "a" },
+          quasi: {
+            type: "TemplateLiteral",
+            quasis: [
+              { type: "TemplateElement", value: { raw: "hello ", cooked: "hello " }, tail: false },
+              { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+            ],
+            expressions: [{ type: "Literal", value: 42 }],
+          },
+        },
+        ["A", [ops.literal, ["hello ", ""]], 42],
+      );
+    });
+
+    test("tagged template with member expression tag", () => {
+      assertGen(
+        {
+          type: "TaggedTemplateExpression",
+          tag: {
+            type: "MemberExpression",
+            object: { type: "Identifier", name: "message" },
+            property: { type: "Identifier", name: "tag" },
+            computed: false,
+          },
+          quasi: {
+            type: "TemplateLiteral",
+            quasis: [{ type: "TemplateElement", value: { raw: "hi", cooked: "hi" }, tail: true }],
+            expressions: [],
+          },
+        },
+        [
+          [ops.property, "Hello", "tag"],
+          [ops.literal, ["hi"]],
+        ],
+      );
+    });
+
+    test("tagged template with call expression tag", () => {
+      assertGen(
+        {
+          type: "TaggedTemplateExpression",
+          tag: {
+            type: "CallExpression",
+            callee: { type: "Identifier", name: "a" },
+            arguments: [],
+          },
+          quasi: {
+            type: "TemplateLiteral",
+            quasis: [{ type: "TemplateElement", value: { raw: "text", cooked: "text" }, tail: true }],
+            expressions: [],
+          },
+        },
+        [
+          ["A"],
+          [ops.literal, ["text"]],
+        ],
+      );
+    });
+  });
+
   describe("Identifier", () => {
     test("a", () => {
       assertGen({ type: "Identifier", name: "a" }, "A");

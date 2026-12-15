@@ -12,12 +12,6 @@ This document lists standard JavaScript features present in the original `origam
 
 - Origami treats the `await` keyword as optional: `await <expr>` is equivalent to `<expr>`.
 
-## Literals
-
-### String Literals
-
-- Tagged template literals
-
 ## Arrow Functions
 
 - arrow function on its own already works? Spec has ArrowFunction in AssignmentExpression

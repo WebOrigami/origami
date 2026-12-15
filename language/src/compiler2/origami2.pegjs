@@ -206,12 +206,17 @@ CallExpression
       / __ "." __ property:IdentifierName {
           return { type: "MemberExpression", property, computed: false };
         }
+      / template:TemplateLiteral {
+          return { type: "TaggedTemplateExpression", quasi: template };
+        }
     )*
     {
       let result = head;
       for (const element of tail) {
         if (element.type === "CallExpression") {
           element.callee = result;
+        } else if (element.type === "TaggedTemplateExpression") {
+          element.tag = result;
         } else {
           element.object = result;
         }
@@ -501,11 +506,18 @@ MemberExpression
       / __ "." __ property:IdentifierName {
           return { type: "MemberExpression", property, computed: false };
         }
+      / template:TemplateLiteral {
+          return { type: "TaggedTemplateExpression", quasi: template };
+        }
     )*
     {
       let result = head;
       for (const element of tail) {
-        element.object = result;
+        if (element.type === "TaggedTemplateExpression") {
+          element.tag = result;
+        } else {
+          element.object = result;
+        }
         result = element;
       }
       return wrapInChainExpression(result);

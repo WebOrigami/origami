@@ -368,6 +368,31 @@ describe("compile2", () => {
     "template with identifier": "({ text: `value is ${42}` }.text)",
   });
 
+  // TODO once Origami tagged template literals accept a standard { raw: strings }
+  // object.
+  // assertJsEquivalence("tagged template literals", {
+  //   "simple tagged template with String.raw": "String.raw`hello`",
+  //   "String.raw with single expression": "String.raw`hello ${42}`",
+  //   "String.raw with multiple expressions": "String.raw`a ${1} b ${2} c`",
+  //   "String.raw with backslash": "String.raw`line1\\nline2`",
+  // });
+
+  describe("tagged template literals", () => {
+    test("tagged template with substitutions using hack tag", async () => {
+      // The old Origami compiler passed strings array directly to tag
+      // functions. This hack function converts it to the standard { raw:
+      // strings } object format and then calls String.raw, allowing us to test
+      // tagged template code generation.
+      const hack = (strings, ...values) =>
+        String.raw({ raw: strings }, ...values);
+
+      await assertCompile(
+        { text: "hack`a ${1} b ${2} c`", globals: { hack } },
+        "a 1 b 2 c",
+      );
+    });
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
