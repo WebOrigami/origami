@@ -235,6 +235,7 @@ describe("compile2", () => {
     "empty array": "[]",
     "array with single element": "[42]",
     "array with multiple elements": "[1, 2, 3]",
+    "array with trailing comma": "[1, 2, 3,]",
     "array with mixed types": "[1, 'hello', true, null]",
     "array with expressions": "[1 + 2, 3 * 4]",
     "nested arrays": "[[1, 2], [3, 4]]",
@@ -295,6 +296,27 @@ describe("compile2", () => {
     "instanceof with constructor": "new Date() instanceof Date === true",
     "in operator": "'length' in [] === true",
     "in operator false": "'foo' in ['bar'] === false",
+  });
+
+  assertJsEquivalence("object literals", {
+    "empty object": "({})",
+    "single property": "({ a: 42 })",
+    "multiple properties": "({ a: 1, b: 2, c: 3 })",
+    "mixed value types": '({ x: "hello", y: 42, z: true, w: null })',
+    "expression values": "({ a: 1 + 2, b: 3 * 4 })",
+    "nested objects": "({ a: { x: 1, y: 2 }, b: { x: 3, y: 4 } })",
+    "string keys": '({ "foo": 1, "bar": 2 })',
+    "numeric keys": "({ 1: 'one', 2: 'two' })",
+    "trailing comma": "({ a: 1, b: 2, })",
+  });
+
+  describe("object literals with identifiers", () => {
+    test("object with identifier values", async () => {
+      return assertCompile(
+        { text: "{ a: x, b: y, c: z }", globals: { x: 10, y: 20, z: 30 } },
+        { a: 10, b: 20, c: 30 },
+      );
+    });
   });
 
   describe("compilation errors", () => {

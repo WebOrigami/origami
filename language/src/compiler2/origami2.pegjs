@@ -82,7 +82,7 @@ ArgumentListItem
 
 // Comma-separated list of arguments (without parentheses)
 ArgumentList
-  = ArgumentListItem|0.., (__ "," __)|
+  = ArgumentListItem|0.., separator|
 
 // Arguments to a function call: parentheses and comma-separated argument list
 Arguments
@@ -122,7 +122,7 @@ ArrowFunctionExpression
   / ConditionalExpression
 
 ArrowParameterList
-  = IdentifierName|0.., (__ "," __)|
+  = IdentifierName|0.., separator|
 
 BigIntLiteralSuffix
   = [nN]
@@ -293,7 +293,7 @@ DoubleQuoteStringChar
 
 // Comma-separated list of array elements (may include holes for sparse arrays)
 ElementList
-  = ArrayElement|0.., (__ "," __)|
+  = @ArrayElement|0.., separator| separator?
 
 // Binary == === != !== (left-associative)
 EqualityExpression
@@ -524,6 +524,15 @@ MultiplicativeOperator
   / "/"
   / "%"
 
+// This just handles `new` expressions without parentheses, e.g., `new Date`.
+// The most common case for `new` is with parentheses after the constructor,
+// `new Date()`, which is handled separately by MemberExpression.
+NewExpression
+  = MemberExpression
+  / NewToken __ callee:NewExpression {
+      return { type: "NewExpression", callee, arguments: [] };
+    }
+
 NewToken
   = "new" !([a-zA-Z0-9_$])
 
@@ -584,6 +593,11 @@ NumericLiteral
 NumericLiteralSeparator
   = "_"
 
+ObjectLiteral
+  = "{" __ properties:PropertyNameAndValueList __ "}" {
+      return { type: "ObjectExpression", properties };
+    }
+
 OctalDigit
   = [0-7]
 
@@ -591,15 +605,6 @@ OctalDigit
 OctalIntegerLiteral
   = prefix:$("0" [oO]) digits:$(OctalDigit / NumericLiteralSeparator)+ {
       return { base: 8, digits: stripSeparators(digits), prefix };
-    }
-
-// This just handles `new` expressions without parentheses, e.g., `new Date`.
-// The most common case for `new` is with parentheses after the constructor,
-// `new Date()`, which is handled separately by MemberExpression.
-NewExpression
-  = MemberExpression
-  / NewToken __ callee:NewExpression {
-      return { type: "NewExpression", callee, arguments: [] };
     }
 
 // Optional and regular member access
@@ -645,7 +650,21 @@ PrimaryExpression
   = Literal
   / IdentifierName
   / ArrayLiteral
+  / ObjectLiteral
   / "(" __ @Expression __ ")"
+
+Property
+  = key:PropertyName __ ":" __ value:ConditionalExpression {
+      return { type: "Property", key, value, kind: "init" };
+    }
+
+PropertyName
+  = Identifier
+  / StringLiteral
+  / NumericLiteral
+
+PropertyNameAndValueList
+  = @Property|0.., separator| separator?
 
 // Regular expression flags: combination of g, i, m, s, u, y
 RegExpFlags
@@ -710,6 +729,9 @@ ReservedWord
   / TypeofToken
   / UndefinedToken
   / VoidToken
+
+separator
+  = __ "," __
 
 // Binary <<, >>, >>> (left-associative)
 ShiftExpression

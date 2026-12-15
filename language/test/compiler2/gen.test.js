@@ -169,6 +169,103 @@ describe("code generator", () => {
     });
   });
 
+  describe("ObjectExpression", () => {
+    test("{}", () => {
+      assertGen({ type: "ObjectExpression", properties: [] }, [ops.object, null]);
+    });
+
+    test('{ a: 42 }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: { type: "Literal", value: 42 },
+            },
+          ],
+        },
+        [ops.object, null, ["a", 42]],
+      );
+    });
+
+    test('{ a: 1, b: 2 }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: { type: "Literal", value: 1 },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: "b",
+              value: { type: "Literal", value: 2 },
+            },
+          ],
+        },
+        [ops.object, null, ["a", 1], ["b", 2]],
+      );
+    });
+
+    test('{ x: "hello", y: 42, z: true }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "x",
+              value: { type: "Literal", value: "hello" },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: "y",
+              value: { type: "Literal", value: 42 },
+            },
+            {
+              type: "Property",
+              kind: "init",
+              key: "z",
+              value: { type: "Literal", value: true },
+            },
+          ],
+        },
+        [ops.object, null, ["x", "hello"], ["y", 42], ["z", true]],
+      );
+    });
+
+    test('{ a: 1 + 2 }', () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "init",
+              key: "a",
+              value: {
+                type: "BinaryExpression",
+                operator: "+",
+                left: { type: "Literal", value: 1 },
+                right: { type: "Literal", value: 2 },
+              },
+            },
+          ],
+        },
+        [ops.object, null, ["a", [ops.addition, 1, 2]]],
+      );
+    });
+  });
+
   describe("CallExpression", () => {
     test("a()", () => {
       assertGen(

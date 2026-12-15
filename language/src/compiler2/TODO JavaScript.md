@@ -20,7 +20,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Function Calls
 
-- Optional function calls: `func?.(args)`
 - Argument spreads: `fn(...a, b, ...c)`
 
 ## Array & Object Literals

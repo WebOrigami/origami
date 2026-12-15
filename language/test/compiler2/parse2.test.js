@@ -764,6 +764,70 @@ describe("parse2", () => {
     });
   });
 
+  describe("ObjectLiteral", () => {
+    test("empty object", () => {
+      const ast = parseExpression("{}");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.deepStrictEqual(ast.properties, []);
+    });
+
+    test("object with single property", () => {
+      const ast = parseExpression("{ a: 1 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 1);
+      assert.strictEqual(ast.properties[0].type, "Property");
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[0].value.value, 1);
+      assert.strictEqual(ast.properties[0].kind, "init");
+    });
+
+    test("object with multiple properties", () => {
+      const ast = parseExpression("{ a: 1, b: 2 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[0].value.value, 1);
+      assert.strictEqual(ast.properties[1].key, "b");
+      assert.strictEqual(ast.properties[1].value.value, 2);
+    });
+
+    test("object with string keys", () => {
+      const ast = parseExpression('{ "foo": 1, "bar": 2 }');
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].key.value, "foo");
+      assert.strictEqual(ast.properties[1].key.value, "bar");
+    });
+
+    test("object with numeric keys", () => {
+      const ast = parseExpression("{ 1: 'one', 2: 'two' }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+      assert.strictEqual(ast.properties[0].key.value, 1);
+      assert.strictEqual(ast.properties[1].key.value, 2);
+    });
+
+    test("object with trailing comma", () => {
+      const ast = parseExpression("{ a: 1, b: 2, }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 2);
+    });
+
+    test("object with expression values", () => {
+      const ast = parseExpression("{ a: 1 + 2 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties[0].value.type, "BinaryExpression");
+      assert.strictEqual(ast.properties[0].value.operator, "+");
+    });
+
+    test("nested objects", () => {
+      const ast = parseExpression("{ a: { x: 1 } }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties[0].value.type, "ObjectExpression");
+      assert.strictEqual(ast.properties[0].value.properties.length, 1);
+    });
+  });
+
   describe("MultiplicativeExpression", () => {
     test("multiplication", () => {
       assertAst("2 * 3", {
