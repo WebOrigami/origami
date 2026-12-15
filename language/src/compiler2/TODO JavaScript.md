@@ -16,7 +16,6 @@ This document lists standard JavaScript features present in the original `origam
 
 ### String Literals
 
-- Simple template literals with backticks
 - Tagged template literals
 
 ## Arrow Functions

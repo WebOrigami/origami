@@ -255,6 +255,17 @@ const generators = {
     return [ops.comma, ...codes];
   },
 
+  TemplateLiteral(node, context) {
+    const { quasis, expressions } = node;
+    const quasisCodes = quasis.map((quasi) => quasi.value.raw);
+    const expressionsCodes = expressions.map((expr) => gen(expr, context));
+    return [
+      ops.templateText,
+      [ops.literal, quasisCodes],
+      ...expressionsCodes,
+    ];
+  },
+
   UnaryExpression(node, context) {
     const { operator, argument } = node;
     const unaryOps = {

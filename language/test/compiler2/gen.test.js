@@ -77,6 +77,97 @@ describe("code generator", () => {
     });
   });
 
+  describe("TemplateLiteral", () => {
+    test("empty template", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [{ type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true }],
+          expressions: [],
+        },
+        [ops.templateText, [ops.literal, [""]]],
+      );
+    });
+
+    test("template without expressions", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [{ type: "TemplateElement", value: { raw: "hello", cooked: "hello" }, tail: true }],
+          expressions: [],
+        },
+        [ops.templateText, [ops.literal, ["hello"]]],
+      );
+    });
+
+    test("template with single expression", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [
+            { type: "TemplateElement", value: { raw: "hello ", cooked: "hello " }, tail: false },
+            { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+          ],
+          expressions: [{ type: "Literal", value: 42 }],
+        },
+        [ops.templateText, [ops.literal, ["hello ", ""]], 42],
+      );
+    });
+
+    test("template with multiple expressions", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [
+            { type: "TemplateElement", value: { raw: "a ", cooked: "a " }, tail: false },
+            { type: "TemplateElement", value: { raw: " b ", cooked: " b " }, tail: false },
+            { type: "TemplateElement", value: { raw: " c", cooked: " c" }, tail: true },
+          ],
+          expressions: [
+            { type: "Literal", value: 1 },
+            { type: "Literal", value: 2 },
+          ],
+        },
+        [ops.templateText, [ops.literal, ["a ", " b ", " c"]], 1, 2],
+      );
+    });
+
+    test("template with identifier expression", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [
+            { type: "TemplateElement", value: { raw: "foo ", cooked: "foo " }, tail: false },
+            { type: "TemplateElement", value: { raw: " bar", cooked: " bar" }, tail: true },
+          ],
+          expressions: [{ type: "Identifier", name: "a" }],
+        },
+        [ops.templateText, [ops.literal, ["foo ", " bar"]], "A"],
+      );
+    });
+
+    test("template with binary expression", () => {
+      assertGen(
+        {
+          type: "TemplateLiteral",
+          quasis: [
+            { type: "TemplateElement", value: { raw: "result: ", cooked: "result: " }, tail: false },
+            { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+          ],
+          expressions: [
+            {
+              type: "BinaryExpression",
+              operator: "+",
+              left: { type: "Literal", value: 1 },
+              right: { type: "Literal", value: 2 },
+            },
+          ],
+        },
+        [ops.templateText, [ops.literal, ["result: ", ""]], [ops.addition, 1, 2]],
+      );
+    });
+  });
+
   describe("Identifier", () => {
     test("a", () => {
       assertGen({ type: "Identifier", name: "a" }, "A");

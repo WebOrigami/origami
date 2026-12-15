@@ -357,6 +357,17 @@ describe("compile2", () => {
     "computed key with complex expression": "({ [1 + 2 * 3]: 'result' })",
   });
 
+  assertJsEquivalence("template literals", {
+    "empty template": "``",
+    "simple template": "`hello`",
+    "template with single expression": "`hello ${42}`",
+    "template with expression and text": "`result: ${1 + 2}`",
+    "template with multiple expressions": "`a ${1} b ${2} c`",
+    "template with expression at start": "`${5} world`",
+    "template with expression at end": "`hello ${10}`",
+    "template with identifier": "({ text: `value is ${42}` }.text)",
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
