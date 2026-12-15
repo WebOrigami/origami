@@ -30,8 +30,15 @@ export default function gen(node, context = {}) {
 
 const generators = {
   ArrayExpression(node, context) {
-    const { elements } = node;
-    return generateWithSpreads(elements, context);
+    const { codes, hasSpreads } = codesForListWithSpreads(
+      node.elements,
+      (elements, context) => {
+        const elementCodes = elements.map((element) => gen(element, context));
+        return [ops.array, ...elementCodes];
+      },
+      context,
+    );
+    return hasSpreads ? [ops.flat, ...codes] : codes[0];
   },
 
   ArrowFunctionExpression(node, context) {
@@ -92,34 +99,39 @@ const generators = {
     const { callee, arguments: args, optional } = node;
     const calleeCode = gen(callee, context);
 
-    // Check if any arguments are spread elements
-    const hasSpread = args.some((arg) => arg.type === "SpreadElement");
+    const { codes, hasSpreads } = codesForListWithSpreads(
+      args,
+      // We presume we'll need to wrap a group of arguments in an array
+      (elements, context) => [
+        ops.array,
+        ...elements.map((element) => gen(element, context)),
+      ],
+      context,
+    );
 
-    if (!hasSpread) {
-      // No spreads: simple call
-      const argsCode = args.map((arg) => gen(arg, context));
-
+    if (hasSpreads) {
+      if (optional) {
+        // Wrap optional calls
+        return generateOptionalWrapper(calleeCode, (paramCode) => {
+          return [ops.apply, paramCode, [ops.flat, ...codes]];
+        });
+      } else {
+        // Simple call with spreads
+        return [ops.apply, calleeCode, [ops.flat, ...codes]];
+      }
+    } else {
+      // No spreads, don't actually need the ops.array in the single group.
+      const [_, ...argsCode] = codes[0];
       if (optional) {
         // Wrap optional calls so they only complete if callee exists
         return generateOptionalWrapper(calleeCode, (paramCode) => {
           return [paramCode, ...argsCode];
         });
+      } else {
+        // Simple call
+        return [calleeCode, ...argsCode];
       }
-
-      return [calleeCode, ...argsCode];
     }
-
-    // With spreads: use ops.apply with flattened arguments
-    const flattenedArgs = generateWithSpreads(args, context);
-
-    if (optional) {
-      // Wrap optional calls
-      return generateOptionalWrapper(calleeCode, (paramCode) => {
-        return [ops.apply, paramCode, flattenedArgs];
-      });
-    }
-
-    return [ops.apply, calleeCode, flattenedArgs];
   },
 
   // This is just a wrapper for ESTree compliance
@@ -257,6 +269,49 @@ const generators = {
 };
 
 /**
+ * This helper supports three cases where an AST holds a list of elements, some
+ * of which might be a SpreadElement: arrays, objects, and function arguments.
+ *
+ * This function groups consecutive non-spread elements together using the
+ * provided groupCodeFn, which should return the code for those For
+ * SpreadElement nodes, it generates the code for their individual `argument`
+ * values.
+ *
+ * This returns an array of generated codes, plus a `hasSpreads` flag indicating
+ * whether any SpreadElement nodes were encountered.
+ *
+ * Example: if an array has [a, b, ...c, d], it will group [a, b] together, get
+ * the argument of the spread c, and finally group [d]. The code for the two
+ * groups and the spread will be generated and returned as `codes`, along with
+ * `hasSpreads` set to true because a spread was encountered.
+ */
+function codesForListWithSpreads(elements, groupCodeFn, context) {
+  const codes = [];
+  let currentGroup = [];
+  let hasSpreads = false;
+
+  for (const element of elements) {
+    if (element.type === "SpreadElement") {
+      hasSpreads = true;
+      if (currentGroup.length > 0) {
+        codes.push(groupCodeFn(currentGroup, context));
+        currentGroup = [];
+      }
+      codes.push(gen(element.argument, context));
+    } else {
+      currentGroup.push(element);
+    }
+  }
+
+  if (elements.length === 0 || currentGroup.length > 0) {
+    // Generate code for an empty list or the final group
+    codes.push(groupCodeFn(currentGroup, context));
+  }
+
+  return { codes, hasSpreads };
+}
+
+/**
  * Apply a chain of property accesses to a base code value.
  *
  * This handles the first item in the chain, then calls another function (which
@@ -345,51 +400,6 @@ function generateOptionalWrapper(baseCode, bodyCodeFn) {
   const lambdaCode = [ops.lambda, 1, bindingCode, bodyCode];
 
   return [ops.optional, baseCode, lambdaCode];
-}
-
-/**
- * Handle a list of elements that may include spreads.
- * Groups consecutive non-spread elements and returns [ops.flat, ...groups]
- * or just [ops.array, ...elements] if no spreads.
- *
- * @param {any[]} elements - Array of elements/arguments (may include SpreadElement nodes)
- * @param {any} context - Code generation context
- * @returns {any} Generated code for the flattened/grouped elements
- */
-function generateWithSpreads(elements, context) {
-  // Group consecutive non-spread elements and collect spread arguments
-  const groups = [];
-  let currentGroup = [ops.array];
-  let hasSpread = false;
-
-  for (const element of elements) {
-    if (element.type === "SpreadElement") {
-      hasSpread = true;
-      // End current group if any
-      if (currentGroup.length > 1) {
-        groups.push(currentGroup);
-        currentGroup = [ops.array];
-      }
-      // Add the spread argument as-is
-      groups.push(gen(element.argument, context));
-    } else {
-      // Add to current group
-      currentGroup.push(gen(element, context));
-    }
-  }
-
-  // End final group if any
-  if (currentGroup.length > 1 || groups.length === 0) {
-    groups.push(currentGroup);
-  }
-
-  // If no spreads, return the single group directly
-  if (!hasSpread) {
-    return groups[0];
-  }
-
-  // Any spreads present: use ops.flat to combine them
-  return [ops.flat, ...groups];
 }
 
 /**

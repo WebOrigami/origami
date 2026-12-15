@@ -18,10 +18,6 @@ This document lists standard JavaScript features present in the original `origam
 
 - Template literals/backticks: `` `...` ``
 
-## Function Calls
-
-- Argument spreads: `fn(...a, b, ...c)`
-
 ## Array & Object Literals
 
 - Rest in objects: `{...obj}` [need to wait for Origami inherited references]

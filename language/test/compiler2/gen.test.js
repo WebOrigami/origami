@@ -240,10 +240,13 @@ describe("code generator", () => {
 
   describe("ObjectExpression", () => {
     test("{}", () => {
-      assertGen({ type: "ObjectExpression", properties: [] }, [ops.object, null]);
+      assertGen({ type: "ObjectExpression", properties: [] }, [
+        ops.object,
+        null,
+      ]);
     });
 
-    test('{ a: 42 }', () => {
+    test("{ a: 42 }", () => {
       assertGen(
         {
           type: "ObjectExpression",
@@ -260,7 +263,7 @@ describe("code generator", () => {
       );
     });
 
-    test('{ a: 1, b: 2 }', () => {
+    test("{ a: 1, b: 2 }", () => {
       assertGen(
         {
           type: "ObjectExpression",
@@ -312,7 +315,7 @@ describe("code generator", () => {
       );
     });
 
-    test('{ a: 1 + 2 }', () => {
+    test("{ a: 1 + 2 }", () => {
       assertGen(
         {
           type: "ObjectExpression",
@@ -502,7 +505,11 @@ describe("code generator", () => {
             { type: "Literal", value: 3 },
           ],
         },
-        [ops.apply, "A", [ops.flat, [ops.array, 1], [ops.array, 2], [ops.array, 3]]],
+        [
+          ops.apply,
+          "A",
+          [ops.flat, [ops.array, 1], [ops.array, 2], [ops.array, 3]],
+        ],
       );
     });
   });
@@ -558,7 +565,14 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "prop"],
+            [
+              ops.property,
+              [
+                [ops.params, 0],
+                [ops.literal, "__optional__"],
+              ],
+              "prop",
+            ],
           ],
         ],
       );
@@ -583,7 +597,18 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "b"], "c"],
+            [
+              ops.property,
+              [
+                ops.property,
+                [
+                  [ops.params, 0],
+                  [ops.literal, "__optional__"],
+                ],
+                "b",
+              ],
+              "c",
+            ],
           ],
         ],
       );
@@ -605,7 +630,14 @@ describe("code generator", () => {
             ops.lambda,
             1,
             [["__optional__", [[ops.params, 0], 0]]],
-            [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "key"],
+            [
+              ops.property,
+              [
+                [ops.params, 0],
+                [ops.literal, "__optional__"],
+              ],
+              "key",
+            ],
           ],
         ],
       );
@@ -633,12 +665,26 @@ describe("code generator", () => {
             [["__optional__", [[ops.params, 0], 0]]],
             [
               ops.optional,
-              [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "b"],
+              [
+                ops.property,
+                [
+                  [ops.params, 0],
+                  [ops.literal, "__optional__"],
+                ],
+                "b",
+              ],
               [
                 ops.lambda,
                 1,
                 [["__optional__", [[ops.params, 0], 0]]],
-                [ops.property, [[ops.params, 0], [ops.literal, "__optional__"]], "c"],
+                [
+                  ops.property,
+                  [
+                    [ops.params, 0],
+                    [ops.literal, "__optional__"],
+                  ],
+                  "c",
+                ],
               ],
             ],
           ],
@@ -842,7 +888,10 @@ describe("code generator", () => {
           ops.lambda,
           1,
           [["a", [[ops.params, 0], 0]]],
-          [[ops.params, 0], [ops.literal, "a"]],
+          [
+            [ops.params, 0],
+            [ops.literal, "a"],
+          ],
         ],
       );
     });
@@ -864,7 +913,14 @@ describe("code generator", () => {
           ops.lambda,
           1,
           [["a", [[ops.params, 0], 0]]],
-          [ops.addition, [[ops.params, 0], [ops.literal, "a"]], 1],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            1,
+          ],
         ],
       );
     });
@@ -894,8 +950,14 @@ describe("code generator", () => {
           ],
           [
             ops.addition,
-            [[ops.params, 0], [ops.literal, "a"]],
-            [[ops.params, 0], [ops.literal, "b"]],
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
           ],
         ],
       );
