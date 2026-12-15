@@ -200,15 +200,7 @@ CallExpression
         __ args:Arguments {
           return { type: "CallExpression", arguments: args };
         }
-      / __ "[" __ property:Expression __ "]" {
-          return { type: "MemberExpression", property, computed: true };
-        }
-      / __ "." __ property:IdentifierName {
-          return { type: "MemberExpression", property, computed: false };
-        }
-      / template:TemplateLiteral {
-          return { type: "TaggedTemplateExpression", quasi: template };
-        }
+      / MemberAccessOrTemplate
     )*
     {
       let result = head;
@@ -489,6 +481,19 @@ MemberAccess
       };
     }
 
+// A single member access or tagged template operation
+// Used in the tail of both MemberExpression and CallExpression
+MemberAccessOrTemplate
+  = __ "[" __ property:Expression __ "]" {
+      return { type: "MemberExpression", property, computed: true };
+    }
+  / __ "." __ property:IdentifierName {
+      return { type: "MemberExpression", property, computed: false };
+    }
+  / template:TemplateLiteral {
+      return { type: "TaggedTemplateExpression", quasi: template };
+    }
+
 // Property access (dot or bracket notation), can chain with calls e.g.,
 // obj.prop, obj[prop], obj.prop.nested, etc.
 // Also handles `new` with arguments: new Date()
@@ -499,17 +504,7 @@ MemberExpression
           return { type: "NewExpression", callee, arguments: args };
         }
     )
-    tail:(
-        __ "[" __ property:Expression __ "]" {
-          return { type: "MemberExpression", property, computed: true };
-        }
-      / __ "." __ property:IdentifierName {
-          return { type: "MemberExpression", property, computed: false };
-        }
-      / template:TemplateLiteral {
-          return { type: "TaggedTemplateExpression", quasi: template };
-        }
-    )*
+    tail:MemberAccessOrTemplate*
     {
       let result = head;
       for (const element of tail) {
