@@ -1625,6 +1625,82 @@ describe("parse2", () => {
       assert.strictEqual(ast.body.type, "BinaryExpression");
       assert.strictEqual(ast.body.operator, "+");
     });
+
+    test("([a, b]) => a + b (array destructuring)", () => {
+      const ast = parseExpression("([a, b]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 2);
+      assert.strictEqual(ast.params[0].elements[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[1].type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[1].name, "b");
+      assert.strictEqual(ast.body.type, "BinaryExpression");
+      assert.strictEqual(ast.body.operator, "+");
+    });
+
+    test("([a, , c]) => a + c (array destructuring with hole)", () => {
+      const ast = parseExpression("([a, , c]) => a + c");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 3);
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[1], null);
+      assert.strictEqual(ast.params[0].elements[2].name, "c");
+    });
+
+    test("([a]) => a (single element array destructuring)", () => {
+      const ast = parseExpression("([a]) => a");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 1);
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+    });
+
+    test("([]) => 42 (empty array destructuring)", () => {
+      const ast = parseExpression("([]) => 42");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 0);
+    });
+
+    test("(a, [b, c]) => a + b + c (mixed simple and destructuring params)", () => {
+      const ast = parseExpression("(a, [b, c]) => a + b + c");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.params[1].type, "ArrayPattern");
+      assert.strictEqual(ast.params[1].elements.length, 2);
+      assert.strictEqual(ast.params[1].elements[0].name, "b");
+      assert.strictEqual(ast.params[1].elements[1].name, "c");
+    });
+
+    test("([a, b], [c, d]) => a + b + c + d (multiple destructuring params)", () => {
+      const ast = parseExpression("([a, b], [c, d]) => a + b + c + d");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 2);
+      assert.strictEqual(ast.params[1].type, "ArrayPattern");
+      assert.strictEqual(ast.params[1].elements.length, 2);
+    });
+
+    test("([[a, b]]) => a + b (nested array destructuring)", () => {
+      const ast = parseExpression("([[a, b]]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 1);
+      assert.strictEqual(ast.params[0].elements[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements[0].elements.length, 2);
+      assert.strictEqual(ast.params[0].elements[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[0].elements[1].name, "b");
+    });
   });
 
   describe("comments", () => {

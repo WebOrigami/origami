@@ -82,7 +82,13 @@ describe("code generator", () => {
       assertGen(
         {
           type: "TemplateLiteral",
-          quasis: [{ type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true }],
+          quasis: [
+            {
+              type: "TemplateElement",
+              value: { raw: "", cooked: "" },
+              tail: true,
+            },
+          ],
           expressions: [],
         },
         [ops.templateText, [ops.literal, [""]]],
@@ -93,7 +99,13 @@ describe("code generator", () => {
       assertGen(
         {
           type: "TemplateLiteral",
-          quasis: [{ type: "TemplateElement", value: { raw: "hello", cooked: "hello" }, tail: true }],
+          quasis: [
+            {
+              type: "TemplateElement",
+              value: { raw: "hello", cooked: "hello" },
+              tail: true,
+            },
+          ],
           expressions: [],
         },
         [ops.templateText, [ops.literal, ["hello"]]],
@@ -105,8 +117,16 @@ describe("code generator", () => {
         {
           type: "TemplateLiteral",
           quasis: [
-            { type: "TemplateElement", value: { raw: "hello ", cooked: "hello " }, tail: false },
-            { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+            {
+              type: "TemplateElement",
+              value: { raw: "hello ", cooked: "hello " },
+              tail: false,
+            },
+            {
+              type: "TemplateElement",
+              value: { raw: "", cooked: "" },
+              tail: true,
+            },
           ],
           expressions: [{ type: "Literal", value: 42 }],
         },
@@ -119,9 +139,21 @@ describe("code generator", () => {
         {
           type: "TemplateLiteral",
           quasis: [
-            { type: "TemplateElement", value: { raw: "a ", cooked: "a " }, tail: false },
-            { type: "TemplateElement", value: { raw: " b ", cooked: " b " }, tail: false },
-            { type: "TemplateElement", value: { raw: " c", cooked: " c" }, tail: true },
+            {
+              type: "TemplateElement",
+              value: { raw: "a ", cooked: "a " },
+              tail: false,
+            },
+            {
+              type: "TemplateElement",
+              value: { raw: " b ", cooked: " b " },
+              tail: false,
+            },
+            {
+              type: "TemplateElement",
+              value: { raw: " c", cooked: " c" },
+              tail: true,
+            },
           ],
           expressions: [
             { type: "Literal", value: 1 },
@@ -137,8 +169,16 @@ describe("code generator", () => {
         {
           type: "TemplateLiteral",
           quasis: [
-            { type: "TemplateElement", value: { raw: "foo ", cooked: "foo " }, tail: false },
-            { type: "TemplateElement", value: { raw: " bar", cooked: " bar" }, tail: true },
+            {
+              type: "TemplateElement",
+              value: { raw: "foo ", cooked: "foo " },
+              tail: false,
+            },
+            {
+              type: "TemplateElement",
+              value: { raw: " bar", cooked: " bar" },
+              tail: true,
+            },
           ],
           expressions: [{ type: "Identifier", name: "a" }],
         },
@@ -151,8 +191,16 @@ describe("code generator", () => {
         {
           type: "TemplateLiteral",
           quasis: [
-            { type: "TemplateElement", value: { raw: "result: ", cooked: "result: " }, tail: false },
-            { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+            {
+              type: "TemplateElement",
+              value: { raw: "result: ", cooked: "result: " },
+              tail: false,
+            },
+            {
+              type: "TemplateElement",
+              value: { raw: "", cooked: "" },
+              tail: true,
+            },
           ],
           expressions: [
             {
@@ -163,7 +211,11 @@ describe("code generator", () => {
             },
           ],
         },
-        [ops.templateText, [ops.literal, ["result: ", ""]], [ops.addition, 1, 2]],
+        [
+          ops.templateText,
+          [ops.literal, ["result: ", ""]],
+          [ops.addition, 1, 2],
+        ],
       );
     });
   });
@@ -176,7 +228,13 @@ describe("code generator", () => {
           tag: { type: "Identifier", name: "a" },
           quasi: {
             type: "TemplateLiteral",
-            quasis: [{ type: "TemplateElement", value: { raw: "hello", cooked: "hello" }, tail: true }],
+            quasis: [
+              {
+                type: "TemplateElement",
+                value: { raw: "hello", cooked: "hello" },
+                tail: true,
+              },
+            ],
             expressions: [],
           },
         },
@@ -192,8 +250,16 @@ describe("code generator", () => {
           quasi: {
             type: "TemplateLiteral",
             quasis: [
-              { type: "TemplateElement", value: { raw: "hello ", cooked: "hello " }, tail: false },
-              { type: "TemplateElement", value: { raw: "", cooked: "" }, tail: true },
+              {
+                type: "TemplateElement",
+                value: { raw: "hello ", cooked: "hello " },
+                tail: false,
+              },
+              {
+                type: "TemplateElement",
+                value: { raw: "", cooked: "" },
+                tail: true,
+              },
             ],
             expressions: [{ type: "Literal", value: 42 }],
           },
@@ -214,7 +280,13 @@ describe("code generator", () => {
           },
           quasi: {
             type: "TemplateLiteral",
-            quasis: [{ type: "TemplateElement", value: { raw: "hi", cooked: "hi" }, tail: true }],
+            quasis: [
+              {
+                type: "TemplateElement",
+                value: { raw: "hi", cooked: "hi" },
+                tail: true,
+              },
+            ],
             expressions: [],
           },
         },
@@ -236,14 +308,17 @@ describe("code generator", () => {
           },
           quasi: {
             type: "TemplateLiteral",
-            quasis: [{ type: "TemplateElement", value: { raw: "text", cooked: "text" }, tail: true }],
+            quasis: [
+              {
+                type: "TemplateElement",
+                value: { raw: "text", cooked: "text" },
+                tail: true,
+              },
+            ],
             expressions: [],
           },
         },
-        [
-          ["A"],
-          [ops.literal, ["text"]],
-        ],
+        [["A"], [ops.literal, ["text"]]],
       );
     });
   });
@@ -1200,6 +1275,198 @@ describe("code generator", () => {
           [
             ["a", [[ops.params, 0], 0]],
             ["b", [[ops.params, 0], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("([a, b]) => a + b", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ArrayPattern",
+              elements: [
+                { type: "Identifier", name: "a" },
+                { type: "Identifier", name: "b" },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[ops.params, 0], 0], 0]],
+            ["b", [[[ops.params, 0], 0], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("([a, , c]) => a + c (with hole)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ArrayPattern",
+              elements: [
+                { type: "Identifier", name: "a" },
+                null,
+                { type: "Identifier", name: "c" },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "c" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[ops.params, 0], 0], 0]],
+            ["c", [[[ops.params, 0], 0], 2]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "c"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("(a, [b, c]) => a + b + c (mixed)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            { type: "Identifier", name: "a" },
+            {
+              type: "ArrayPattern",
+              elements: [
+                { type: "Identifier", name: "b" },
+                { type: "Identifier", name: "c" },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: {
+              type: "BinaryExpression",
+              operator: "+",
+              left: { type: "Identifier", name: "a" },
+              right: { type: "Identifier", name: "b" },
+            },
+            right: { type: "Identifier", name: "c" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          2,
+          [
+            ["a", [[ops.params, 0], 0]],
+            ["b", [[[ops.params, 0], 1], 0]],
+            ["c", [[[ops.params, 0], 1], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              ops.addition,
+              [
+                [ops.params, 0],
+                [ops.literal, "a"],
+              ],
+              [
+                [ops.params, 0],
+                [ops.literal, "b"],
+              ],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "c"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("([[a, b]]) => a + b (nested)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ArrayPattern",
+              elements: [
+                {
+                  type: "ArrayPattern",
+                  elements: [
+                    { type: "Identifier", name: "a" },
+                    { type: "Identifier", name: "b" },
+                  ],
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[[ops.params, 0], 0], 0], 0]],
+            ["b", [[[[ops.params, 0], 0], 0], 1]],
           ],
           [
             ops.addition,

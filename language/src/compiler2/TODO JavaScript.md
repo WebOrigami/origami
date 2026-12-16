@@ -14,12 +14,10 @@ This document lists standard JavaScript features present in the original `origam
 
 ## Arrow Functions
 
-- arrow function on its own already works? Spec has ArrowFunction in AssignmentExpression
-- Default parameters: `(x = 1) => expr`
-- Rest parameters
-
 In Origami these are only available in arrow function parameters:
 
+- Default parameters: `(x = 1) => expr`
+- Rest parameters: `(a, b, ...rest)`
 - Array destructuring: `[a, b]`
 - Array destructuring with rest: `[head, ...tail]`
 - Object destructuring: `{x, y}`

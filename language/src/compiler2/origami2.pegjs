@@ -89,6 +89,24 @@ ArgumentList
 Arguments
   = "(" __ @ArgumentList __ ")"
 
+ArrayBindingElement
+  = BindingElement
+  // Hole in a destructuring pattern
+  / &"," {
+      return null;
+    }
+
+ArrayBindingElementList
+  = @ArrayBindingElement|0.., separator| separator?
+
+ArrayBindingPattern
+  = "[" __ elements:ArrayBindingElementList? __ "]" {
+      return {
+        type: "ArrayPattern",
+        elements: elements || []
+      };
+    }
+
 ArrayElement
   = SpreadElement
   / ConditionalExpression
@@ -124,7 +142,11 @@ ArrowFunctionExpression
   / ConditionalExpression
 
 ArrowParameterList
-  = IdentifierName|0.., separator|
+  = FormalParameter|0.., separator|
+
+BindingElement
+  = SingleNameBinding
+  / ArrayBindingPattern
 
 BigIntLiteralSuffix
   = [nN]
@@ -137,6 +159,10 @@ BinaryIntegerLiteral
   = prefix:$("0" [bB]) digits:$(BinaryDigit / NumericLiteralSeparator)+ {
       return { base: 2, digits: stripSeparators(digits), prefix };
     }
+
+// Identifier as a function parameter
+BindingIdentifier
+  = Identifier
 
 // Binary & (left-associative)
 BitwiseANDExpression
@@ -358,6 +384,10 @@ Expression
 // Each includes a word boundary check to prevent matching partial words like "newVariable"
 FalseToken
   = "false" !([a-zA-Z0-9_$])
+
+// Parameter in an arrow function
+FormalParameter
+  = BindingElement
 
 HexDigit
   = [0-9a-fA-F]
@@ -783,6 +813,11 @@ ShiftOperator
 SingleQuoteStringChar
   = EscapedChar
   / !("'" / "\n" / "\r") @.
+
+SingleNameBinding
+  = name:BindingIdentifier {
+      return { type: "Identifier", name };
+    }
 
 SpreadElement
   = "..." __ argument:ConditionalExpression {

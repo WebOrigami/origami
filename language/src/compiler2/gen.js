@@ -40,20 +40,16 @@ const generators = {
   ArrowFunctionExpression(node, context) {
     const { params, body } = node;
 
-    // Extract parameter names
-    const names = params.map((param) => param.name);
-
-    // Create parameter bindings: ["paramName", [[ops.params, 0], index]]
-    const paramBindings = names.map((name, index) => [
-      name,
-      [[ops.params, 0], index],
-    ]);
+    // Create parameter bindings
+    const paramBaseCode = [ops.params, 0]; // gets current stack frame
+    const paramBindings = generateArrayBindings(params, paramBaseCode, context);
 
     // Generate body with new locals scope
+    const names = paramBindings.map(([name]) => name);
     const locals = [...(context.locals || []), { names }];
     const bodyCode = gen(body, { ...context, locals });
 
-    return [ops.lambda, names.length, paramBindings, bodyCode];
+    return [ops.lambda, params.length, paramBindings, bodyCode];
   },
 
   BinaryExpression(node, context) {
@@ -367,6 +363,17 @@ function generateAccessChain(baseCode, chain, context) {
 }
 
 /**
+ * Generate code for an arrow function's top-level parameters or an array
+ * destructuring pattern.
+ */
+function generateArrayBindings(params, baseCode, context) {
+  return params.flatMap((param, index) =>
+    // Skip null holes in array patterns
+    param ? generateParamBindings(param, [baseCode, index], context) : [],
+  );
+}
+
+/**
  * Given codes for multiple objects or spreads, return the code to create a
  * merged object.
  */
@@ -440,6 +447,21 @@ function generateOptionalWrapper(baseCode, bodyCodeFn) {
   const lambdaCode = [ops.lambda, 1, bindingCode, bodyCode];
 
   return [ops.optional, baseCode, lambdaCode];
+}
+
+/**
+ * Generate the bindings for a single arrow function parameter. This can
+ * return multiple bindings for a single parameter.
+ */
+function generateParamBindings(param, baseCode, context) {
+  switch (param.type) {
+    case "Identifier":
+      return [[param.name, baseCode]];
+    case "ArrayPattern":
+      return generateArrayBindings(param.elements, baseCode, context);
+    default:
+      throw new Error(`Unsupported parameter type: ${param.type}`);
+  }
 }
 
 /**
