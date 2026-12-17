@@ -7,6 +7,9 @@ import * as ops from "../../src/runtime/ops.js";
 const globals = {
   a: "A",
   b: "B",
+  Math: {
+    PI: Math.PI,
+  },
   message: "Hello",
   more: {},
 };
@@ -180,7 +183,7 @@ describe("code generator", () => {
               tail: true,
             },
           ],
-          expressions: [{ type: "Identifier", name: "a" }],
+          expressions: [{ type: "Reference", name: "a" }],
         },
         [ops.templateText, [ops.literal, ["foo ", " bar"]], "A"],
       );
@@ -225,7 +228,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "TaggedTemplateExpression",
-          tag: { type: "Identifier", name: "a" },
+          tag: { type: "Reference", name: "a" },
           quasi: {
             type: "TemplateLiteral",
             quasis: [
@@ -246,7 +249,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "TaggedTemplateExpression",
-          tag: { type: "Identifier", name: "a" },
+          tag: { type: "Reference", name: "a" },
           quasi: {
             type: "TemplateLiteral",
             quasis: [
@@ -274,7 +277,7 @@ describe("code generator", () => {
           type: "TaggedTemplateExpression",
           tag: {
             type: "MemberExpression",
-            object: { type: "Identifier", name: "message" },
+            object: { type: "Reference", name: "message" },
             property: { type: "Identifier", name: "tag" },
             computed: false,
           },
@@ -303,7 +306,7 @@ describe("code generator", () => {
           type: "TaggedTemplateExpression",
           tag: {
             type: "CallExpression",
-            callee: { type: "Identifier", name: "a" },
+            callee: { type: "Reference", name: "a" },
             arguments: [],
           },
           quasi: {
@@ -323,33 +326,29 @@ describe("code generator", () => {
     });
   });
 
-  describe("Identifier", () => {
+  describe("Reference", () => {
     test("a", () => {
-      assertGen({ type: "Identifier", name: "a" }, "A");
+      assertGen({ type: "Reference", name: "a" }, "A");
     });
 
     test("message", () => {
-      assertGen({ type: "Identifier", name: "message" }, "Hello");
+      assertGen({ type: "Reference", name: "message" }, "Hello");
     });
 
-    test("throws ReferenceError for undefined identifier", () => {
-      assert.throws(
-        () => {
-          gen({ type: "Identifier", name: "undefinedVar" }, { globals });
-        },
-        ReferenceError,
-        "undefinedVar is not defined",
-      );
+    test("Math.PI", () => {
+      assertGen({ type: "Reference", name: "Math.PI" }, [
+        ops.property,
+        globals.Math,
+        "PI",
+      ]);
     });
 
-    test("throws ReferenceError when globals not provided", () => {
-      assert.throws(
-        () => {
-          gen({ type: "Identifier", name: "a" }, {});
-        },
-        ReferenceError,
-        "a is not defined",
-      );
+    test("file.txt", () => {
+      assertGen({ type: "Reference", name: "file.txt" }, [
+        ops.scope,
+        "test.ori/_refs",
+        "file.txt",
+      ]);
     });
   });
 
@@ -654,7 +653,7 @@ describe("code generator", () => {
           properties: [
             {
               type: "SpreadElement",
-              argument: { type: "Identifier", name: "a" },
+              argument: { type: "Reference", name: "a" },
             },
           ],
         },
@@ -708,7 +707,7 @@ describe("code generator", () => {
             },
             {
               type: "SpreadElement",
-              argument: { type: "Identifier", name: "more" },
+              argument: { type: "Reference", name: "more" },
             },
             {
               type: "Property",
@@ -733,7 +732,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [],
         },
         ["A"],
@@ -744,7 +743,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [{ type: "Literal", value: 42 }],
         },
         ["A", 42],
@@ -755,7 +754,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [
             { type: "Literal", value: 1 },
             { type: "Literal", value: 2 },
@@ -769,7 +768,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [
             {
               type: "SpreadElement",
@@ -791,7 +790,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [
             { type: "Literal", value: 1 },
             {
@@ -814,7 +813,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "CallExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [
             {
               type: "SpreadElement",
@@ -847,7 +846,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "MemberExpression",
-          object: { type: "Identifier", name: "a" },
+          object: { type: "Reference", name: "a" },
           property: { type: "Identifier", name: "prop" },
         },
         [ops.property, "A", "prop"],
@@ -858,7 +857,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "MemberExpression",
-          object: { type: "Identifier", name: "a" },
+          object: { type: "Reference", name: "a" },
           property: { type: "Literal", value: "key" },
           computed: true,
         },
@@ -870,7 +869,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "MemberExpression",
-          object: { type: "Identifier", name: "a" },
+          object: { type: "Reference", name: "a" },
           property: { type: "Literal", value: 0 },
           computed: true,
         },
@@ -882,7 +881,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "MemberExpression",
-          object: { type: "Identifier", name: "a" },
+          object: { type: "Reference", name: "a" },
           property: { type: "Identifier", name: "prop" },
           optional: true,
         },
@@ -912,7 +911,7 @@ describe("code generator", () => {
           type: "MemberExpression",
           object: {
             type: "MemberExpression",
-            object: { type: "Identifier", name: "a" },
+            object: { type: "Reference", name: "a" },
             property: { type: "Identifier", name: "b" },
             optional: true,
           },
@@ -946,7 +945,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "MemberExpression",
-          object: { type: "Identifier", name: "a" },
+          object: { type: "Reference", name: "a" },
           property: { type: "Literal", value: "key" },
           computed: true,
           optional: true,
@@ -977,7 +976,7 @@ describe("code generator", () => {
           type: "MemberExpression",
           object: {
             type: "MemberExpression",
-            object: { type: "Identifier", name: "a" },
+            object: { type: "Reference", name: "a" },
             property: { type: "Identifier", name: "b" },
             optional: true,
           },
@@ -1026,7 +1025,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "NewExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [],
         },
         [ops.construct, "A"],
@@ -1037,7 +1036,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "NewExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [{ type: "Literal", value: 42 }],
         },
         [ops.construct, "A", 42],
@@ -1048,7 +1047,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "NewExpression",
-          callee: { type: "Identifier", name: "a" },
+          callee: { type: "Reference", name: "a" },
           arguments: [
             { type: "Literal", value: 1 },
             { type: "Literal", value: 2 },
@@ -1062,11 +1061,7 @@ describe("code generator", () => {
       assertGen(
         {
           type: "NewExpression",
-          callee: {
-            type: "MemberExpression",
-            object: { type: "Identifier", name: "a" },
-            property: { type: "Identifier", name: "Constructor" },
-          },
+          callee: { type: "Reference", name: "a.Constructor" },
           arguments: [],
         },
         [ops.construct, [ops.property, "A", "Constructor"]],
@@ -1209,7 +1204,7 @@ describe("code generator", () => {
         {
           type: "ArrowFunctionExpression",
           params: [{ type: "Identifier", name: "a" }],
-          body: { type: "Identifier", name: "a" },
+          body: { type: "Reference", name: "a" },
           expression: true,
         },
         [
@@ -1232,7 +1227,7 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
+            left: { type: "Reference", name: "a" },
             right: { type: "Literal", value: 1 },
           },
           expression: true,
@@ -1264,7 +1259,7 @@ describe("code generator", () => {
               right: { type: "Literal", value: 1 },
             },
           ],
-          body: { type: "Identifier", name: "a" },
+          body: { type: "Reference", name: "a" },
           expression: true,
         },
         [
@@ -1305,8 +1300,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1347,8 +1342,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1390,8 +1385,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1434,8 +1429,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "c" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "c" },
           },
           expression: true,
         },
@@ -1481,10 +1476,10 @@ describe("code generator", () => {
             left: {
               type: "BinaryExpression",
               operator: "+",
-              left: { type: "Identifier", name: "a" },
-              right: { type: "Identifier", name: "b" },
+              left: { type: "Reference", name: "a" },
+              right: { type: "Reference", name: "b" },
             },
-            right: { type: "Identifier", name: "c" },
+            right: { type: "Reference", name: "c" },
           },
           expression: true,
         },
@@ -1539,8 +1534,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1576,7 +1571,7 @@ describe("code generator", () => {
               argument: { type: "Identifier", name: "tail" },
             },
           ],
-          body: { type: "Identifier", name: "tail" },
+          body: { type: "Reference", name: "tail" },
           expression: true,
         },
         [
@@ -1605,8 +1600,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "head" },
-            right: { type: "Identifier", name: "tail" },
+            left: { type: "Reference", name: "head" },
+            right: { type: "Reference", name: "tail" },
           },
           expression: true,
         },
@@ -1652,8 +1647,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1708,8 +1703,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "c" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "c" },
           },
           expression: true,
         },
@@ -1771,8 +1766,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "x" },
-            right: { type: "Identifier", name: "y" },
+            left: { type: "Reference", name: "x" },
+            right: { type: "Reference", name: "y" },
           },
           expression: true,
         },
@@ -1830,8 +1825,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "x" },
-            right: { type: "Identifier", name: "y" },
+            left: { type: "Reference", name: "x" },
+            right: { type: "Reference", name: "y" },
           },
           expression: true,
         },
@@ -1888,8 +1883,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" },
+            left: { type: "Reference", name: "a" },
+            right: { type: "Reference", name: "b" },
           },
           expression: true,
         },
@@ -1948,8 +1943,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "x" },
-            right: { type: "Identifier", name: "y" },
+            left: { type: "Reference", name: "x" },
+            right: { type: "Reference", name: "y" },
           },
           expression: true,
         },
@@ -2014,8 +2009,8 @@ describe("code generator", () => {
           body: {
             type: "BinaryExpression",
             operator: "+",
-            left: { type: "Identifier", name: "y" },
-            right: { type: "Identifier", name: "z" },
+            left: { type: "Reference", name: "y" },
+            right: { type: "Reference", name: "z" },
           },
           expression: true,
         },
@@ -2744,6 +2739,7 @@ describe("code generator", () => {
 });
 
 function assertGen(ast, expected) {
-  const result = gen(ast, { globals });
+  const cachePath = "test.ori";
+  const result = gen(ast, { cachePath, globals });
   assert.deepEqual(result, expected);
 }

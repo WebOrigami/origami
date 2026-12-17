@@ -29,7 +29,7 @@ export function astShape(ast) {
         astShape(ast.alternate),
       ];
     case "Identifier":
-      return { type: "Identifier", name: ast.name };
+      return { type: "Reference", name: ast.name };
     case "Literal":
       return ast.value;
     case "LogicalExpression":
@@ -39,6 +39,8 @@ export function astShape(ast) {
       return [operator, astShape(ast.object), astShape(ast.property)];
     case "NewExpression":
       return ["new", astShape(ast.callee), ...ast.arguments.map(astShape)];
+    case "Reference":
+      return { type: "Reference", name: ast.name };
     case "SequenceExpression":
       return [",", ...ast.expressions.map(astShape)];
     case "UnaryExpression":

@@ -896,7 +896,7 @@ function peg$parse(input, options) {
     };
   }
   function peg$f66(key) {
-    return { type: "Identifier", name: key }
+    return { type: "Reference", name: key }
   }
   function peg$f67(pattern, flags) {
     try {
@@ -4754,7 +4754,7 @@ function peg$parse(input, options) {
     }
     if (s0 === peg$FAILED) {
       s0 = peg$currPos;
-      s1 = peg$parseIdentifier();
+      s1 = peg$parseReference();
       if (s1 !== peg$FAILED) {
         peg$savedPos = s0;
         s1 = peg$f65(s1);

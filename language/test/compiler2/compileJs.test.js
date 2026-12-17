@@ -174,33 +174,14 @@ describe("compile2", () => {
     "void on expression": "void (1 + 2)",
   });
 
-  describe("identifier", () => {
-    test("resolves global identifier to its value", async () => {
+  describe("reference", () => {
+    test("resolves global to its value", async () => {
       return assertCompile({ text: "a", globals: { a: 42 } }, 42);
     });
 
-    test("resolves string global identifier", async () => {
-      return assertCompile(
-        { text: "greeting", globals: { greeting: "Hello" } },
-        "Hello",
-      );
-    });
-
-    test("identifier in arithmetic expression", async () => {
-      return assertCompile({ text: "a + b", globals: { a: 10, b: 5 } }, 15);
-    });
-
-    test("identifier with other globals available", async () => {
-      return assertCompile(
-        { text: "x", globals: { x: 100, y: 200, z: 300 } },
-        100,
-      );
-    });
-
-    test("throws ReferenceError for undefined identifier", async () => {
-      assert.throws(() => {
-        expression("unknownVar");
-      }, ReferenceError);
+    test("resolves an external scope reference", async () => {
+      const parent = new Map([["file.txt", "Hello"]]);
+      return assertCompile({ text: "file.txt", parent }, "Hello");
     });
   });
 
@@ -545,10 +526,11 @@ describe("compile2", () => {
 // JavaScript would produce.
 async function assertCompile(source, expected) {
   const sourceObj = typeof source === "string" ? { text: source } : source;
+  const parent = sourceObj.parent || {};
   const globals = sourceObj.globals
     ? { ...jsGlobals, ...sourceObj.globals }
     : jsGlobals;
-  const fn = expression(sourceObj.text, { globals });
+  const fn = expression(sourceObj.text, { globals, parent });
   const result = await fn();
   assert.deepEqual(result, expected);
 }

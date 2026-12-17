@@ -430,7 +430,9 @@ HexIntegerLiteral
       return { base: 16, digits: stripSeparators(digits), prefix };
     }
 
-// Identifier reference (cannot be a reserved word)
+// An Identifier reference. The separate Reference term is used for to reference
+// a variable as a PrimaryExpression. This Identifier term is used for property
+// access.
 Identifier
   = !ReservedWord name:IdentifierName {
       return { type: "Identifier", name };
@@ -802,7 +804,7 @@ PropertyDefinition
       return { type: "Property", kind: "init", key, value };
     }
   // Shorthand property
-  / key:Identifier {
+  / key:Reference {
       return {
         type: "Property",
         kind: "init",
@@ -821,10 +823,11 @@ PropertyName
   / StringLiteral
   / NumericLiteral
 
-// A reference to a global variable, local variable, or external file.
+// A reference to a global variable, local variable, or external file. The
+// separate Identifier rule is retained for use in property access.
 Reference
   = !ReservedWord key:PathKey {
-    return { type: "Identifier", name: key }
+    return { type: "Reference", name: key }
   }
 
 // Regular expression flags: combination of g, i, m, s, u, y

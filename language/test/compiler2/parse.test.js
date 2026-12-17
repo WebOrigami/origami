@@ -18,16 +18,16 @@ import { assertAst, parseExpression } from "./helpers.js";
 describe("parse Origami extensions", () => {
   describe("Reference", () => {
     test("simple identifier", () => {
-      assertAst("a", { type: "Identifier", name: "a" });
+      assertAst("a", { type: "Reference", name: "a" });
     });
 
     test("identifier with mixed characters", () => {
-      assertAst("_$var123", { type: "Identifier", name: "_$var123" });
+      assertAst("_$var123", { type: "Reference", name: "_$var123" });
     });
 
     test("identifier with characters that can't be used in JavaScript identifiers", () => {
       assertAst("package-lock.json", {
-        type: "Identifier",
+        type: "Reference",
         name: "package-lock.json",
       });
     });
@@ -45,7 +45,7 @@ describe("parse Origami extensions", () => {
     });
 
     test("identifier can start with a reserved word", () => {
-      assertAst("falseValue", { type: "Identifier", name: "falseValue" });
+      assertAst("falseValue", { type: "Reference", name: "falseValue" });
     });
   });
 });

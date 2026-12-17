@@ -3,7 +3,7 @@ import gen from "./gen.js";
 import { parse as parse2 } from "./parse2.js";
 
 // For caching while evaluating expressions with no identified source file
-// let count = 0;
+let count = 0;
 
 /**
  * Compile the given Origami source code into a JavaScript function.
@@ -31,15 +31,9 @@ function compile2(source, options) {
   });
 
   // // Select a path the code will use for caching
-  // const cachePath = source.cachePath ?? `_compile${count++}`;
+  const cachePath = source.cachePath ?? `_compile${count++}`;
 
-  // // Optimize the code
-  // const optimized = optimize(code, {
-  //   cachePath,
-  //   globals,
-  // });
-
-  const code = gen(ast, { globals });
+  const code = gen(ast, { cachePath, globals });
 
   // Create a function that executes the code.
   const fn = createExpressionFunction({ code, globals, parent });

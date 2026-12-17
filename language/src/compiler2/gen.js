@@ -4,13 +4,15 @@
  * Converts an ESTree-compatible AST into an Origami instruction array.
  */
 
+import { trailingSlash } from "@weborigami/async-tree";
+import SystemCacheMap from "../cache/SystemCacheMap.js";
 import { ops } from "../runtime/internal.js";
 
 /**
  * Generate an instruction array from an AST.
  *
  * @param {any} node - An ESTree-compatible AST node
- * @param {{ globals?: any }} context
+ * @param {{ cachePath?: string, globals?: any }} context
  * @returns {any} An Origami instruction array or value
  */
 export default function gen(node, context = {}) {
@@ -146,39 +148,6 @@ const generators = {
     return [ops.conditional, testCode, consequentCode, alternateCode];
   },
 
-  Identifier(node, context) {
-    const { name } = node;
-    const { locals = [], globals = {} } = context;
-
-    // Search for the name in locals, from innermost (end) to outermost (start)
-    for (let depth = locals.length - 1; depth >= 0; depth--) {
-      const scope = locals[depth];
-      const paramIndex = scope.names.indexOf(name);
-      if (paramIndex !== -1) {
-        // Found in locals at this depth
-        // Use the parameter name (wrapped in ops.literal) to look up the binding
-        return [
-          [ops.params, depth],
-          [ops.literal, name],
-        ];
-      }
-    }
-
-    // Not found in locals, check globals
-    if (!(name in globals)) {
-      throw new ReferenceError(`${name} is not defined`);
-    }
-
-    let value = globals[name];
-
-    if (Array.isArray(value)) {
-      // Wrap in ops.array so this array won't get interpreted as code
-      value = [ops.array, ...value];
-    }
-
-    return value;
-  },
-
   Literal(node, context) {
     return node.value;
   },
@@ -254,6 +223,25 @@ const generators = {
     }
     const valueCode = gen(node.value, context);
     return [keyCode, valueCode];
+  },
+
+  Reference(node, context) {
+    const { name } = node;
+
+    // Try the whole name as a local or global reference
+    let code = generateLocalOrGlobalReference(name, context);
+    if (code) {
+      return code;
+    }
+
+    // Try the name as a compound reference x.y.z
+    code = generateCompoundReference(name, context);
+    if (code) {
+      return code;
+    }
+
+    // Must be an external scope reference
+    return generateScopeReference(name, context);
   },
 
   SequenceExpression(node, context) {
@@ -388,6 +376,69 @@ function generateArrayBindings(params, baseCode, context) {
     const newContext = { ...context, paramIndex: index };
     return generateParamBindings(param, [baseCode, index], newContext);
   });
+}
+
+function generateCompoundReference(name, context) {
+  const parts = name.split(".");
+  if (parts.length === 1) {
+    // Not a compound reference
+    return null;
+  }
+
+  // Check first part to see if it's a global or local parameter
+  const [head, ...tail] = parts;
+  const headCode = generateLocalOrGlobalReference(head, context);
+  if (headCode === null) {
+    // Head isn't global/parameter reference, so not a compound reference
+    return null;
+  }
+
+  // Special case: ignore compound references that start with Dev globals. In
+  // shell mode we add the Dev members directly to the globals so that, e.g.,
+  // Dev.copy can be invoked with `copy`. But we don't want a reference like
+  // `copy.js` as a reference to the `js` property of the `copy` method.
+
+  // TODO
+
+  let result = headCode;
+
+  // Process the remaining parts as property accesses
+  while (tail.length > 0) {
+    const part = tail.shift();
+    result = [ops.property, result, part];
+  }
+
+  return result;
+}
+
+function generateLocalOrGlobalReference(name, context) {
+  const { locals = [], globals = {} } = context;
+
+  // Search for the name in locals, from innermost (end) to outermost (start)
+  for (let depth = locals.length - 1; depth >= 0; depth--) {
+    const scope = locals[depth];
+    const paramIndex = scope.names.indexOf(name);
+    if (paramIndex !== -1) {
+      // Found in locals at this depth
+      // Use the parameter name (wrapped in ops.literal) to look up the binding
+      return [
+        [ops.params, depth],
+        [ops.literal, name],
+      ];
+    }
+  }
+
+  // Not found in locals, check globals
+  if (name in globals) {
+    let result = globals[name];
+    if (Array.isArray(result)) {
+      // Wrap in ops.array so this array won't get interpreted as code
+      result = [ops.array, ...result];
+    }
+    return result;
+  }
+
+  return null;
 }
 
 /**
@@ -550,6 +601,16 @@ function generateParamBindings(param, baseCode, context) {
     default:
       throw new Error(`Unsupported parameter type: ${param.type}`);
   }
+}
+
+function generateScopeReference(name, context) {
+  if (trailingSlash.remove(name) === "~") {
+    // Home directory is a special case
+    return [ops.homeDirectory];
+  }
+
+  const refCachePath = SystemCacheMap.joinPath(context.cachePath, "_refs");
+  return [ops.scope, refCachePath, name];
 }
 
 /**

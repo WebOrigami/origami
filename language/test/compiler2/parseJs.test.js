@@ -634,7 +634,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.quasis[0].value.raw, "hello ");
       assert.strictEqual(ast.quasis[1].value.raw, "");
       assert.strictEqual(ast.expressions.length, 1);
-      assert.strictEqual(ast.expressions[0].type, "Identifier");
+      assert.strictEqual(ast.expressions[0].type, "Reference");
       assert.strictEqual(ast.expressions[0].name, "name");
     });
 
@@ -647,6 +647,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.quasis[1].value.raw, " bar");
       assert.strictEqual(ast.quasis[1].tail, true);
       assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].type, "Reference");
       assert.strictEqual(ast.expressions[0].name, "x");
     });
 
@@ -658,7 +659,9 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.quasis[1].value.raw, " b ");
       assert.strictEqual(ast.quasis[2].value.raw, " c");
       assert.strictEqual(ast.expressions.length, 2);
+      assert.strictEqual(ast.expressions[0].type, "Reference");
       assert.strictEqual(ast.expressions[0].name, "x");
+      assert.strictEqual(ast.expressions[1].type, "Reference");
       assert.strictEqual(ast.expressions[1].name, "y");
     });
 
@@ -669,6 +672,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.quasis[0].value.raw, "");
       assert.strictEqual(ast.quasis[1].value.raw, " world");
       assert.strictEqual(ast.expressions.length, 1);
+      assert.strictEqual(ast.expressions[0].type, "Reference");
       assert.strictEqual(ast.expressions[0].name, "x");
     });
 
@@ -685,7 +689,7 @@ describe("parse standard JavaScript", () => {
     test("simple tagged template", () => {
       const ast = parseExpression("tag`hello`");
       assert.strictEqual(ast.type, "TaggedTemplateExpression");
-      assert.strictEqual(ast.tag.type, "Identifier");
+      assert.strictEqual(ast.tag.type, "Reference");
       assert.strictEqual(ast.tag.name, "tag");
       assert.strictEqual(ast.quasi.type, "TemplateLiteral");
       assert.strictEqual(ast.quasi.quasis.length, 1);
@@ -695,20 +699,20 @@ describe("parse standard JavaScript", () => {
     test("tagged template with expression", () => {
       const ast = parseExpression("tag`hello ${x}`");
       assert.strictEqual(ast.type, "TaggedTemplateExpression");
-      assert.strictEqual(ast.tag.type, "Identifier");
+      assert.strictEqual(ast.tag.type, "Reference");
       assert.strictEqual(ast.tag.name, "tag");
       assert.strictEqual(ast.quasi.type, "TemplateLiteral");
       assert.strictEqual(ast.quasi.quasis.length, 2);
       assert.strictEqual(ast.quasi.expressions.length, 1);
+      assert.strictEqual(ast.quasi.expressions[0].type, "Reference");
       assert.strictEqual(ast.quasi.expressions[0].name, "x");
     });
 
     test("tagged template with member expression tag", () => {
       const ast = parseExpression("obj.tag`template`");
       assert.strictEqual(ast.type, "TaggedTemplateExpression");
-      assert.strictEqual(ast.tag.type, "MemberExpression");
-      assert.strictEqual(ast.tag.object.name, "obj");
-      assert.strictEqual(ast.tag.property.name, "tag");
+      assert.strictEqual(ast.tag.type, "Reference");
+      assert.strictEqual(ast.tag.name, "obj.tag");
       assert.strictEqual(ast.quasi.type, "TemplateLiteral");
     });
 
@@ -948,7 +952,7 @@ describe("parse standard JavaScript", () => {
       const ast = parseExpression("[...arr]");
       assert.strictEqual(ast.type, "ArrayExpression");
       assert.strictEqual(ast.elements[0].type, "SpreadElement");
-      assert.strictEqual(ast.elements[0].argument.type, "Identifier");
+      assert.strictEqual(ast.elements[0].argument.type, "Reference");
       assert.strictEqual(ast.elements[0].argument.name, "arr");
     });
 
@@ -1069,7 +1073,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.type, "ObjectExpression");
       assert.strictEqual(ast.properties.length, 1);
       assert.strictEqual(ast.properties[0].type, "SpreadElement");
-      assert.strictEqual(ast.properties[0].argument.type, "Identifier");
+      assert.strictEqual(ast.properties[0].argument.type, "Reference");
       assert.strictEqual(ast.properties[0].argument.name, "obj");
     });
 
@@ -1104,7 +1108,7 @@ describe("parse standard JavaScript", () => {
 
     test("spread with identifier argument", () => {
       const ast = parseExpression("{ ...x }");
-      assert.strictEqual(ast.properties[0].argument.type, "Identifier");
+      assert.strictEqual(ast.properties[0].argument.type, "Reference");
       assert.strictEqual(ast.properties[0].argument.name, "x");
     });
 
@@ -1218,36 +1222,36 @@ describe("parse standard JavaScript", () => {
 
   describe("IdentifierReference", () => {
     test("simple identifier", () => {
-      assertAst("a", { type: "Identifier", name: "a" });
+      assertAst("a", { type: "Reference", name: "a" });
     });
 
     test("identifier with underscore", () => {
-      assertAst("_name", { type: "Identifier", name: "_name" });
+      assertAst("_name", { type: "Reference", name: "_name" });
     });
 
     test("identifier with dollar sign", () => {
-      assertAst("$var", { type: "Identifier", name: "$var" });
+      assertAst("$var", { type: "Reference", name: "$var" });
     });
 
     test("identifier with numbers", () => {
-      assertAst("var123", { type: "Identifier", name: "var123" });
+      assertAst("var123", { type: "Reference", name: "var123" });
     });
 
     test("identifier with mixed characters", () => {
-      assertAst("_$var123", { type: "Identifier", name: "_$var123" });
+      assertAst("_$var123", { type: "Reference", name: "_$var123" });
     });
 
     test("identifier in arithmetic expression", () => {
-      assertAstShape("a + 1", ["+", { type: "Identifier", name: "a" }, 1]);
+      assertAstShape("a + 1", ["+", { type: "Reference", name: "a" }, 1]);
     });
 
     test("multiple identifiers in expression", () => {
       const result = parseExpression("a + b");
       assert.strictEqual(result.type, "BinaryExpression");
       assert.strictEqual(result.operator, "+");
-      assert.strictEqual(result.left.type, "Identifier");
+      assert.strictEqual(result.left.type, "Reference");
       assert.strictEqual(result.left.name, "a");
-      assert.strictEqual(result.right.type, "Identifier");
+      assert.strictEqual(result.right.type, "Reference");
       assert.strictEqual(result.right.name, "b");
     });
 
@@ -1282,7 +1286,7 @@ describe("parse standard JavaScript", () => {
     });
 
     test("message identifier", () => {
-      assertAst("message", { type: "Identifier", name: "message" });
+      assertAst("message", { type: "Reference", name: "message" });
     });
   });
 
@@ -1407,7 +1411,7 @@ describe("parse standard JavaScript", () => {
     test("await in async arrow function", () => {
       const ast = parseExpression("async () => await x");
       assert.strictEqual(ast.type, "ArrowFunctionExpression");
-      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.type, "Reference");
       assert.strictEqual(ast.body.name, "x");
     });
   });
@@ -1416,7 +1420,7 @@ describe("parse standard JavaScript", () => {
     test("new with identifier and empty arguments", () => {
       assertAst("new a()", {
         type: "NewExpression",
-        callee: { type: "Identifier", name: "a" },
+        callee: { type: "Reference", name: "a" },
         arguments: [],
       });
     });
@@ -1424,7 +1428,7 @@ describe("parse standard JavaScript", () => {
     test("new with arguments", () => {
       assertAstShape("new a(42)", [
         "new",
-        { type: "Identifier", name: "a" },
+        { type: "Reference", name: "a" },
         42,
       ]);
     });
@@ -1432,7 +1436,7 @@ describe("parse standard JavaScript", () => {
     test("new with multiple arguments", () => {
       assertAstShape("new a(1, 2, 3)", [
         "new",
-        { type: "Identifier", name: "a" },
+        { type: "Reference", name: "a" },
         1,
         2,
         3,
@@ -1442,11 +1446,7 @@ describe("parse standard JavaScript", () => {
     test("new with member expression callee", () => {
       assertAstShape("new a.Constructor()", [
         "new",
-        [
-          ".",
-          { type: "Identifier", name: "a" },
-          { type: "Identifier", name: "Constructor" },
-        ],
+        { type: "Reference", name: "a.Constructor" },
       ]);
     });
 
@@ -1455,8 +1455,8 @@ describe("parse standard JavaScript", () => {
         "new",
         [
           "[",
-          { type: "Identifier", name: "a" },
-          { type: "Identifier", name: "b" },
+          { type: "Reference", name: "a" },
+          { type: "Reference", name: "b" },
         ],
       ]);
     });
@@ -1478,30 +1478,14 @@ describe("parse standard JavaScript", () => {
 
   describe("MemberExpression and optional chaining", () => {
     test("dot notation property access", () => {
-      assertAstShape("a.b", [
-        ".",
-        { type: "Identifier", name: "a" },
-        { type: "Identifier", name: "b" },
-      ]);
-    });
-
-    test("chained property access", () => {
-      assertAstShape("a.b.c", [
-        ".",
-        [
-          ".",
-          { type: "Identifier", name: "a" },
-          { type: "Identifier", name: "b" },
-        ],
-        { type: "Identifier", name: "c" },
-      ]);
+      assertAstShape("a.b", { type: "Reference", name: "a.b" });
     });
 
     test("bracket notation property access", () => {
       assertAstShape("a[b]", [
         "[",
-        { type: "Identifier", name: "a" },
-        { type: "Identifier", name: "b" },
+        { type: "Reference", name: "a" },
+        { type: "Reference", name: "b" },
       ]);
     });
 
@@ -1569,8 +1553,8 @@ describe("parse standard JavaScript", () => {
       const expr = ast.expression;
       assert.strictEqual(expr.type, "CallExpression");
       assert.strictEqual(expr.optional, true);
-      assert.strictEqual(expr.callee.type, "MemberExpression");
-      assert.strictEqual(expr.callee.property.name, "method");
+      assert.strictEqual(expr.callee.type, "Reference");
+      assert.strictEqual(expr.callee.name, "obj.method");
     });
   });
 
@@ -1588,7 +1572,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.type, "ArrowFunctionExpression");
       assert.strictEqual(ast.params.length, 1);
       assert.strictEqual(ast.params[0].name, "a");
-      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.type, "Reference");
       assert.strictEqual(ast.body.name, "a");
     });
 
@@ -1625,7 +1609,7 @@ describe("parse standard JavaScript", () => {
       assert.strictEqual(ast.type, "ArrowFunctionExpression");
       assert.strictEqual(ast.params.length, 1);
       assert.strictEqual(ast.params[0].name, "x");
-      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.type, "Reference");
       assert.strictEqual(ast.body.name, "x");
     });
 

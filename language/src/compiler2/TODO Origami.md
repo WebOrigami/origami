@@ -1,5 +1,7 @@
 ## File and Path Features
 
+- cache paths
+
 ### Paths
 
 - Path expressions: `a/b/c` as an alternative to `a['b']['c']`
@@ -14,12 +16,6 @@
 
 - File path as expression reads the file: `data.json`
 - URL as expression fetches the resource: `https://example.com/data.json`
-
-### Identifiers with Special Characters
-
-- Identifiers can include `.`, `@`, `~` anywhere
-- Identifiers can include `!`, `%`, `&`, `*`, `+`, `-`, `^`, `|` after first position
-- Allows natural reference to file names like: `index.md`, `404.html`, `my-picture`, `package-lock.json`
 
 ## Object Literal Enhancements
 
