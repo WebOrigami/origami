@@ -154,8 +154,12 @@ AssignmentExpression
 
 BindingElement
   = SingleNameBinding
-  / ArrayBindingPattern
-  / ObjectBindingPattern
+  / pattern:(ArrayBindingPattern / ObjectBindingPattern) initializer:(__ @Initializer)? {
+      if (initializer) {
+        return { type: "AssignmentPattern", left: pattern, right: initializer };
+      }
+      return pattern;
+    }
 
 BigIntLiteralSuffix
   = [nN]
@@ -433,9 +437,9 @@ IdentifierName
       return { type: "Identifier", name };
     }
 
-// Default value for a binding: = AssignmentExpression
+// Default value for a binding
 Initializer
-  = "=" __ @AssignmentExpression
+  = __ "=" __ @AssignmentExpression
 
 // Left-hand side expressions. Per spec, we'd want this to allow NewExpression,
 // CallExpression, OptionalExpression. But in a PEG grammar ordered choice
@@ -661,8 +665,8 @@ ObjectBindingElement
         shorthand: false
       };
     }
-  // Shorthand property: {x} means {x: x}
-  / key:BindingIdentifier initializer:(__ @Initializer)? {
+  // Shorthand property: { x } means { x: x }
+  / key:BindingIdentifier initializer:Initializer? {
       const valueNode = { type: "Identifier", name: key };
       const value = initializer 
         ? { type: "AssignmentPattern", left: valueNode, right: initializer }
@@ -874,7 +878,7 @@ SingleQuoteStringChar
   / !("'" / "\n" / "\r") @.
 
 SingleNameBinding
-  = name:BindingIdentifier initializer:(__ @Initializer)? {
+  = name:BindingIdentifier initializer:Initializer? {
       const node = { type: "Identifier", name };
       if (initializer) {
         return { type: "AssignmentPattern", left: node, right: initializer };

@@ -393,6 +393,49 @@ describe("compile2", () => {
     });
   });
 
+  assertJsEquivalence("function parameters: rest parameters", {
+    "simple rest parameter": "((...args) => args)(1, 2, 3)",
+    "rest parameter with head": "((head, ...tail) => [head, tail])(1, 2, 3)",
+    "function length with rest parameter": "((...args) => args.length)(1, 2, 3)",
+    "function length with head and rest": "((x, ...rest) => x)(1, 2, 3)",
+  });
+
+  assertJsEquivalence("function parameters: array destructuring", {
+    "simple array destructuring": "(([a, b]) => a + b)([10, 20])",
+    "array destructuring with extraction": "(([a, b, c]) => a * b + c)([2, 3, 4])",
+    "array destructuring with hole": "(([a, , c]) => a + c)([1, 2, 3])",
+    "nested array destructuring": "(([[a, b]]) => a + b)([[10, 20]])",
+    "array destructuring with rest": "(([a, b, ...rest]) => a + b + rest[0])([1, 2, 3, 4])",
+  });
+
+  assertJsEquivalence("function parameters: default values", {
+    "simple default parameter": "((a = 42) => a)()",
+    "default parameter with argument": "((a = 42) => a)(10)",
+    "multiple default parameters": "((a = 1, b = 2) => a + b)()",
+    "mixed required and default": "((a, b = 20) => a + b)(10)",
+    "array destructuring with defaults": "(([a = 1, b = 2]) => a + b)([])",
+    "array destructuring with partial defaults": "(([a = 1, b = 2]) => a + b)([10])",
+  });
+
+  assertJsEquivalence("function parameters: object destructuring", {
+    "simple object destructuring": "(({ a, b }) => a + b)({ a: 10, b: 20 })",
+    "object destructuring with renaming": "(({ a: x, b: y }) => x + y)({ a: 10, b: 20 })",
+    "object destructuring with defaults": "(({ a = 1, b = 2 }) => a + b)({})",
+    "object destructuring with partial defaults": "(({ a = 1, b = 2 }) => a + b)({ a: 10 })",
+  });
+
+  assertJsEquivalence("function parameters: nested destructuring", {
+    "nested array in object destructuring": "(({ x: [a, b] }) => a + b)({ x: [10, 20] })",
+    "nested object in array destructuring": "(([{ a, b }]) => a + b)([{ a: 10, b: 20 }])",
+    "deeply nested object destructuring": "(({ x: { a, b } }) => a + b)({ x: { a: 10, b: 20 } })",
+  });
+
+  assertJsEquivalence("function parameters: combined features", {
+    "array destructuring with default pattern": "(([a, b] = [1, 2]) => a + b)()",
+    "array destructuring default override": "(([a, b] = [1, 2]) => a + b)([10, 20])",
+    "object destructuring with default pattern": "(({ a = 1, b = 2 } = {}) => a + b)()",
+  });
+
   describe("compilation errors", () => {
     test("rejects invalid syntax", () => {
       assert.throws(() => {
