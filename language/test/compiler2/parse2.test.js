@@ -1821,6 +1821,80 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].elements[2].type, "RestElement");
       assert.strictEqual(ast.params[0].elements[2].argument.name, "rest");
     });
+
+    test("({x, y}) => x + y (object destructuring)", () => {
+      const ast = parseExpression("({x, y}) => x + y");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 2);
+      assert.strictEqual(ast.params[0].properties[0].type, "Property");
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].shorthand, true);
+      assert.strictEqual(ast.params[0].properties[1].type, "Property");
+      assert.strictEqual(ast.params[0].properties[1].key.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].value.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].shorthand, true);
+    });
+
+    test("({x: a, y: b}) => a + b (object destructuring with renaming)", () => {
+      const ast = parseExpression("({x: a, y: b}) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 2);
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.name, "a");
+      assert.strictEqual(ast.params[0].properties[0].shorthand, false);
+      assert.strictEqual(ast.params[0].properties[1].key.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].value.name, "b");
+      assert.strictEqual(ast.params[0].properties[1].shorthand, false);
+    });
+
+    test("({x = 1, y = 2}) => x + y (object destructuring with defaults)", () => {
+      const ast = parseExpression("({x = 1, y = 2}) => x + y");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 2);
+      assert.strictEqual(ast.params[0].properties[0].type, "Property");
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].properties[0].value.left.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.right.value, 1);
+      assert.strictEqual(ast.params[0].properties[1].type, "Property");
+      assert.strictEqual(ast.params[0].properties[1].key.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].value.type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].properties[1].value.left.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].value.right.value, 2);
+    });
+
+    test("({x, y, ...rest}) => x + y (object destructuring with rest)", () => {
+      const ast = parseExpression("({x, y, ...rest}) => x + y");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 3);
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].shorthand, true);
+      assert.strictEqual(ast.params[0].properties[1].key.name, "y");
+      assert.strictEqual(ast.params[0].properties[1].shorthand, true);
+      assert.strictEqual(ast.params[0].properties[2].type, "RestElement");
+      assert.strictEqual(ast.params[0].properties[2].argument.name, "rest");
+    });
+
+    test("(a, {x, y}) => a + x + y (mixed simple and object destructuring)", () => {
+      const ast = parseExpression("(a, {x, y}) => a + x + y");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.params[1].type, "ObjectPattern");
+      assert.strictEqual(ast.params[1].properties.length, 2);
+      assert.strictEqual(ast.params[1].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[1].properties[1].key.name, "y");
+    });
   });
 
   describe("comments", () => {

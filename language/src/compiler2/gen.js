@@ -403,6 +403,31 @@ function generateMergedObject(codes) {
   return [ops.merge, ...mergedCodes];
 }
 
+function generateObjectBindings(properties, baseCode, context) {
+  const listedProperties = [];
+  return properties.flatMap((property) => {
+    switch (property.type) {
+      case "RestElement":
+        // A rest parameter in an object binding excludes the properties that
+        // have been listed so far.
+        const excludeCode = [ops.array, ...listedProperties];
+        const restCode = [ops.paramRest, baseCode, excludeCode];
+        return generateParamBindings(property.argument, restCode, context);
+
+      case "Property":
+        // Extract the `key` from the base code
+        const keyCode = [baseCode, property.key.name];
+        listedProperties.push(property.key.name);
+        return generateParamBindings(property.value, keyCode, context);
+
+      default:
+        throw new Error(
+          `Unsupported object binding property type: ${property.type}`,
+        );
+    }
+  });
+}
+
 /**
  * Generate an ops.optional call for an optional property access and remaining
  * accesses.
@@ -505,6 +530,9 @@ function generateParamBindings(param, baseCode, context) {
 
     case "AssignmentPattern":
       return generateParamAssignment(param, baseCode, context);
+
+    case "ObjectPattern":
+      return generateObjectBindings(param.properties, baseCode, context);
 
     case "RestElement":
       // Rest element: collect remaining arguments via .slice(). RestElement is

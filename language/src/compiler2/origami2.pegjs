@@ -155,6 +155,7 @@ AssignmentExpression
 BindingElement
   = SingleNameBinding
   / ArrayBindingPattern
+  / ObjectBindingPattern
 
 BigIntLiteralSuffix
   = [nN]
@@ -650,9 +651,46 @@ NumericLiteral
 NumericLiteralSeparator
   = "_"
 
+ObjectBindingElement
+  = key:BindingIdentifier __ ":" __ value:BindingElement {
+      return {
+        type: "Property",
+        kind: "init",
+        key: { type: "Identifier", name: key },
+        value,
+        shorthand: false
+      };
+    }
+  // Shorthand property: {x} means {x: x}
+  / key:BindingIdentifier initializer:(__ @Initializer)? {
+      const valueNode = { type: "Identifier", name: key };
+      const value = initializer 
+        ? { type: "AssignmentPattern", left: valueNode, right: initializer }
+        : valueNode;
+      return {
+        type: "Property",
+        kind: "init",
+        key: { type: "Identifier", name: key },
+        value,
+        shorthand: true
+      };
+    }
+  / RestElement
+
+ObjectBindingElementList
+  = @ObjectBindingElement|0.., separator| separator?
+
 ObjectLiteral
   = "{" __ properties:PropertyDefinitionList __ "}" {
       return { type: "ObjectExpression", properties };
+    }
+
+ObjectBindingPattern
+  = "{" __ properties:ObjectBindingElementList? __ "}" {
+      return {
+        type: "ObjectPattern",
+        properties: properties || []
+      };
     }
 
 OctalDigit

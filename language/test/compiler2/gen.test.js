@@ -1679,6 +1679,187 @@ describe("code generator", () => {
         ],
       );
     });
+
+    test("({a, b: c}) => a + c (object destructuring)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ObjectPattern",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "a" },
+                  value: { type: "Identifier", name: "a" },
+                  shorthand: true,
+                },
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "b" },
+                  value: { type: "Identifier", name: "c" },
+                  shorthand: false,
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "c" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[ops.params, 0], 0], "a"]],
+            ["c", [[[ops.params, 0], 0], "b"]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "c"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("({x = 1, y = 2}) => x + y (object destructuring with defaults)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ObjectPattern",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "x" },
+                  value: {
+                    type: "AssignmentPattern",
+                    left: { type: "Identifier", name: "x" },
+                    right: { type: "Literal", value: 1 },
+                  },
+                  shorthand: true,
+                },
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "y" },
+                  value: {
+                    type: "AssignmentPattern",
+                    left: { type: "Identifier", name: "y" },
+                    right: { type: "Literal", value: 2 },
+                  },
+                  shorthand: true,
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "x" },
+            right: { type: "Identifier", name: "y" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["x", [ops.defaultValue, [[[ops.params, 0], 0], "x"], 1]],
+            ["y", [ops.defaultValue, [[[ops.params, 0], 0], "y"], 2]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "x"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "y"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("({x, y, ...rest}) => x + y (object destructuring with rest)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ObjectPattern",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "x" },
+                  value: { type: "Identifier", name: "x" },
+                  shorthand: true,
+                },
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "y" },
+                  value: { type: "Identifier", name: "y" },
+                  shorthand: true,
+                },
+                {
+                  type: "RestElement",
+                  argument: { type: "Identifier", name: "rest" },
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "x" },
+            right: { type: "Identifier", name: "y" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["x", [[[ops.params, 0], 0], "x"]],
+            ["y", [[[ops.params, 0], 0], "y"]],
+            [
+              "rest",
+              [ops.paramRest, [[ops.params, 0], 0], [ops.array, "x", "y"]],
+            ],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "x"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "y"],
+            ],
+          ],
+        ],
+      );
+    });
   });
 
   describe("BinaryExpression", () => {

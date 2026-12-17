@@ -16,8 +16,6 @@ This document lists standard JavaScript features present in the original `origam
 
 In Origami these are only available in arrow function parameters:
 
-- Rest parameters: `(a, b, ...rest)`
-- Array destructuring with rest: `[head, ...tail]`
 - Object destructuring: `{x, y}`
 - Nested destructuring: `{a: {b}}`
 
