@@ -456,6 +456,44 @@ describe("compile2", () => {
     });
   });
 
+  describe("async arrow functions", () => {
+    test("async with parenthesized params compiles", async () => {
+      // async keyword is parsed but ignored; just verify it compiles and runs
+      const fnFactory = expression("async (a) => a + 1", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn(5);
+      assert.strictEqual(result, 6);
+    });
+
+    test("async with single param compiles", async () => {
+      const fnFactory = expression("async x => x * 2", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn(10);
+      assert.strictEqual(result, 20);
+    });
+
+    test("async with no params compiles", async () => {
+      const fnFactory = expression("async () => 42", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn();
+      assert.strictEqual(result, 42);
+    });
+
+    test("async with destructured params compiles", async () => {
+      const fnFactory = expression("async ([a, b]) => a + b", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn([1, 2]);
+      assert.strictEqual(result, 3);
+    });
+
+    test("async with rest params compiles", async () => {
+      const fnFactory = expression("async (...args) => args.length", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn("x", "y");
+      assert.strictEqual(result, 2);
+    });
+  });
+
   describe("source as object", () => {
     test("accepts source as object with text property", () => {
       return assertCompile({ text: "5 + 10" }, 15);

@@ -124,7 +124,7 @@ ArrayLiteral
 
 // Arrow function: (params) => body or single => body
 ArrowFunctionExpression
-  = "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:AssignmentExpression {
+  = async:AsyncToken? __ "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params,
@@ -132,7 +132,7 @@ ArrowFunctionExpression
         expression: true
       };
     }
-  / param:IdentifierName __ "=>" __ body:AssignmentExpression {
+  / async:AsyncToken? __ param:IdentifierName __ "=>" __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params: [{ type: "Identifier", name: param }],
@@ -392,6 +392,10 @@ ExponentPart
 // AssignmentExpression, but Origami doesn't have assignments.
 Expression
   = CommaExpression
+
+// "async" keyword token with word boundary check
+AsyncToken
+  = "async" !([a-zA-Z0-9_$])
 
 // Tokens for unary operators and other keywords
 // Each includes a word boundary check to prevent matching partial words like "newVariable"

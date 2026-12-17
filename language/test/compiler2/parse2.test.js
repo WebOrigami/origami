@@ -1934,6 +1934,36 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].properties[0].value.properties[0].key.name, "y");
       assert.strictEqual(ast.params[0].properties[0].value.properties[1].key.name, "z");
     });
+
+    test("async (a) => a (async with parenthesized params)", () => {
+      const ast = parseExpression("async (a) => a");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "a");
+    });
+
+    test("async x => x (async with single param)", () => {
+      const ast = parseExpression("async x => x");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].name, "x");
+    });
+
+    test("async () => 42 (async with no params)", () => {
+      const ast = parseExpression("async () => 42");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 0);
+    });
+
+    test("async ([a, b]) => a + b (async with destructuring)", () => {
+      const ast = parseExpression("async ([a, b]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 2);
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[1].name, "b");
+    });
   });
 
   describe("comments", () => {
