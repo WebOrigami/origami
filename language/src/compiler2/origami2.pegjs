@@ -132,7 +132,7 @@ ArrowFunctionExpression
         expression: true
       };
     }
-  / param:Identifier __ "=>" __ body:AssignmentExpression {
+  / param:IdentifierName __ "=>" __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params: [{ type: "Identifier", name: param }],
@@ -175,7 +175,7 @@ BinaryIntegerLiteral
 
 // Identifier as a function parameter
 BindingIdentifier
-  = Identifier
+  = IdentifierName
 
 // Binary & (left-associative)
 BitwiseANDExpression
@@ -426,16 +426,26 @@ HexIntegerLiteral
       return { base: 16, digits: stripSeparators(digits), prefix };
     }
 
-// Identifier: standard JavaScript identifier rules. Starts with letter,
-// underscore, or $; followed by letters, digits, underscores, or $.
+// Identifier reference (cannot be a reserved word)
 Identifier
-  = !ReservedWord @$([a-zA-Z_$][a-zA-Z0-9_$]*)
-
-// Identifier reference
-IdentifierName
-  = name:Identifier {
+  = !ReservedWord name:IdentifierName {
       return { type: "Identifier", name };
     }
+
+// Base lexical rule matching any valid identifier sequence (can include
+// reserved words)
+IdentifierName
+  = $(IdentifierStart IdentifierPart*)
+
+// Continuation of a JavaScript identifier
+// https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#prod-IdentifierPart
+IdentifierPart "JavaScript identifier continuation"
+  = char:. &{ return char.match(/[$_\p{ID_Continue}]/u) }
+
+// Start of a JavaScript identifier
+// https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#prod-IdentifierStart
+IdentifierStart "JavaScript identifier start"
+  = char:. &{ return char.match(/[$_\p{ID_Start}]/u) }
 
 // Default value for a binding
 Initializer
@@ -500,7 +510,7 @@ LogicalORExpression
 
 // Returns a partial MemberExpression node
 MemberAccess
-  = __ "?." __ property:Identifier {
+  = __ "?." __ property:IdentifierName {
       return {
         type: "MemberExpression",
         property: { type: "Identifier", name: property },
@@ -515,7 +525,7 @@ MemberAccess
         optional: true
       };
     }
-  / __ "." __ property:Identifier {
+  / __ "." __ property:IdentifierName {
       return {
         type: "MemberExpression",
         property: { type: "Identifier", name: property }
@@ -535,7 +545,7 @@ MemberAccessOrTemplate
   = __ "[" __ property:Expression __ "]" {
       return { type: "MemberExpression", property, computed: true };
     }
-  / __ "." __ property:IdentifierName {
+  / __ "." __ property:Identifier {
       return { type: "MemberExpression", property, computed: false };
     }
   / template:TemplateLiteral {
@@ -715,7 +725,7 @@ OptionalChain
       / __ "?.[" __ property:Expression __ "]" {
         return { type: "MemberExpression", property, computed: true, optional: true };
       }
-      / __ "?." __ property:IdentifierName {
+      / __ "?." __ property:Identifier {
         return { type: "MemberExpression", property, optional: true };
       }
       / __ args:Arguments {
@@ -724,7 +734,7 @@ OptionalChain
       / __ "[" __ property:Expression __ "]" {
         return { type: "MemberExpression", property, computed: true };
       }
-      / __ "." __ property:IdentifierName {
+      / __ "." __ property:Identifier {
         return { type: "MemberExpression", property };
       }
     )*
@@ -748,7 +758,7 @@ OptionalExpression
 PrimaryExpression
   = Literal
   / TemplateLiteral
-  / IdentifierName
+  / Identifier
   / ArrayLiteral
   / ObjectLiteral
   / "(" __ @Expression __ ")"
@@ -758,7 +768,7 @@ PropertyDefinition
       return { type: "Property", kind: "init", key, value };
     }
   // Shorthand property
-  / key:IdentifierName {
+  / key:Identifier {
       return {
         type: "Property",
         kind: "init",
@@ -773,7 +783,7 @@ PropertyDefinitionList
 
 PropertyName
   = ComputedPropertyName
-  / Identifier
+  / IdentifierName
   / StringLiteral
   / NumericLiteral
 
