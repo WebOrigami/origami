@@ -1701,6 +1701,78 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].elements[0].elements[0].name, "a");
       assert.strictEqual(ast.params[0].elements[0].elements[1].name, "b");
     });
+
+    test("(a = 1) => a (simple param with default)", () => {
+      const ast = parseExpression("(a = 1) => a");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].left.type, "Identifier");
+      assert.strictEqual(ast.params[0].left.name, "a");
+      assert.strictEqual(ast.params[0].right.type, "Literal");
+      assert.strictEqual(ast.params[0].right.value, 1);
+    });
+
+    test("(a = 1, b = 2) => a + b (multiple params with defaults)", () => {
+      const ast = parseExpression("(a = 1, b = 2) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].left.name, "a");
+      assert.strictEqual(ast.params[0].right.value, 1);
+      assert.strictEqual(ast.params[1].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[1].left.name, "b");
+      assert.strictEqual(ast.params[1].right.value, 2);
+    });
+
+    test("([a = 1, b = 2]) => a + b (array destructuring with defaults)", () => {
+      const ast = parseExpression("([a = 1, b = 2]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 2);
+      assert.strictEqual(ast.params[0].elements[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].elements[0].left.name, "a");
+      assert.strictEqual(ast.params[0].elements[0].right.value, 1);
+      assert.strictEqual(ast.params[0].elements[1].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].elements[1].left.name, "b");
+      assert.strictEqual(ast.params[0].elements[1].right.value, 2);
+    });
+
+    test("([a = 1, , c = 3]) => a + c (destructuring with holes and defaults)", () => {
+      const ast = parseExpression("([a = 1, , c = 3]) => a + c");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 3);
+      assert.strictEqual(ast.params[0].elements[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].elements[0].left.name, "a");
+      assert.strictEqual(ast.params[0].elements[1], null);
+      assert.strictEqual(ast.params[0].elements[2].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].elements[2].left.name, "c");
+    });
+
+    test("(a, [b = 2]) => a + b (mixed simple and destructuring with defaults)", () => {
+      const ast = parseExpression("(a, [b = 2]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].name, "a");
+      assert.strictEqual(ast.params[1].type, "ArrayPattern");
+      assert.strictEqual(ast.params[1].elements.length, 1);
+      assert.strictEqual(ast.params[1].elements[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[1].elements[0].left.name, "b");
+      assert.strictEqual(ast.params[1].elements[0].right.value, 2);
+    });
+
+    test("(a = 1 + 2) => a (default with expression)", () => {
+      const ast = parseExpression("(a = 1 + 2) => a");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "AssignmentPattern");
+      assert.strictEqual(ast.params[0].right.type, "BinaryExpression");
+      assert.strictEqual(ast.params[0].right.operator, "+");
+    });
   });
 
   describe("comments", () => {

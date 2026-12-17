@@ -79,7 +79,7 @@ AdditiveOperator
 // Individual argument in a function call
 ArgumentListItem
   = SpreadElement
-  / ConditionalExpression
+  / AssignmentExpression
 
 // Comma-separated list of arguments (without parentheses)
 ArgumentList
@@ -109,7 +109,7 @@ ArrayBindingPattern
 
 ArrayElement
   = SpreadElement
-  / ConditionalExpression
+  / AssignmentExpression
   // Hole in a sparse array
   / &"," {
       return { type: "Literal", value: undefined };
@@ -123,7 +123,7 @@ ArrayLiteral
 
 // Arrow function: (params) => body or single => body
 ArrowFunctionExpression
-  = "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:ConditionalExpression {
+  = "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params,
@@ -131,7 +131,7 @@ ArrowFunctionExpression
         expression: true
       };
     }
-  / param:Identifier __ "=>" __ body:ConditionalExpression {
+  / param:Identifier __ "=>" __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params: [{ type: "Identifier", name: param }],
@@ -143,6 +143,13 @@ ArrowFunctionExpression
 
 ArrowParameterList
   = FormalParameter|0.., separator|
+
+// Origami only supports expressions, not statements, so the only form allowed
+// is ConditionalExpression. We keep the term AssignmentExpression in the
+// grammar so that the definition of other grammar terms that reference this can
+// match the ECMAScript spec.
+AssignmentExpression
+  = ConditionalExpression
 
 BindingElement
   = SingleNameBinding
@@ -262,7 +269,7 @@ comment
   / "/*" (!"*/" .)* "*/"
 
 ComputedPropertyName
-  = "[" __ expression:ConditionalExpression __ "]" {
+  = "[" __ expression:AssignmentExpression __ "]" {
       return { type: "ComputedPropertyName", expression };
     }
 
@@ -422,6 +429,10 @@ IdentifierName
   = name:Identifier {
       return { type: "Identifier", name };
     }
+
+// Default value for a binding: = AssignmentExpression
+Initializer
+  = "=" __ @AssignmentExpression
 
 // Left-hand side expressions. Per spec, we'd want this to allow NewExpression,
 // CallExpression, OptionalExpression. But in a PEG grammar ordered choice
@@ -699,7 +710,7 @@ PrimaryExpression
   / "(" __ @Expression __ ")"
 
 PropertyDefinition
-  = key:PropertyName __ ":" __ value:ConditionalExpression {
+  = key:PropertyName __ ":" __ value:AssignmentExpression {
       return { type: "Property", kind: "init", key, value };
     }
   // Shorthand property
@@ -815,12 +826,16 @@ SingleQuoteStringChar
   / !("'" / "\n" / "\r") @.
 
 SingleNameBinding
-  = name:BindingIdentifier {
-      return { type: "Identifier", name };
+  = name:BindingIdentifier initializer:(__ @Initializer)? {
+      const node = { type: "Identifier", name };
+      if (initializer) {
+        return { type: "AssignmentPattern", left: node, right: initializer };
+      }
+      return node;
     }
 
 SpreadElement
-  = "..." __ argument:ConditionalExpression {
+  = "..." __ argument:AssignmentExpression {
       return { type: "SpreadElement", argument };
     }
 

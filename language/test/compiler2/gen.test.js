@@ -1253,6 +1253,89 @@ describe("code generator", () => {
       );
     });
 
+    test("(a = 1) => a (simple assignment pattern with default)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "AssignmentPattern",
+              left: { type: "Identifier", name: "a" },
+              right: { type: "Literal", value: 1 },
+            },
+          ],
+          body: { type: "Identifier", name: "a" },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          0,
+          [["a", [ops.defaultValue, [[ops.params, 0], 0], 1]]],
+          [
+            [ops.params, 0],
+            [ops.literal, "a"],
+          ],
+        ],
+      );
+    });
+
+    test("([a, b] = [1, 2]) => a + b (array destructuring with default)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "AssignmentPattern",
+              left: {
+                type: "ArrayPattern",
+                elements: [
+                  { type: "Identifier", name: "a" },
+                  { type: "Identifier", name: "b" },
+                ],
+              },
+              right: {
+                type: "ArrayExpression",
+                elements: [
+                  { type: "Literal", value: 1 },
+                  { type: "Literal", value: 2 },
+                ],
+              },
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          0,
+          [
+            [
+              "__temp0__",
+              [ops.defaultValue, [[ops.params, 0], 0], [ops.array, 1, 2]],
+            ],
+            ["a", [[[ops.inherited, 0], "__temp0__"], 0]],
+            ["b", [[[ops.inherited, 0], "__temp0__"], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
+          ],
+        ],
+      );
+    });
+
     test("(a, b) => a + b", () => {
       assertGen(
         {

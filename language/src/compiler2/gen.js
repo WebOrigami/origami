@@ -44,12 +44,24 @@ const generators = {
     const paramBaseCode = [ops.params, 0]; // gets current stack frame
     const paramBindings = generateArrayBindings(params, paramBaseCode, context);
 
+    // Calculate function `length` (number of expected arguments). This is the
+    // number of parameters up to the first default value or rest parameter.
+    let length = 0;
+    for (const param of params) {
+      // TODO: Check for rest parameter too
+      if (param.type === "AssignmentPattern") {
+        // Default value or rest parameter: stop counting
+        break;
+      }
+      length++;
+    }
+
     // Generate body with new locals scope
     const names = paramBindings.map(([name]) => name);
     const locals = [...(context.locals || []), { names }];
     const bodyCode = gen(body, { ...context, locals });
 
-    return [ops.lambda, params.length, paramBindings, bodyCode];
+    return [ops.lambda, length, paramBindings, bodyCode];
   },
 
   BinaryExpression(node, context) {
@@ -367,10 +379,16 @@ function generateAccessChain(baseCode, chain, context) {
  * destructuring pattern.
  */
 function generateArrayBindings(params, baseCode, context) {
-  return params.flatMap((param, index) =>
-    // Skip null holes in array patterns
-    param ? generateParamBindings(param, [baseCode, index], context) : [],
-  );
+  return params.flatMap((param, index) => {
+    if (!param) {
+      // Skip null holes in array patterns
+      return [];
+    }
+
+    // Add the parameter index to the context
+    const newContext = { ...context, paramIndex: index };
+    return generateParamBindings(param, [baseCode, index], newContext);
+  });
 }
 
 /**
@@ -450,6 +468,31 @@ function generateOptionalWrapper(baseCode, bodyCodeFn) {
 }
 
 /**
+ * Generate the code for a parameter assignment.
+ */
+function generateParamAssignment(param, baseCode, context) {
+  const valueCode = gen(param.right, context);
+  const defaultCode = [ops.defaultValue, baseCode, valueCode];
+  if (param.left.type === "Identifier") {
+    // Assignment to a variable like `a = 1`
+    return [[param.left.name, defaultCode]];
+  } else {
+    // Complex assignment, e.g., `[a, b] = [1, 2]`
+
+    // Generate a temporary binding for the complex assignment
+    const { paramIndex } = context;
+    const tempName = `__temp${paramIndex}__`;
+    // Use the temporary variable in the bindings for the assignment
+    const assignmentBindings = generateParamBindings(
+      param.left,
+      [[ops.inherited, 0], tempName],
+      context,
+    );
+    return [[tempName, defaultCode], ...assignmentBindings];
+  }
+}
+
+/**
  * Generate the bindings for a single arrow function parameter. This can
  * return multiple bindings for a single parameter.
  */
@@ -457,8 +500,13 @@ function generateParamBindings(param, baseCode, context) {
   switch (param.type) {
     case "Identifier":
       return [[param.name, baseCode]];
+
     case "ArrayPattern":
       return generateArrayBindings(param.elements, baseCode, context);
+
+    case "AssignmentPattern":
+      return generateParamAssignment(param, baseCode, context);
+
     default:
       throw new Error(`Unsupported parameter type: ${param.type}`);
   }

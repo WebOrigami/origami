@@ -18,7 +18,6 @@ In Origami these are only available in arrow function parameters:
 
 - Default parameters: `(x = 1) => expr`
 - Rest parameters: `(a, b, ...rest)`
-- Array destructuring: `[a, b]`
 - Array destructuring with rest: `[head, ...tail]`
 - Object destructuring: `{x, y}`
 - Nested destructuring: `{a: {b}}`
