@@ -1,34 +1,7 @@
-# Standard JavaScript Expression Support TODO
-
-This document lists standard JavaScript features present in the original `origami.pegjs` grammar that are not yet implemented in the new `origami2.pegjs` grammar.
-
 ## Identifiers
 
 - Spec-compliant identifiers
 
-## Operators
-
 ## Await
 
 - Origami treats the `await` keyword as optional: `await <expr>` is equivalent to `<expr>`.
-
-## Arrow Functions
-
-In Origami these are only available in arrow function parameters:
-
-- Object destructuring: `{x, y}`
-- Nested destructuring: `{a: {b}}`
-
-## Unsupported JavaScript Features
-
-Origami intentionally does **not** support:
-
-- Statements and control flow: `if`, `for`, `while`, `do`, `switch`, `try`, etc.
-- Variable/constant declarations: `var`, `let`, `const`
-- Function declarations: `function` keyword
-- Class definitions: `class`, `extends`, `super`
-- Generators: `function*`, `yield`
-- Side-effect operators: `++`, `--`, `=`, `+=`, etc.
-- Delete operator
-- `this` binding
-- Module imports (use paths instead)

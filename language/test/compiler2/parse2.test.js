@@ -1895,6 +1895,45 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[1].properties[0].key.name, "x");
       assert.strictEqual(ast.params[1].properties[1].key.name, "y");
     });
+
+    test("({x: [a, b]}) => a + b (nested array in object destructuring)", () => {
+      const ast = parseExpression("({x: [a, b]}) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 1);
+      assert.strictEqual(ast.params[0].properties[0].type, "Property");
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].properties[0].value.elements.length, 2);
+      assert.strictEqual(ast.params[0].properties[0].value.elements[0].name, "a");
+      assert.strictEqual(ast.params[0].properties[0].value.elements[1].name, "b");
+    });
+
+    test("([{x, y}]) => x + y (nested object in array destructuring)", () => {
+      const ast = parseExpression("([{x, y}]) => x + y");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 1);
+      assert.strictEqual(ast.params[0].elements[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].elements[0].properties.length, 2);
+      assert.strictEqual(ast.params[0].elements[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].elements[0].properties[1].key.name, "y");
+    });
+
+    test("({x: {y, z}}) => y + z (deeply nested object destructuring)", () => {
+      const ast = parseExpression("({x: {y, z}}) => y + z");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties.length, 1);
+      assert.strictEqual(ast.params[0].properties[0].key.name, "x");
+      assert.strictEqual(ast.params[0].properties[0].value.type, "ObjectPattern");
+      assert.strictEqual(ast.params[0].properties[0].value.properties.length, 2);
+      assert.strictEqual(ast.params[0].properties[0].value.properties[0].key.name, "y");
+      assert.strictEqual(ast.params[0].properties[0].value.properties[1].key.name, "z");
+    });
   });
 
   describe("comments", () => {

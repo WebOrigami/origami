@@ -1860,6 +1860,186 @@ describe("code generator", () => {
         ],
       );
     });
+
+    test("({x: [a, b]}) => a + b (nested array in object destructuring)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ObjectPattern",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "x" },
+                  value: {
+                    type: "ArrayPattern",
+                    elements: [
+                      { type: "Identifier", name: "a" },
+                      { type: "Identifier", name: "b" },
+                    ],
+                  },
+                  shorthand: false,
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[[ops.params, 0], 0], "x"], 0]],
+            ["b", [[[[ops.params, 0], 0], "x"], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("([{x, y}]) => x + y (nested object in array destructuring)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ArrayPattern",
+              elements: [
+                {
+                  type: "ObjectPattern",
+                  properties: [
+                    {
+                      type: "Property",
+                      kind: "init",
+                      key: { type: "Identifier", name: "x" },
+                      value: { type: "Identifier", name: "x" },
+                      shorthand: true,
+                    },
+                    {
+                      type: "Property",
+                      kind: "init",
+                      key: { type: "Identifier", name: "y" },
+                      value: { type: "Identifier", name: "y" },
+                      shorthand: true,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "x" },
+            right: { type: "Identifier", name: "y" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["x", [[[[ops.params, 0], 0], 0], "x"]],
+            ["y", [[[[ops.params, 0], 0], 0], "y"]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "x"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "y"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("({x: {y, z}}) => y + z (deeply nested object destructuring)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ObjectPattern",
+              properties: [
+                {
+                  type: "Property",
+                  kind: "init",
+                  key: { type: "Identifier", name: "x" },
+                  value: {
+                    type: "ObjectPattern",
+                    properties: [
+                      {
+                        type: "Property",
+                        kind: "init",
+                        key: { type: "Identifier", name: "y" },
+                        value: { type: "Identifier", name: "y" },
+                        shorthand: true,
+                      },
+                      {
+                        type: "Property",
+                        kind: "init",
+                        key: { type: "Identifier", name: "z" },
+                        value: { type: "Identifier", name: "z" },
+                        shorthand: true,
+                      },
+                    ],
+                  },
+                  shorthand: false,
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "y" },
+            right: { type: "Identifier", name: "z" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["y", [[[[ops.params, 0], 0], "x"], "y"]],
+            ["z", [[[[ops.params, 0], 0], "x"], "z"]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "y"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "z"],
+            ],
+          ],
+        ],
+      );
+    });
   });
 
   describe("BinaryExpression", () => {
