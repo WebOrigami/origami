@@ -152,6 +152,12 @@ ArrowParameterList
 AssignmentExpression
   = ConditionalExpression
 
+AsyncToken
+  = "async" !IdentifierPart
+
+AwaitToken
+  = "await" !IdentifierPart
+
 BindingElement
   = SingleNameBinding
   / pattern:(ArrayBindingPattern / ObjectBindingPattern) initializer:(__ @Initializer)? {
@@ -393,14 +399,8 @@ ExponentPart
 Expression
   = CommaExpression
 
-// "async" keyword token with word boundary check
-AsyncToken
-  = "async" !([a-zA-Z0-9_$])
-
-// Tokens for unary operators and other keywords
-// Each includes a word boundary check to prevent matching partial words like "newVariable"
 FalseToken
-  = "false" !([a-zA-Z0-9_$])
+  = "false" !IdentifierPart
 
 // Parameter in an arrow function
 FormalParameter
@@ -412,11 +412,11 @@ HexDigit
 
 // "instanceof" operator token with word boundary check
 InstanceofToken
-  = "instanceof" !([a-zA-Z0-9_$])
+  = "instanceof" !IdentifierPart
 
 // "in" operator token with word boundary check
 InToken
-  = "in" !([a-zA-Z0-9_$])
+  = "in" !IdentifierPart
 
 // Hex escape sequence: \xHH (two hex digits)
 HexEscapeSequence
@@ -610,7 +610,7 @@ NewExpression
     }
 
 NewToken
-  = "new" !([a-zA-Z0-9_$])
+  = "new" !IdentifierPart
 
 NonDecimalIntegerLiteral
   = HexIntegerLiteral
@@ -646,7 +646,7 @@ NullLiteral
     }
 
 NullToken
-  = "null" !([a-zA-Z0-9_$])
+  = "null" !IdentifierPart
 
 // Hex, octal, binary, or decimal (with optional BigInt suffix)
 NumericLiteral
@@ -969,15 +969,18 @@ TemplateLiteralPart
   }
 
 TrueToken
-  = "true" !([a-zA-Z0-9_$])
+  = "true" !IdentifierPart
 
 TypeofToken
-  = "typeof" !([a-zA-Z0-9_$])
+  = "typeof" !IdentifierPart
 
 // Unary prefix operators (right-associative)
 UnaryExpression
   = operator:UnaryOperator __ argument:UnaryExpression {
-      return { type: "UnaryExpression", operator, argument };
+      // In Origami `await` is a no-op
+      return operator === "await"
+        ? argument
+        : { type: "UnaryExpression", operator, argument }; 
     }
   / LeftHandSideExpression
 
@@ -986,6 +989,7 @@ UnaryOperator
   / "-"
   / "!"
   / "~"
+  / $AwaitToken
   / $TypeofToken
   / $VoidToken
 
@@ -995,26 +999,24 @@ UndefinedLiteral
     }
 
 UndefinedToken
-  = "undefined" !([a-zA-Z0-9_$])
+  = "undefined" !IdentifierPart
 
 // \u{HHHHHH}
 UnicodeCodePointEscapeSequence
-  = "\\u{" hex:$([0-9a-fA-F]+) "}" { return String.fromCodePoint(parseInt(hex, 16)); }
+  = "\\u{" hex:$(HexDigit+) "}" { return String.fromCodePoint(parseInt(hex, 16)); }
 
 // \uHHHH (four hex digits)
 UnicodeEscapeSequence
   = "\\u" hex:$(HexDigit HexDigit HexDigit HexDigit) { return String.fromCharCode(parseInt(hex, 16)); }
 
 // Update expressions (exists for ECMAScript spec consistency, but Origami
-// doesn't support ++/-- since it's strictly an expression language, not
-// statement-based)
+// doesn't support ++/-- since it's strictly an expression language)
 UpdateExpression
   = UnaryExpression
 
 VoidToken
-  = "void" !([a-zA-Z0-9_$])
+  = "void" !IdentifierPart
 
-// Whitespace character: any character matched by /\s/
 whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
   // `/s` definition to avoid missing any.

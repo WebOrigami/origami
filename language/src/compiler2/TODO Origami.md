@@ -1,7 +1,3 @@
-# Origami Expression Dialect TODO
-
-This document lists Origami-specific language features that extend or modify standard JavaScript syntax, organized for implementation in the new `origami2.pegjs` grammar and corresponding code generator.
-
 ## File and Path Features
 
 ### Paths
@@ -18,7 +14,6 @@ This document lists Origami-specific language features that extend or modify sta
 
 - File path as expression reads the file: `data.json`
 - URL as expression fetches the resource: `https://example.com/data.json`
-- Parenthesized file/URL for property access and auto-parsing: `(data.json).name`
 
 ### Identifiers with Special Characters
 
@@ -67,23 +62,8 @@ This document lists Origami-specific language features that extend or modify sta
 ## Pipe Operator
 
 - Pipe operator: `a → b → c` or `a -> b -> c`
-- Equivalent to: `c(b(a))`
-- Passes value left-to-right for function application
-- Useful for avoiding deeply nested function calls
-- Can be combined with arrow functions for multi-argument cases
 
-## Operator Spacing Requirements
+## Template documents
 
-- Spaces required around binary operators: `a + b`, `a / b` (not `a+b`, `a/b`)
-- Without spaces, operators are treated as identifier characters: `package-lock.json`
-- Unary operators don't require spaces: `-x`, `!y`, `~z`
-
-## Implicit Async/Await
-
-- `await` keyword is accepted but has no effect (always awaited)
-- `async` keyword is accepted but has no effect
-
-## Implicit Object Return
-
-- Arrow functions can directly return objects without parentheses: `() => { a: 1 }`
-  - Equivalent to `() => ({ a: 1 })`
+- front matter
+- backticks

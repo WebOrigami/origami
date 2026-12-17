@@ -494,6 +494,26 @@ describe("compile2", () => {
     });
   });
 
+  describe("await expressions", () => {
+    test("await on literal is dropped", async () => {
+      return assertCompile("await 42", 42);
+    });
+
+    test("await in async arrow function", async () => {
+      const fnFactory = expression("async () => await 42", { globals: jsGlobals });
+      const fn = await fnFactory();
+      const result = await fn();
+      assert.strictEqual(result, 42);
+    });
+
+    test("await with function call", async () => {
+      return assertCompile(
+        { text: "await fn()", globals: { fn: () => 55 } },
+        55,
+      );
+    });
+  });
+
   describe("source as object", () => {
     test("accepts source as object with text property", () => {
       return assertCompile({ text: "5 + 10" }, 15);

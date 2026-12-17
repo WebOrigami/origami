@@ -1398,6 +1398,18 @@ describe("parse2", () => {
     test("typeof with arithmetic", () => {
       assertAstShape("typeof 2 + 3", ["+", ["typeof", 2], 3]);
     });
+
+    test("await on literal (await is dropped from AST)", () => {
+      // await is a no-op in Origami; the AST should be just the argument
+      assertAstShape("await 42", 42);
+    });
+
+    test("await in async arrow function", () => {
+      const ast = parseExpression("async () => await x");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.body.type, "Identifier");
+      assert.strictEqual(ast.body.name, "x");
+    });
   });
 
   describe("NewExpression", () => {
