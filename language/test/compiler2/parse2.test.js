@@ -1773,6 +1773,54 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].right.type, "BinaryExpression");
       assert.strictEqual(ast.params[0].right.operator, "+");
     });
+
+    test("(...tail) => tail (rest parameter)", () => {
+      const ast = parseExpression("(...tail) => tail");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "RestElement");
+      assert.strictEqual(ast.params[0].argument.type, "Identifier");
+      assert.strictEqual(ast.params[0].argument.name, "tail");
+    });
+
+    test("(head, ...tail) => head + tail (mixed simple and rest parameter)", () => {
+      const ast = parseExpression("(head, ...tail) => head + tail");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 2);
+      assert.strictEqual(ast.params[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].name, "head");
+      assert.strictEqual(ast.params[1].type, "RestElement");
+      assert.strictEqual(ast.params[1].argument.type, "Identifier");
+      assert.strictEqual(ast.params[1].argument.name, "tail");
+    });
+
+    test("([a, b, ...rest]) => a + b (array destructuring with rest)", () => {
+      const ast = parseExpression("([a, b, ...rest]) => a + b");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 3);
+      assert.strictEqual(ast.params[0].elements[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[1].type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[1].name, "b");
+      assert.strictEqual(ast.params[0].elements[2].type, "RestElement");
+      assert.strictEqual(ast.params[0].elements[2].argument.type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[2].argument.name, "rest");
+    });
+
+    test("([a, , ...rest]) => a + rest (array destructuring with hole and rest)", () => {
+      const ast = parseExpression("([a, , ...rest]) => a + rest");
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "ArrayPattern");
+      assert.strictEqual(ast.params[0].elements.length, 3);
+      assert.strictEqual(ast.params[0].elements[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].elements[0].name, "a");
+      assert.strictEqual(ast.params[0].elements[1], null);
+      assert.strictEqual(ast.params[0].elements[2].type, "RestElement");
+      assert.strictEqual(ast.params[0].elements[2].argument.name, "rest");
+    });
   });
 
   describe("comments", () => {

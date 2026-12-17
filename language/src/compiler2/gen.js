@@ -48,8 +48,7 @@ const generators = {
     // number of parameters up to the first default value or rest parameter.
     let length = 0;
     for (const param of params) {
-      // TODO: Check for rest parameter too
-      if (param.type === "AssignmentPattern") {
+      if (param.type === "AssignmentPattern" || param.type === "RestElement") {
         // Default value or rest parameter: stop counting
         break;
       }
@@ -506,6 +505,19 @@ function generateParamBindings(param, baseCode, context) {
 
     case "AssignmentPattern":
       return generateParamAssignment(param, baseCode, context);
+
+    case "RestElement":
+      // Rest element: collect remaining arguments via .slice(). RestElement is
+      // only called from generateArrayBindings, which always wraps the base
+      // code with an index (e.g., [[params, 0], 2]). We extract the unindexed
+      // part and apply .slice() to it.
+      const { paramIndex } = context;
+      const unindexedBase = baseCode[0];
+      const slicedBaseCode = [[unindexedBase, "slice"], paramIndex];
+
+      // The rest element's argument can be a binding pattern, so we recursively
+      // process it with the sliced base code
+      return generateParamBindings(param.argument, slicedBaseCode, context);
 
     default:
       throw new Error(`Unsupported parameter type: ${param.type}`);

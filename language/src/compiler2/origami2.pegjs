@@ -90,7 +90,8 @@ Arguments
   = "(" __ @ArgumentList __ ")"
 
 ArrayBindingElement
-  = BindingElement
+  = RestElement
+  / BindingElement
   // Hole in a destructuring pattern
   / &"," {
       return null;
@@ -394,7 +395,8 @@ FalseToken
 
 // Parameter in an arrow function
 FormalParameter
-  = BindingElement
+  = RestElement
+  / BindingElement
 
 HexDigit
   = [0-9a-fA-F]
@@ -796,6 +798,14 @@ ReservedWord
   / TypeofToken
   / UndefinedToken
   / VoidToken
+
+RestElement
+  = "..." __ argument:BindingIdentifier {
+      return {
+        type: "RestElement",
+        argument: { type: "Identifier", name: argument }
+      };
+    }
 
 separator
   = __ "," __

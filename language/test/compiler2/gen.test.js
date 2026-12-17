@@ -1565,6 +1565,120 @@ describe("code generator", () => {
         ],
       );
     });
+
+    test("(...tail) => tail (rest parameter)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "RestElement",
+              argument: { type: "Identifier", name: "tail" },
+            },
+          ],
+          body: { type: "Identifier", name: "tail" },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          0,
+          [["tail", [[[ops.params, 0], "slice"], 0]]],
+          [
+            [ops.params, 0],
+            [ops.literal, "tail"],
+          ],
+        ],
+      );
+    });
+
+    test("(head, ...tail) => head + tail (mixed simple and rest)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            { type: "Identifier", name: "head" },
+            {
+              type: "RestElement",
+              argument: { type: "Identifier", name: "tail" },
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "head" },
+            right: { type: "Identifier", name: "tail" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["head", [[ops.params, 0], 0]],
+            ["tail", [[[ops.params, 0], "slice"], 1]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "head"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "tail"],
+            ],
+          ],
+        ],
+      );
+    });
+
+    test("([a, b, ...rest]) => a + b (array destructuring with rest)", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [
+            {
+              type: "ArrayPattern",
+              elements: [
+                { type: "Identifier", name: "a" },
+                { type: "Identifier", name: "b" },
+                {
+                  type: "RestElement",
+                  argument: { type: "Identifier", name: "rest" },
+                },
+              ],
+            },
+          ],
+          body: {
+            type: "BinaryExpression",
+            operator: "+",
+            left: { type: "Identifier", name: "a" },
+            right: { type: "Identifier", name: "b" },
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [
+            ["a", [[[ops.params, 0], 0], 0]],
+            ["b", [[[ops.params, 0], 0], 1]],
+            ["rest", [[[[ops.params, 0], 0], "slice"], 2]],
+          ],
+          [
+            ops.addition,
+            [
+              [ops.params, 0],
+              [ops.literal, "a"],
+            ],
+            [
+              [ops.params, 0],
+              [ops.literal, "b"],
+            ],
+          ],
+        ],
+      );
+    });
   });
 
   describe("BinaryExpression", () => {
