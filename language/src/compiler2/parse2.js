@@ -818,6 +818,7 @@ function peg$parse(input, options) {
     };
   }
   function peg$f53(key, initializer) {
+    const keyNode = { type: "Identifier", name: key };
     const valueNode = { type: "Identifier", name: key };
     const value = initializer 
       ? { type: "AssignmentPattern", left: valueNode, right: initializer }
@@ -825,7 +826,7 @@ function peg$parse(input, options) {
     return {
       type: "Property",
       kind: "init",
-      key: { type: "Identifier", name: key },
+      key: keyNode,
       value,
       shorthand: true
     };

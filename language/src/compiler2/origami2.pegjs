@@ -681,6 +681,7 @@ ObjectBindingElement
     }
   // Shorthand property: { x } means { x: x }
   / key:BindingIdentifier initializer:Initializer? {
+      const keyNode = { type: "Identifier", name: key };
       const valueNode = { type: "Identifier", name: key };
       const value = initializer 
         ? { type: "AssignmentPattern", left: valueNode, right: initializer }
@@ -688,7 +689,7 @@ ObjectBindingElement
       return {
         type: "Property",
         kind: "init",
-        key: { type: "Identifier", name: key },
+        key: keyNode,
         value,
         shorthand: true
       };
