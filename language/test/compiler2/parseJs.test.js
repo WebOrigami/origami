@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import { describe, test } from "node:test";
-import { parse } from "../../src/compiler2/parse2.js";
+import { assertAst, assertAstShape, parseExpression } from "./helpers.js";
 
 /**
- * Parser tests
+ * Tests for parsing standard JavaScript syntax
  *
  * As covered in language/src/compiler2/ReadMe.md:
  *
@@ -15,7 +15,7 @@ import { parse } from "../../src/compiler2/parse2.js";
  *   selected properties of an AST instead of checking full deep equality.
  */
 
-describe("parse2", () => {
+describe("parse standard JavaScript", () => {
   describe("CommaExpression", () => {
     test("single expression (no comma)", () => {
       assertAstShape("42", 42);
@@ -1872,12 +1872,18 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].properties.length, 2);
       assert.strictEqual(ast.params[0].properties[0].type, "Property");
       assert.strictEqual(ast.params[0].properties[0].key.name, "x");
-      assert.strictEqual(ast.params[0].properties[0].value.type, "AssignmentPattern");
+      assert.strictEqual(
+        ast.params[0].properties[0].value.type,
+        "AssignmentPattern",
+      );
       assert.strictEqual(ast.params[0].properties[0].value.left.name, "x");
       assert.strictEqual(ast.params[0].properties[0].value.right.value, 1);
       assert.strictEqual(ast.params[0].properties[1].type, "Property");
       assert.strictEqual(ast.params[0].properties[1].key.name, "y");
-      assert.strictEqual(ast.params[0].properties[1].value.type, "AssignmentPattern");
+      assert.strictEqual(
+        ast.params[0].properties[1].value.type,
+        "AssignmentPattern",
+      );
       assert.strictEqual(ast.params[0].properties[1].value.left.name, "y");
       assert.strictEqual(ast.params[0].properties[1].value.right.value, 2);
     });
@@ -1916,10 +1922,19 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].properties.length, 1);
       assert.strictEqual(ast.params[0].properties[0].type, "Property");
       assert.strictEqual(ast.params[0].properties[0].key.name, "x");
-      assert.strictEqual(ast.params[0].properties[0].value.type, "ArrayPattern");
+      assert.strictEqual(
+        ast.params[0].properties[0].value.type,
+        "ArrayPattern",
+      );
       assert.strictEqual(ast.params[0].properties[0].value.elements.length, 2);
-      assert.strictEqual(ast.params[0].properties[0].value.elements[0].name, "a");
-      assert.strictEqual(ast.params[0].properties[0].value.elements[1].name, "b");
+      assert.strictEqual(
+        ast.params[0].properties[0].value.elements[0].name,
+        "a",
+      );
+      assert.strictEqual(
+        ast.params[0].properties[0].value.elements[1].name,
+        "b",
+      );
     });
 
     test("([{x, y}]) => x + y (nested object in array destructuring)", () => {
@@ -1941,10 +1956,22 @@ describe("parse2", () => {
       assert.strictEqual(ast.params[0].type, "ObjectPattern");
       assert.strictEqual(ast.params[0].properties.length, 1);
       assert.strictEqual(ast.params[0].properties[0].key.name, "x");
-      assert.strictEqual(ast.params[0].properties[0].value.type, "ObjectPattern");
-      assert.strictEqual(ast.params[0].properties[0].value.properties.length, 2);
-      assert.strictEqual(ast.params[0].properties[0].value.properties[0].key.name, "y");
-      assert.strictEqual(ast.params[0].properties[0].value.properties[1].key.name, "z");
+      assert.strictEqual(
+        ast.params[0].properties[0].value.type,
+        "ObjectPattern",
+      );
+      assert.strictEqual(
+        ast.params[0].properties[0].value.properties.length,
+        2,
+      );
+      assert.strictEqual(
+        ast.params[0].properties[0].value.properties[0].key.name,
+        "y",
+      );
+      assert.strictEqual(
+        ast.params[0].properties[0].value.properties[1].key.name,
+        "z",
+      );
     });
 
     test("async (a) => a (async with parenthesized params)", () => {
@@ -2000,54 +2027,3 @@ describe("parse2", () => {
     });
   });
 });
-
-function parseExpression(source) {
-  return parse(source, { startRule: "Expression" });
-}
-
-function assertAst(source, expected) {
-  const ast = parseExpression(source);
-  assert.deepEqual(ast, expected);
-}
-
-function assertAstShape(source, expected) {
-  const ast = parseExpression(source);
-  const shape = astShape(ast);
-  assert.deepEqual(shape, expected);
-}
-
-// Returns a simplified shape of the AST for comparison in tests.
-function astShape(ast) {
-  switch (ast.type) {
-    case "ArrowFunctionExpression":
-      return ["lambda", astShape(ast.body)];
-    case "BinaryExpression":
-      return [ast.operator, astShape(ast.left), astShape(ast.right)];
-    case "CallExpression":
-      return ["call", astShape(ast.callee), ...ast.arguments.map(astShape)];
-    case "ConditionalExpression":
-      return [
-        "?:",
-        astShape(ast.test),
-        astShape(ast.consequent),
-        astShape(ast.alternate),
-      ];
-    case "Identifier":
-      return { type: "Identifier", name: ast.name };
-    case "Literal":
-      return ast.value;
-    case "LogicalExpression":
-      return [ast.operator, astShape(ast.left), astShape(ast.right)];
-    case "MemberExpression":
-      const operator = ast.computed ? "[" : ".";
-      return [operator, astShape(ast.object), astShape(ast.property)];
-    case "NewExpression":
-      return ["new", astShape(ast.callee), ...ast.arguments.map(astShape)];
-    case "SequenceExpression":
-      return [",", ...ast.expressions.map(astShape)];
-    case "UnaryExpression":
-      return [ast.operator, astShape(ast.argument)];
-    default:
-      throw new Error(`Unknown AST node type: ${ast.type}`);
-  }
-}

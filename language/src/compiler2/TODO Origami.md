@@ -32,9 +32,6 @@
 ### Property Getters (Lazy Evaluation)
 
 - Property getter syntax with `=`: `{ index.html = createPage() }`
-  - Defers evaluation until property is accessed
-  - Caches the value after first access
-  - Roughly equivalent to JavaScript getter with memoization
 
 ### Non-enumerable Properties
 
@@ -67,3 +64,15 @@
 
 - front matter
 - backticks
+
+## Miscellaneous
+
+- Single arrow →
+- Double arrow ⇒
+
+## Shell mode
+
+- Implicit parentheses function calls
+- Spacing rules
+- Shorthand functions
+- Guillemet strings

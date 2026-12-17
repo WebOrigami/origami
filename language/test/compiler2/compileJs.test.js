@@ -396,16 +396,19 @@ describe("compile2", () => {
   assertJsEquivalence("function parameters: rest parameters", {
     "simple rest parameter": "((...args) => args)(1, 2, 3)",
     "rest parameter with head": "((head, ...tail) => [head, tail])(1, 2, 3)",
-    "function length with rest parameter": "((...args) => args.length)(1, 2, 3)",
+    "function length with rest parameter":
+      "((...args) => args.length)(1, 2, 3)",
     "function length with head and rest": "((x, ...rest) => x)(1, 2, 3)",
   });
 
   assertJsEquivalence("function parameters: array destructuring", {
     "simple array destructuring": "(([a, b]) => a + b)([10, 20])",
-    "array destructuring with extraction": "(([a, b, c]) => a * b + c)([2, 3, 4])",
+    "array destructuring with extraction":
+      "(([a, b, c]) => a * b + c)([2, 3, 4])",
     "array destructuring with hole": "(([a, , c]) => a + c)([1, 2, 3])",
     "nested array destructuring": "(([[a, b]]) => a + b)([[10, 20]])",
-    "array destructuring with rest": "(([a, b, ...rest]) => a + b + rest[0])([1, 2, 3, 4])",
+    "array destructuring with rest":
+      "(([a, b, ...rest]) => a + b + rest[0])([1, 2, 3, 4])",
   });
 
   assertJsEquivalence("function parameters: default values", {
@@ -414,26 +417,35 @@ describe("compile2", () => {
     "multiple default parameters": "((a = 1, b = 2) => a + b)()",
     "mixed required and default": "((a, b = 20) => a + b)(10)",
     "array destructuring with defaults": "(([a = 1, b = 2]) => a + b)([])",
-    "array destructuring with partial defaults": "(([a = 1, b = 2]) => a + b)([10])",
+    "array destructuring with partial defaults":
+      "(([a = 1, b = 2]) => a + b)([10])",
   });
 
   assertJsEquivalence("function parameters: object destructuring", {
     "simple object destructuring": "(({ a, b }) => a + b)({ a: 10, b: 20 })",
-    "object destructuring with renaming": "(({ a: x, b: y }) => x + y)({ a: 10, b: 20 })",
+    "object destructuring with renaming":
+      "(({ a: x, b: y }) => x + y)({ a: 10, b: 20 })",
     "object destructuring with defaults": "(({ a = 1, b = 2 }) => a + b)({})",
-    "object destructuring with partial defaults": "(({ a = 1, b = 2 }) => a + b)({ a: 10 })",
+    "object destructuring with partial defaults":
+      "(({ a = 1, b = 2 }) => a + b)({ a: 10 })",
   });
 
   assertJsEquivalence("function parameters: nested destructuring", {
-    "nested array in object destructuring": "(({ x: [a, b] }) => a + b)({ x: [10, 20] })",
-    "nested object in array destructuring": "(([{ a, b }]) => a + b)([{ a: 10, b: 20 }])",
-    "deeply nested object destructuring": "(({ x: { a, b } }) => a + b)({ x: { a: 10, b: 20 } })",
+    "nested array in object destructuring":
+      "(({ x: [a, b] }) => a + b)({ x: [10, 20] })",
+    "nested object in array destructuring":
+      "(([{ a, b }]) => a + b)([{ a: 10, b: 20 }])",
+    "deeply nested object destructuring":
+      "(({ x: { a, b } }) => a + b)({ x: { a: 10, b: 20 } })",
   });
 
   assertJsEquivalence("function parameters: combined features", {
-    "array destructuring with default pattern": "(([a, b] = [1, 2]) => a + b)()",
-    "array destructuring default override": "(([a, b] = [1, 2]) => a + b)([10, 20])",
-    "object destructuring with default pattern": "(({ a = 1, b = 2 } = {}) => a + b)()",
+    "array destructuring with default pattern":
+      "(([a, b] = [1, 2]) => a + b)()",
+    "array destructuring default override":
+      "(([a, b] = [1, 2]) => a + b)([10, 20])",
+    "object destructuring with default pattern":
+      "(({ a = 1, b = 2 } = {}) => a + b)()",
   });
 
   describe("compilation errors", () => {
@@ -459,7 +471,9 @@ describe("compile2", () => {
   describe("async arrow functions", () => {
     test("async with parenthesized params compiles", async () => {
       // async keyword is parsed but ignored; just verify it compiles and runs
-      const fnFactory = expression("async (a) => a + 1", { globals: jsGlobals });
+      const fnFactory = expression("async (a) => a + 1", {
+        globals: jsGlobals,
+      });
       const fn = await fnFactory();
       const result = await fn(5);
       assert.strictEqual(result, 6);
@@ -480,14 +494,18 @@ describe("compile2", () => {
     });
 
     test("async with destructured params compiles", async () => {
-      const fnFactory = expression("async ([a, b]) => a + b", { globals: jsGlobals });
+      const fnFactory = expression("async ([a, b]) => a + b", {
+        globals: jsGlobals,
+      });
       const fn = await fnFactory();
       const result = await fn([1, 2]);
       assert.strictEqual(result, 3);
     });
 
     test("async with rest params compiles", async () => {
-      const fnFactory = expression("async (...args) => args.length", { globals: jsGlobals });
+      const fnFactory = expression("async (...args) => args.length", {
+        globals: jsGlobals,
+      });
       const fn = await fnFactory();
       const result = await fn("x", "y");
       assert.strictEqual(result, 2);
@@ -500,7 +518,9 @@ describe("compile2", () => {
     });
 
     test("await in async arrow function", async () => {
-      const fnFactory = expression("async () => await 42", { globals: jsGlobals });
+      const fnFactory = expression("async () => await 42", {
+        globals: jsGlobals,
+      });
       const fn = await fnFactory();
       const result = await fn();
       assert.strictEqual(result, 42);

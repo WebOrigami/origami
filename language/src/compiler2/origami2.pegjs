@@ -464,6 +464,7 @@ Initializer
 LeftHandSideExpression
   = OptionalExpression
 
+// Atomic values that can't contain other expressions
 Literal
   = BooleanLiteral
   / NullLiteral
@@ -579,6 +580,10 @@ MemberExpression
       }
       return wrapInChainExpression(result);
     }
+
+// TODO: Negative lookahead for pipeline or front matter delimiter
+Minus
+  = "-"
 
 // Binary *, /, % (left-associative)
 MultiplicativeExpression
@@ -759,14 +764,38 @@ OptionalExpression
       return wrapInChainExpression(result);
     }
 
-// Base building blocks that cannot be decomposed further.
+// A key in a path. Origami keys are more permissive than JS identifiers.
+PathKey
+  = $(PathKeyStart PathKeyPart*)
+
+// Character after the first in a key
+PathKeyPart
+  = PathKeyStart
+  // Also allow some math operators (not slash)
+  / "!"
+  / "%"
+  / "&"
+  / "*"
+  / "+"
+  / "^"
+  / "|"
+  / Minus
+
+// First character in a key
+PathKeyStart
+  = IdentifierPart // All JS identifier characters
+  / "." !".." // a dot, but not a spread/rest operator
+  / "@"
+  / "~"
+
+// A basic expression to which operators can be applied
 PrimaryExpression
   = Literal
   / TemplateLiteral
-  / Identifier
   / ArrayLiteral
   / ObjectLiteral
   / "(" __ @Expression __ ")"
+  / Reference
 
 PropertyDefinition
   = key:PropertyName __ ":" __ value:AssignmentExpression {
@@ -791,6 +820,12 @@ PropertyName
   / IdentifierName
   / StringLiteral
   / NumericLiteral
+
+// A reference to a global variable, local variable, or external file.
+Reference
+  = !ReservedWord key:PathKey {
+    return { type: "Identifier", name: key }
+  }
 
 // Regular expression flags: combination of g, i, m, s, u, y
 RegExpFlags
@@ -987,9 +1022,9 @@ UnaryExpression
 
 UnaryOperator
   = "+"
-  / "-"
   / "!"
   / "~"
+  / Minus
   / $AwaitToken
   / $TypeofToken
   / $VoidToken
