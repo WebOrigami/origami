@@ -101,7 +101,7 @@ ArrayBindingElementList
   = @ArrayBindingElement|0.., separator| separator?
 
 ArrayBindingPattern
-  = "[" __ elements:ArrayBindingElementList? __ "]" {
+  = "[" __ elements:ArrayBindingElementList __ "]" {
       return {
         type: "ArrayPattern",
         elements: elements || []
@@ -264,7 +264,8 @@ CallExpression
 
 // Comma operator (left-associative, lowest precedence)
 CommaExpression
-  = left:ArrowFunctionExpression rest:(__ "," __ @ArrowFunctionExpression)* {
+  // The commas are required, but the list can have a single item.
+  = left:PipeLineExpression rest:(__ "," __ @ArrowFunctionExpression)* {
       return rest.length === 0
         ? left
         : {
@@ -453,6 +454,28 @@ IdentifierPart "JavaScript identifier continuation"
 IdentifierStart "JavaScript identifier start"
   = char:. &{ return char.match(/[$_\p{ID_Start}]/u) }
 
+// A separated list of arguments for an implicit parens call
+ImplicitParenthesesArgumentList
+  = ImplicitParenthesesArgumentListItem|0.., separator|
+
+// A single argument for an implicit parens call. This differs from
+// `ArgumentListItem` in that the term can't be a pipeline.
+ImplicitParenthesesArgumentListItem
+  = SpreadElement
+  / ShorthandFunctionExpression
+
+// Interprets `foo bar` as `foo(bar)` in shell mode
+ImplicitParenthesesCallExpression
+  = head:ArrowFunctionExpression args:(shellMode space @ImplicitParenthesesArgumentList)? {
+    return args
+      ? {
+        type: "CallExpression",
+        callee: head,
+        arguments: args
+      }
+      : head;
+  }
+  
 // Default value for a binding
 Initializer
   = __ "=" __ @AssignmentExpression
@@ -810,6 +833,9 @@ PathSegment
   // A single slash is also a path key
   / "/"
 
+PipeLineExpression
+  = ShorthandFunctionExpression
+
 // A basic expression to which operators can be applied
 PrimaryExpression
   = Literal
@@ -925,6 +951,10 @@ RestElement
 separator
   = __ "," __
 
+// True if the parser was invoked to process an Origami CLI command
+shellMode
+  = &{ return options.mode === "shell" }
+
 // Binary <<, >>, >>> (left-associative)
 ShiftExpression
   = left:AdditiveExpression rest:(space @ShiftOperator space @AdditiveExpression)* {
@@ -944,6 +974,9 @@ ShiftOperator
   = ">>>"
   / "<<"
   / ">>"
+
+ShorthandFunctionExpression
+  = ImplicitParenthesesCallExpression
 
 // Single-quoted string character: escaped character or any char except quote/newline
 SingleQuoteStringChar

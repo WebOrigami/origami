@@ -1,13 +1,13 @@
 import assert from "node:assert";
 import { parse } from "../../src/compiler2/parse2.js";
 
-export function assertAst(source, expected) {
-  const ast = parseExpression(source);
+export function assertAst(source, expected, options) {
+  const ast = parseExpression(source, options);
   assert.deepEqual(ast, expected);
 }
 
-export function assertAstShape(source, expected) {
-  const ast = parseExpression(source);
+export function assertAstShape(source, expected, options) {
+  const ast = parseExpression(source, options);
   const shape = astShape(ast);
   assert.deepEqual(shape, expected);
 }
@@ -50,6 +50,6 @@ export function astShape(ast) {
   }
 }
 
-export function parseExpression(source) {
-  return parse(source, { startRule: "Expression" });
+export function parseExpression(source, options) {
+  return parse(source, { startRule: "Expression", ...options });
 }

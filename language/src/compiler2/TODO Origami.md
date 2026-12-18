@@ -55,7 +55,6 @@
 
 ## Shell mode
 
-- Implicit parentheses function calls
 - Spacing rules
 - Shorthand functions
 - Guillemet strings

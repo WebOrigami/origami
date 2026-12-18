@@ -16,6 +16,38 @@ import { assertAst, parseExpression } from "./helpers.js";
  */
 
 describe("parse Origami extensions", () => {
+  describe("ImplicitParenthesesCallExpression", () => {
+    test("simple call", () => {
+      assertAst(
+        "fn arg",
+        {
+          type: "CallExpression",
+          callee: { type: "Reference", name: "fn" },
+          arguments: [{ type: "Reference", name: "arg" }],
+        },
+        { mode: "shell" },
+      );
+    });
+
+    test("nested calls", () => {
+      assertAst(
+        "fn1 fn2 arg",
+        {
+          type: "CallExpression",
+          callee: { type: "Reference", name: "fn1" },
+          arguments: [
+            {
+              type: "CallExpression",
+              callee: { type: "Reference", name: "fn2" },
+              arguments: [{ type: "Reference", name: "arg" }],
+            },
+          ],
+        },
+        { mode: "shell" },
+      );
+    });
+  });
+
   describe("PathExpression", () => {
     test("simple path", () => {
       assertAst("a/b/c", {
@@ -62,7 +94,7 @@ describe("parse Origami extensions", () => {
       assertAst(".", { type: "Reference", name: "." });
     });
 
-    test.only("tilde", () => {
+    test("tilde", () => {
       assertAst("~", { type: "Reference", name: "~" });
     });
 
