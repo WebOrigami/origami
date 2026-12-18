@@ -742,7 +742,7 @@ ObjectBindingElement
 ObjectBindingElementList
   = @ObjectBindingElement|0.., separator| separator?
 
-ObjectLiteral
+ObjectLiteral "object"
   = "{" __ properties:PropertyDefinitionList __ "}" {
       return { type: "ObjectExpression", properties };
     }
@@ -819,6 +819,10 @@ PathExpression
 PathKey
   = $(PathKeyStart $PathKeyChar*)
 
+// Path key with optional trailing slash
+PathKeySlash
+  = $(PathKey "/"?)
+
 // Character in a key
 PathKeyChar
   = PathKeyStart
@@ -839,9 +843,9 @@ PathKeyStart
   / "@"
   / "~"
 
-// Path key with optional trailing slash
+// Part of a path
 PathSegment
-  = $(PathKey "/"?)
+  = PathKeySlash
   // A single slash is also a path key
   / "/"
 
@@ -889,9 +893,9 @@ PropertyDefinitionList
 
 PropertyName
   = ComputedPropertyName
-  / IdentifierName
   / StringLiteral
   / NumericLiteral
+  / PathKeySlash
 
 // A reference to a global variable, local variable, or external file. The
 // separate Identifier rule is retained for use in property access.

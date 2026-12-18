@@ -10,21 +10,11 @@
 
 ## Object Literal Enhancements
 
-### Property Shortcuts
-
-- Shorthand property: `{ README.md }` → `{ README.md: README.md }`
 - Shorthand with path: `{ path/to/file.txt }` → `{ file.txt: path/to/file.txt }`
-- File names as keys without quotes: `{ index.html: "content" }`
-
-### Property Getters (Lazy Evaluation)
-
+- Optional trailing slashes on keys for readability: `{ pages/: Tree.map(...) }`
 - Property getter syntax with `=`: `{ index.html = createPage() }`
-
-### Non-enumerable Properties
-
-- Properties in parentheses: `{ (computed): value }`
+- Properties in parentheses are not enumerable: `{ (computed): value }`
   - Not included in `Object.keys()` or enumeration
-- Use for intermediate values referenced by other properties
 
 ### Local Property References
 
@@ -32,10 +22,6 @@
 - Example: `{ a: 1, b: a }` where `b` gets the value of `a`
 - Avoids recursive self-references (references look up the scope chain)
 - Special handling for spreads
-
-### Keys with Trailing Slashes
-
-- Optional trailing slashes on keys for readability: `{ pages/: Tree.map(...) }`
 
 ## Template documents
 
