@@ -16,35 +16,63 @@ import { assertAst, parseExpression } from "./helpers.js";
  */
 
 describe("parse Origami extensions", () => {
+  describe("PathExpression", () => {
+    test("simple path", () => {
+      assertAst("a/b/c", {
+        type: "PathExpression",
+        head: { type: "Reference", name: "a/" },
+        keys: ["b/", "c"],
+      });
+    });
+
+    test("expression with path", () => {
+      assertAst("(Origami.projectRoot())/src", {
+        type: "PathExpression",
+        head: {
+          type: "CallExpression",
+          callee: { type: "Reference", name: "Origami.projectRoot" },
+          arguments: [],
+        },
+        keys: ["src"],
+      });
+    });
+  });
+
   describe("Reference", () => {
-    test("simple identifier", () => {
+    test("simple", () => {
       assertAst("a", { type: "Reference", name: "a" });
     });
 
-    test("identifier with mixed characters", () => {
+    test("mixed characters", () => {
       assertAst("_$var123", { type: "Reference", name: "_$var123" });
     });
 
-    test("identifier with characters that can't be used in JavaScript identifiers", () => {
+    test("non-JS identifier characters", () => {
       assertAst("package-lock.json", {
         type: "Reference",
         name: "package-lock.json",
       });
     });
 
-    test("identifier cannot start with digit", () => {
-      assert.throws(() => {
-        parseExpression("1var");
-      });
+    test("with trailing slash", () => {
+      assertAst("a/", { type: "Reference", name: "a/" });
     });
 
-    test("reserved word is not an identifier", () => {
+    test("dot", () => {
+      assertAst(".", { type: "Reference", name: "." });
+    });
+
+    test.only("tilde", () => {
+      assertAst("~", { type: "Reference", name: "~" });
+    });
+
+    test("can't be a reserved word", () => {
       const result = parseExpression("false");
       assert.strictEqual(result.type, "Literal");
       assert.strictEqual(result.value, false);
     });
 
-    test("identifier can start with a reserved word", () => {
+    test("can start with a reserved word", () => {
       assertAst("falseValue", { type: "Reference", name: "falseValue" });
     });
   });

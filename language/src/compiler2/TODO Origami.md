@@ -1,21 +1,12 @@
-## File and Path Features
+## Paths
 
-- cache paths
-
-### Paths
-
-- Path expressions: `a/b/c` as an alternative to `a['b']['c']`
-- Trailing slashes to denote folders: `folder/`, `posts/`
 - Angle bracket paths with any characters: `<file name with spaces>`
-- Relative paths: `./relative/path`, `../parent/path`
-- Absolute paths: `</absolute/path>` (angle brackets required on Windows)
 - Windows paths: `.\\relative\\path`, `C:\\Users\\path`, `\\\\server\\share\\path`
-- Home directory paths: `<~/folder>`
 
-### File and URL as Expressions
+## File and URL as Expressions
 
-- File path as expression reads the file: `data.json`
 - URL as expression fetches the resource: `https://example.com/data.json`
+- Use relevant spec to define scheme
 
 ## Object Literal Enhancements
 
@@ -45,12 +36,6 @@
 ### Keys with Trailing Slashes
 
 - Optional trailing slashes on keys for readability: `{ pages/: Tree.map(...) }`
-- Signals that the value is a traversable tree/folder
-
-### Separator Flexibility
-
-- Separators can be commas, newlines, or both
-- Computed properties require comma before them
 
 ## Pipe Operator
 
@@ -65,6 +50,8 @@
 
 - Single arrow →
 - Double arrow ⇒
+- Separators can be commas, newlines, or both
+- Computed properties require comma before them
 
 ## Shell mode
 

@@ -331,8 +331,8 @@ describe("code generator", () => {
       assertGen({ type: "Reference", name: "a" }, "A");
     });
 
-    test("message", () => {
-      assertGen({ type: "Reference", name: "message" }, "Hello");
+    test("more/", () => {
+      assertGen({ type: "Reference", name: "more/" }, {});
     });
 
     test("Math.PI", () => {
@@ -349,6 +349,69 @@ describe("code generator", () => {
         "test.ori/_refs",
         "file.txt",
       ]);
+    });
+  });
+
+  describe("PathExpression", () => {
+    test("a/b/c", () => {
+      assertGen(
+        {
+          type: "PathExpression",
+          head: { type: "Reference", name: "a" },
+          keys: ["b/", "c"],
+        },
+        ["A", "b/", "c"],
+      );
+    });
+
+    // Single slash after expression implies unpack
+    test("a()/", () => {
+      assertGen(
+        {
+          type: "PathExpression",
+          head: {
+            type: "CallExpression",
+            callee: { type: "Reference", name: "a" },
+            arguments: [],
+          },
+          keys: [],
+        },
+        [ops.unpack, ["A"]],
+      );
+    });
+
+    // Trailing slash at end of path generates ops.path
+    test("a/b/", () => {
+      assertGen(
+        {
+          type: "PathExpression",
+          head: { type: "Reference", name: "a" },
+          keys: ["b/"],
+        },
+        [ops.path, "A", "b/"],
+      );
+    });
+
+    // Generated code for the `post/title` gets optimized a bit
+    test("post => post/title", () => {
+      assertGen(
+        {
+          type: "ArrowFunctionExpression",
+          params: [{ type: "Identifier", name: "post" }],
+          body: {
+            type: "PathExpression",
+            head: { type: "Reference", name: "post" },
+            keys: ["title"],
+          },
+          expression: true,
+        },
+        [
+          ops.lambda,
+          1,
+          [["post", [[ops.params, 0], 0]]],
+          [[ops.params, 0], [ops.literal, "post"], "title"],
+        ],
+      );
     });
   });
 

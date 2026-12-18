@@ -205,6 +205,33 @@ const generators = {
     }
   },
 
+  PathExpression(node, context) {
+    const { head, keys } = node;
+    const headCode = gen(head, context);
+
+    if (keys.length === 0) {
+      // Source looks like `(expr)/`, which implies unpack
+      return [ops.unpack, headCode];
+    }
+
+    const lastKey = keys.at(-1);
+    if (lastKey && trailingSlash.has(lastKey)) {
+      // Last key has slash; use ops.path to handle directory creation
+      return [ops.path, headCode, ...keys];
+    }
+
+    if (
+      headCode[0] instanceof Array &&
+      (headCode[0][0] === ops.params || headCode[0][0] === ops.inherited)
+    ) {
+      // Extend this ops.params or ops.inherited call
+      return [...headCode, ...keys];
+    }
+
+    // Basic traversal
+    return [headCode, ...keys];
+  },
+
   // Property key/value in an object; not a complete expression but nevertheless
   // produces the [keyCode, valueCode] needed by ObjectExpression.
   Property(node, context) {
@@ -412,12 +439,13 @@ function generateCompoundReference(name, context) {
 }
 
 function generateLocalOrGlobalReference(name, context) {
+  const normalized = trailingSlash.remove(name);
   const { locals = [], globals = {} } = context;
 
   // Search for the name in locals, from innermost (end) to outermost (start)
   for (let depth = locals.length - 1; depth >= 0; depth--) {
     const scope = locals[depth];
-    const paramIndex = scope.names.indexOf(name);
+    const paramIndex = scope.names.indexOf(normalized);
     if (paramIndex !== -1) {
       // Found in locals at this depth
       // Use the parameter name (wrapped in ops.literal) to look up the binding
@@ -429,8 +457,8 @@ function generateLocalOrGlobalReference(name, context) {
   }
 
   // Not found in locals, check globals
-  if (name in globals) {
-    let result = globals[name];
+  if (normalized in globals) {
+    let result = globals[normalized];
     if (Array.isArray(result)) {
       // Wrap in ops.array so this array won't get interpreted as code
       result = [ops.array, ...result];

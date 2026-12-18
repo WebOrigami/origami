@@ -564,7 +564,8 @@ MemberAccessOrTemplate
 // Also handles `new` with arguments: new Date()
 MemberExpression
   = head:(
-        PrimaryExpression
+      PathExpression
+      / PrimaryExpression
       / NewToken __ callee:MemberExpression __ args:Arguments {
           return { type: "NewExpression", callee, arguments: args };
         }
@@ -766,12 +767,25 @@ OptionalExpression
       return wrapInChainExpression(result);
     }
 
-// A key in a path. Origami keys are more permissive than JS identifiers.
-PathKey
-  = $(PathKeyStart PathKeyPart*)
+PathExpression
+  = head:PrimaryExpression "/" keys:PathSegment|0..| {
+      if (head.type === "Reference") {
+        // Incorporate slash into the reference
+        head.name += "/";
+        if (keys.length === 0) {
+          // Path with just a reference as a head
+          return head;
+        }
+      }
+      return { type: "PathExpression", head, keys };
+    }
 
-// Character after the first in a key
-PathKeyPart
+// A key in a path.
+PathKey
+  = $(PathKeyStart $PathKeyChar*)
+
+// Character in a key
+PathKeyChar
   = PathKeyStart
   // Also allow some math operators (not slash)
   / "!"
@@ -783,12 +797,18 @@ PathKeyPart
   / "|"
   / Minus
 
-// First character in a key
+// First character in a path key
 PathKeyStart
   = IdentifierPart // All JS identifier characters
   / "." !".." // a dot, but not a spread/rest operator
   / "@"
   / "~"
+
+// Path key with optional trailing slash
+PathSegment
+  = $(PathKey "/"?)
+  // A single slash is also a path key
+  / "/"
 
 // A basic expression to which operators can be applied
 PrimaryExpression
@@ -1026,7 +1046,7 @@ UnaryExpression
 UnaryOperator
   = "+"
   / "!"
-  / "~"
+  / @"~" !"/" // Don't match `~/`
   / Minus
   / $AwaitToken
   / $TypeofToken
