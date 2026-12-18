@@ -59,6 +59,35 @@ describe("parse Origami extensions", () => {
     });
   });
 
+  describe("newline as separator", () => {
+    test("in array", () => {
+      assertAst(
+        "[1\n2\n3]",
+        {
+          type: "ArrayExpression",
+          elements: [
+            { type: "Literal", value: 1, raw: "1" },
+            { type: "Literal", value: 2, raw: "2" },
+            { type: "Literal", value: 3, raw: "3" },
+          ],
+        },
+        { mode: "shell" },
+      );
+    });
+
+    test("in object literal", () => {
+      const ast = parseExpression("{ a: 1\nb: 2\nc: 3 }", { mode: "shell" });
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 3);
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[0].value.value, 1);
+      assert.strictEqual(ast.properties[1].key, "b");
+      assert.strictEqual(ast.properties[1].value.value, 2);
+      assert.strictEqual(ast.properties[2].key, "c");
+      assert.strictEqual(ast.properties[2].value.value, 3);
+    });
+  });
+
   describe("PathExpression", () => {
     test("simple path", () => {
       assertAst("a/b/c", {

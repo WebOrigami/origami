@@ -415,6 +415,9 @@ FormalParameter
 HexDigit
   = [0-9a-fA-F]
 
+inlineSpace
+  = [ \t]
+
 // "instanceof" operator token with word boundary check
 InstanceofToken
   = "instanceof" !IdentifierPart
@@ -470,7 +473,7 @@ ImplicitParenthesesArgumentListItem
 
 // Interprets `foo bar` as `foo(bar)` in shell mode
 ImplicitParenthesesCallExpression
-  = head:ArrowFunctionExpression args:(shellMode space @ImplicitParenthesesArgumentList)? {
+  = head:ArrowFunctionExpression args:(shellMode inlineSpace @ImplicitParenthesesArgumentList)? {
     return args
       ? {
         type: "CallExpression",
@@ -643,6 +646,11 @@ NewExpression
   / NewToken __ callee:NewExpression {
       return { type: "NewExpression", callee, arguments: [] };
     }
+
+newLine
+  = "\n"
+  / "\r\n"
+  / "\r"
 
 NewToken
   = "new" !IdentifierPart
@@ -960,8 +968,10 @@ RestElement
       };
     }
 
+// Origami also allows newlines as separators
 separator
   = __ "," __
+  / whitespaceWithNewline
 
 // True if the parser was invoked to process an Origami CLI command
 shellMode
@@ -1129,3 +1139,6 @@ whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
   // `/s` definition to avoid missing any.
   = char:. &{ return /\s/.test(char); } { return char; }
+
+whitespaceWithNewline
+  = inlineSpace* comment? newLine __

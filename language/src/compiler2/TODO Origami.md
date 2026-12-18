@@ -44,7 +44,6 @@
 
 ## Miscellaneous
 
-- Separators can be commas, newlines, or both
 - Computed properties require comma before them
 
 ## Shell mode
