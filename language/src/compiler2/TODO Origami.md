@@ -37,10 +37,6 @@
 
 - Optional trailing slashes on keys for readability: `{ pages/: Tree.map(...) }`
 
-## Pipe Operator
-
-- Pipe operator: `a → b → c` or `a -> b -> c`
-
 ## Template documents
 
 - front matter
@@ -48,8 +44,6 @@
 
 ## Miscellaneous
 
-- Single arrow →
-- Double arrow ⇒
 - Separators can be commas, newlines, or both
 - Computed properties require comma before them
 

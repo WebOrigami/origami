@@ -124,7 +124,7 @@ ArrayLiteral
 
 // Arrow function: (params) => body or single => body
 ArrowFunctionExpression
-  = async:AsyncToken? __ "(" __ params:ArrowParameterList __ ")" __ "=>" __ body:AssignmentExpression {
+  = async:AsyncToken? __ "(" __ params:ArrowParameterList __ ")" __ DoubleArrow __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params,
@@ -132,7 +132,7 @@ ArrowFunctionExpression
         expression: true
       };
     }
-  / async:AsyncToken? __ param:IdentifierName __ "=>" __ body:AssignmentExpression {
+  / async:AsyncToken? __ param:IdentifierName __ DoubleArrow __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
         params: [{ type: "Identifier", name: param }],
@@ -336,6 +336,10 @@ DecimalNumberPart
   = DecimalIntegerPart "." (DecimalDigit / NumericLiteralSeparator)*
   / "." (DecimalDigit / NumericLiteralSeparator)+
   / DecimalIntegerPart
+
+DoubleArrow
+  = "=>"
+  / "⇒"
 
 DoubleQuoteStringChar
   = EscapedChar
@@ -833,8 +837,16 @@ PathSegment
   // A single slash is also a path key
   / "/"
 
+// A pipeline that starts with a value and optionally applies a series of
+// functions to it. This is syntactic sugar for function calls.
 PipeLineExpression
-  = ShorthandFunctionExpression
+  = head:ShorthandFunctionExpression tail:(__ SingleArrow __ @ShorthandFunctionExpression)* {
+      return tail.reduce((arg, fn) => ({
+        type: "CallExpression",
+        callee: fn,
+        arguments: [arg],
+      }), head);
+    }
 
 // A basic expression to which operators can be applied
 PrimaryExpression
@@ -977,6 +989,10 @@ ShiftOperator
 
 ShorthandFunctionExpression
   = ImplicitParenthesesCallExpression
+
+SingleArrow
+  = "->"
+  / "→"
 
 // Single-quoted string character: escaped character or any char except quote/newline
 SingleQuoteStringChar

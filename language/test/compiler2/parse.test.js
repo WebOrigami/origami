@@ -16,6 +16,17 @@ import { assertAst, parseExpression } from "./helpers.js";
  */
 
 describe("parse Origami extensions", () => {
+  describe("double arrow in ArrowFunctionExpression", () => {
+    test("simple arrow function", () => {
+      assertAst("(x) ⇒ x", {
+        type: "ArrowFunctionExpression",
+        params: [{ type: "Identifier", name: "x" }],
+        body: { type: "Reference", name: "x" },
+        expression: true,
+      });
+    });
+  });
+
   describe("ImplicitParenthesesCallExpression", () => {
     test("simple call", () => {
       assertAst(
@@ -66,6 +77,35 @@ describe("parse Origami extensions", () => {
           arguments: [],
         },
         keys: ["src"],
+      });
+    });
+  });
+
+  describe("PipelineExpression", () => {
+    test("simple pipeline", () => {
+      assertAst("a -> b -> c", {
+        type: "CallExpression",
+        callee: { type: "Reference", name: "c" },
+        arguments: [
+          {
+            type: "CallExpression",
+            callee: { type: "Reference", name: "b" },
+            arguments: [{ type: "Reference", name: "a" }],
+          },
+        ],
+      });
+    });
+
+    test("with single arrow character", () => {
+      assertAst("a → (x) => x", {
+        type: "CallExpression",
+        callee: {
+          type: "ArrowFunctionExpression",
+          params: [{ type: "Identifier", name: "x" }],
+          body: { type: "Reference", name: "x" },
+          expression: true,
+        },
+        arguments: [{ type: "Reference", name: "a" }],
       });
     });
   });
