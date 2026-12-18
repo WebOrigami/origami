@@ -47,12 +47,12 @@ export function expression(source, options = {}) {
   });
 }
 
-// export function program(source, options = {}) {
-//   return compile2(source, {
-//     ...options,
-//     startRule: "program",
-//   });
-// }
+export function program(source, options = {}) {
+  return compile2(source, {
+    ...options,
+    startRule: "Program",
+  });
+}
 
 // export function templateDocument(source, options = {}) {
 //   return compile2(source, {

@@ -177,4 +177,18 @@ describe("parse Origami extensions", () => {
       assertAst("falseValue", { type: "Reference", name: "falseValue" });
     });
   });
+
+  describe("shebang", () => {
+    test("with shebang", () => {
+      assertAst(
+        "#!/usr/bin/env ori\ntrue",
+        {
+          type: "Literal",
+          value: true,
+          raw: "true",
+        },
+        { startRule: "Program" },
+      );
+    });
+  });
 });

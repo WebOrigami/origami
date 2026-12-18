@@ -28,6 +28,7 @@ export { default as jpg_handler } from "./jpg_handler.js";
 export { default as json_handler } from "./json_handler.js";
 export { default as md_handler } from "./md_handler.js";
 export { default as mjs_handler } from "./mjs_handler.js";
+export { default as ori2_handler } from "./ori2_handler.js";
 export { default as sh_handler } from "./sh_handler.js";
 export { default as tsv_handler } from "./tsv_handler.js";
 export { default as wasm_handler } from "./wasm_handler.js";

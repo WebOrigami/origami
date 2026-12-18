@@ -473,7 +473,7 @@ ImplicitParenthesesArgumentListItem
 
 // Interprets `foo bar` as `foo(bar)` in shell mode
 ImplicitParenthesesCallExpression
-  = head:ArrowFunctionExpression args:(shellMode inlineSpace @ImplicitParenthesesArgumentList)? {
+  = head:ArrowFunctionExpression args:(shellMode inlineSpace+ @ImplicitParenthesesArgumentList)? {
     return args
       ? {
         type: "CallExpression",
@@ -865,6 +865,10 @@ PrimaryExpression
   / "(" __ @Expression __ ")"
   / Reference
 
+// Top-level Origami progam with possible shebang directive (which is ignored)
+Program "Origami program"
+  = Shebang? __ @Expression __
+
 PropertyDefinition
   = key:PropertyName __ ":" __ value:AssignmentExpression {
       return { type: "Property", kind: "init", key, value };
@@ -972,6 +976,10 @@ RestElement
 separator
   = __ "," __
   / whitespaceWithNewline
+
+// Shebang line at the beginning of a file (e.g., #!/usr/bin/env ori)
+Shebang
+  = "#!" [^\n\r]* { return null; }
 
 // True if the parser was invoked to process an Origami CLI command
 shellMode
