@@ -8,6 +8,9 @@ import { trailingSlash } from "@weborigami/async-tree";
 import SystemCacheMap from "../cache/SystemCacheMap.js";
 import { ops } from "../runtime/internal.js";
 
+export const LOCAL_KEYS = 1;
+export const LOCAL_PARAMS = 2;
+
 /**
  * Generate an instruction array from an AST.
  *
@@ -59,8 +62,8 @@ const generators = {
 
     // Generate body with new locals scope
     const names = paramBindings.map(([name]) => name);
-    const locals = [...(context.locals || []), { names }];
-    const bodyCode = gen(body, { ...context, locals });
+    const newContext = addLocalsToContext(context, LOCAL_PARAMS, names);
+    const bodyCode = gen(body, newContext);
 
     return [ops.lambda, length, paramBindings, bodyCode];
   },
@@ -165,7 +168,11 @@ const generators = {
     }
     const leftCode = gen(left, context);
     const rightCode = gen(right, context);
-    return [logicalOp, leftCode, rightCode];
+
+    // Wrap right-hand side in a lambda so the op can conditionally execute it
+    const rightCodeWrapped = [ops.lambda, 0, [], rightCode];
+
+    return [logicalOp, leftCode, rightCodeWrapped];
   },
 
   MemberExpression(node, context) {
@@ -187,7 +194,13 @@ const generators = {
   ObjectExpression(node, context) {
     const inlined = inlineObjectExpressions(node.properties);
 
-    const { codes, hasSpreads } = codesForListWithSpreads(inlined, context);
+    // Add the keys of this object as context locals
+    const names = inlined
+      .filter((prop) => prop.type === "Property")
+      .map((prop) => prop.key);
+    const newContext = addLocalsToContext(context, LOCAL_KEYS, names);
+
+    const { codes, hasSpreads } = codesForListWithSpreads(inlined, newContext);
 
     if (hasSpreads) {
       if (codes.length === 0) {
@@ -360,6 +373,37 @@ function codesForListWithSpreads(elements, context) {
   return { codes, hasSpreads };
 }
 
+// Add new locals to the context
+function addLocalsToContext(context, type, names) {
+  const locals = [...(context.locals || []), { type, names }];
+  return { ...context, locals };
+}
+
+// Return the type and depth of a local variable if found in the context,
+// otherwise null
+function findLocal(key, context) {
+  const locals = context.locals ?? [];
+  const normalized = trailingSlash.remove(key);
+  let paramDepth = 0;
+  let inheritedDepth = 0;
+  for (let i = locals.length - 1; i >= 0; i--) {
+    const { type, names } = locals[i];
+    const local = names.find(
+      (name) => trailingSlash.remove(name) === normalized,
+    );
+    if (local) {
+      const depth = type === LOCAL_PARAMS ? paramDepth : inheritedDepth;
+      return { type, depth };
+    }
+    if (type === LOCAL_PARAMS) {
+      paramDepth++;
+    } else {
+      inheritedDepth++;
+    }
+  }
+  return null;
+}
+
 /**
  * Apply a chain of property accesses to a base code value.
  *
@@ -440,15 +484,13 @@ function generateCompoundReference(name, context) {
 
 function generateLocalOrGlobalReference(name, context) {
   const normalized = trailingSlash.remove(name);
-  const { locals = [], globals = {} } = context;
+  const globals = context.globals ?? {};
 
-  // Search for the name in locals, from innermost (end) to outermost (start)
-  for (let depth = locals.length - 1; depth >= 0; depth--) {
-    const scope = locals[depth];
-    const paramIndex = scope.names.indexOf(normalized);
-    if (paramIndex !== -1) {
-      // Found in locals at this depth
-      // Use the parameter name (wrapped in ops.literal) to look up the binding
+  const local = findLocal(normalized, context);
+  if (local) {
+    const { type, depth } = local;
+    if (type === LOCAL_PARAMS) {
+      // The local is a parameter
       return [
         [ops.params, depth],
         [ops.literal, name],

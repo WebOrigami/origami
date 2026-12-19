@@ -736,12 +736,7 @@ function peg$parse(input, options) {
         type: "LogicalExpression",
         operator: "&&",
         left: result,
-        right: {
-          type: "ArrowFunctionExpression",
-          params: [],
-          body: right,
-          expression: true
-        }
+        right
       };
     }
     return result;
@@ -753,12 +748,7 @@ function peg$parse(input, options) {
         type: "LogicalExpression",
         operator: "||",
         left: result,
-        right: {
-          type: "ArrowFunctionExpression",
-          params: [],
-          body: right,
-          expression: true
-        }
+        right
       };
     }
     return result;
@@ -837,12 +827,7 @@ function peg$parse(input, options) {
         type: "LogicalExpression",
         operator: "??",
         left: result,
-        right: {
-          type: "ArrowFunctionExpression",
-          params: [],
-          body: right,
-          expression: true
-        }
+        right
       };
     }
     return result;

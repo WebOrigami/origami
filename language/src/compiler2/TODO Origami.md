@@ -11,7 +11,6 @@
 ## Object Literal Enhancements
 
 - Shorthand with path: `{ path/to/file.txt }` → `{ file.txt: path/to/file.txt }`
-- Optional trailing slashes on keys for readability: `{ pages/: Tree.map(...) }`
 - Property getter syntax with `=`: `{ index.html = createPage() }`
 - Properties in parentheses are not enumerable: `{ (computed): value }`
   - Not included in `Object.keys()` or enumeration

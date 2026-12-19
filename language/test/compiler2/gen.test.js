@@ -2276,35 +2276,25 @@ describe("code generator", () => {
   });
 
   describe("LogicalExpression", () => {
-    test("true && (() => false)", () => {
+    test("true && false", () => {
       assertGen(
         {
           type: "LogicalExpression",
           operator: "&&",
           left: { type: "Literal", value: true },
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: { type: "Literal", value: false },
-            expression: true,
-          },
+          right: { type: "Literal", value: false },
         },
         [ops.logicalAnd, true, [ops.lambda, 0, [], false]],
       );
     });
 
-    test("true || (() => false)", () => {
+    test("true || false", () => {
       assertGen(
         {
           type: "LogicalExpression",
           operator: "||",
           left: { type: "Literal", value: true },
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: { type: "Literal", value: false },
-            expression: true,
-          },
+          right: { type: "Literal", value: false },
         },
         [ops.logicalOr, true, [ops.lambda, 0, [], false]],
       );
@@ -2316,18 +2306,13 @@ describe("code generator", () => {
           type: "LogicalExpression",
           operator: "??",
           left: { type: "Literal", value: null },
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: { type: "Literal", value: 42 },
-            expression: true,
-          },
+          right: { type: "Literal", value: 42 },
         },
         [ops.nullishCoalescing, null, [ops.lambda, 0, [], 42]],
       );
     });
 
-    test("true && (() => false) && (() => true)", () => {
+    test("true && false && true", () => {
       assertGen(
         {
           type: "LogicalExpression",
@@ -2336,18 +2321,11 @@ describe("code generator", () => {
             type: "LogicalExpression",
             operator: "&&",
             left: { type: "Literal", value: true },
-            right: {
-              type: "ArrowFunctionExpression",
-              params: [],
-              body: { type: "Literal", value: false },
-              expression: true,
-            },
+            right: { type: "Literal", value: false },
           },
           right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: { type: "Literal", value: true },
-            expression: true,
+            type: "Literal",
+            value: true,
           },
         },
         [

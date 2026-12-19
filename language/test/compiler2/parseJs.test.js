@@ -107,14 +107,14 @@ describe("parse standard JavaScript", () => {
 
   describe("LogicalANDExpression", () => {
     test("logical AND", () => {
-      assertAstShape("true && false", ["&&", true, ["lambda", false]]);
+      assertAstShape("true && false", ["&&", true, false]);
     });
 
     test("logical AND chained (left associative)", () => {
       assertAstShape("true && false && true", [
         "&&",
-        ["&&", true, ["lambda", false]],
-        ["lambda", true],
+        ["&&", true, false],
+        true,
       ]);
     });
 
@@ -122,7 +122,7 @@ describe("parse standard JavaScript", () => {
       assertAstShape("2 === 2 && 3 === 3", [
         "&&",
         ["===", 2, 2],
-        ["lambda", ["===", 3, 3]],
+        ["===", 3, 3],
       ]);
     });
 
@@ -130,55 +130,55 @@ describe("parse standard JavaScript", () => {
       assertAstShape("true || false && false", [
         "||",
         true,
-        ["lambda", ["&&", false, ["lambda", false]]],
+        ["&&", false, false],
       ]);
     });
   });
 
   describe("LogicalORExpression", () => {
     test("logical OR", () => {
-      assertAstShape("true || false", ["||", true, ["lambda", false]]);
+      assertAstShape("true || false", ["||", true, false]);
     });
 
     test("logical OR chained (left associative)", () => {
       assertAstShape("true || false || true", [
         "||",
-        ["||", true, ["lambda", false]],
-        ["lambda", true],
+        ["||", true, false],
+        true,
       ]);
     });
 
     test("logical OR lower precedence than logical AND", () => {
       assertAstShape("false && true || false && true", [
         "||",
-        ["&&", false, ["lambda", true]],
-        ["lambda", ["&&", false, ["lambda", true]]],
+        ["&&", false, true],
+        ["&&", false, true],
       ]);
     });
   });
 
   describe("NullishCoalescingExpression", () => {
     test("nullish coalescing with null", () => {
-      assertAstShape("null ?? 42", ["??", null, ["lambda", 42]]);
+      assertAstShape("null ?? 42", ["??", null, 42]);
     });
 
     test("nullish coalescing with undefined", () => {
-      assertAstShape("undefined ?? 42", ["??", undefined, ["lambda", 42]]);
+      assertAstShape("undefined ?? 42", ["??", undefined, 42]);
     });
 
     test("nullish coalescing chained (left associative)", () => {
       assertAstShape("null ?? undefined ?? 42", [
         "??",
-        ["??", null, ["lambda", undefined]],
-        ["lambda", 42],
+        ["??", null, undefined],
+        42,
       ]);
     });
 
     test("nullish coalescing higher precedence than logical AND", () => {
       assertAstShape("null ?? 1 && null ?? 2", [
         "&&",
-        ["??", null, ["lambda", 1]],
-        ["lambda", ["??", null, ["lambda", 2]]],
+        ["??", null, 1],
+        ["??", null, 2],
       ]);
     });
   });
@@ -213,19 +213,14 @@ describe("parse standard JavaScript", () => {
     test("conditional lower precedence than logical OR", () => {
       assertAstShape("true || false ? 1 : 2", [
         "?:",
-        ["||", true, ["lambda", false]],
+        ["||", true, false],
         1,
         2,
       ]);
     });
 
     test("logical OR lower precedence than conditional", () => {
-      assertAstShape("true ? 1 : 2 || 3", [
-        "?:",
-        true,
-        1,
-        ["||", 2, ["lambda", 3]],
-      ]);
+      assertAstShape("true ? 1 : 2 || 3", ["?:", true, 1, ["||", 2, 3]]);
     });
   });
 
@@ -501,96 +496,96 @@ describe("parse standard JavaScript", () => {
   // deep-equal compared.
   describe("RegExpLiteral", () => {
     test("simple pattern", () => {
-      const result = parseExpression("0 || /hello/");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "hello");
-      assert.strictEqual(result.right.body.value.flags, "");
+      const result = parseExpression("/hello/");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "hello");
+      assert.strictEqual(result.value.flags, "");
     });
 
     test("pattern with global flag", () => {
-      const result = parseExpression("0 || /test/g");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "g");
+      const result = parseExpression("/test/g");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "g");
     });
 
     test("pattern with case-insensitive flag", () => {
-      const result = parseExpression("0 || /test/i");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "i");
+      const result = parseExpression("/test/i");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "i");
     });
 
     test("pattern with multiline flag", () => {
-      const result = parseExpression("0 || /test/m");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "m");
+      const result = parseExpression("/test/m");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "m");
     });
 
     test("pattern with multiple flags", () => {
-      const result = parseExpression("0 || /test/gim");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "gim");
+      const result = parseExpression("/test/gim");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "gim");
     });
 
     test("pattern with dotall flag", () => {
-      const result = parseExpression("0 || /test/s");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "s");
+      const result = parseExpression("/test/s");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "s");
     });
 
     test("pattern with unicode flag", () => {
-      const result = parseExpression("0 || /test/u");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "u");
+      const result = parseExpression("/test/u");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "u");
     });
 
     test("pattern with sticky flag", () => {
-      const result = parseExpression("0 || /test/y");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "y");
+      const result = parseExpression("/test/y");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "y");
     });
 
     test("pattern with all flags", () => {
-      const result = parseExpression("0 || /test/gimsuy");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "test");
-      assert.strictEqual(result.right.body.value.flags, "gimsuy");
+      const result = parseExpression("/test/gimsuy");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "test");
+      assert.strictEqual(result.value.flags, "gimsuy");
     });
 
     test("pattern with character class", () => {
-      const result = parseExpression("0 || /[a-z]+/");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "[a-z]+");
+      const result = parseExpression("/[a-z]+/");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "[a-z]+");
     });
 
     test("pattern with escaped slash", () => {
-      const result = parseExpression("0 || /\\/path\\//");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "\\/path\\/");
+      const result = parseExpression("/\\/path\\//");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "\\/path\\/");
     });
 
     test("pattern with escaped characters", () => {
-      const result = parseExpression("0 || /\\d+\\.\\d+/");
-      assert.strictEqual(result.type, "LogicalExpression");
-      assert(result.right.body.value instanceof RegExp);
-      assert.strictEqual(result.right.body.value.source, "\\d+\\.\\d+");
+      const result = parseExpression("/\\d+\\.\\d+/");
+      assert.strictEqual(result.type, "Literal");
+      assert(result.value instanceof RegExp);
+      assert.strictEqual(result.value.source, "\\d+\\.\\d+");
     });
 
     test("pattern with complex expression", () => {

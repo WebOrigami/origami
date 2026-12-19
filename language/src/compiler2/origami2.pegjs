@@ -514,12 +514,7 @@ LogicalANDExpression
           type: "LogicalExpression",
           operator: "&&",
           left: result,
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: right,
-            expression: true
-          }
+          right
         };
       }
       return result;
@@ -534,12 +529,7 @@ LogicalORExpression
           type: "LogicalExpression",
           operator: "||",
           left: result,
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: right,
-            expression: true
-          }
+          right
         };
       }
       return result;
@@ -672,12 +662,7 @@ NullishCoalescingExpression
           type: "LogicalExpression",
           operator: "??",
           left: result,
-          right: {
-            type: "ArrowFunctionExpression",
-            params: [],
-            body: right,
-            expression: true
-          }
+          right
         };
       }
       return result;
