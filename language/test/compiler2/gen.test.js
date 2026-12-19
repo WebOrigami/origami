@@ -335,6 +335,7 @@ describe("code generator", () => {
       assertGen({ type: "Reference", name: "more/" }, {});
     });
 
+    // Global reference
     test("Math.PI", () => {
       assertGen({ type: "Reference", name: "Math.PI" }, [
         ops.property,
@@ -343,12 +344,37 @@ describe("code generator", () => {
       ]);
     });
 
+    // Parameter reference
     test("file.txt", () => {
       assertGen({ type: "Reference", name: "file.txt" }, [
         ops.scope,
         "test.ori/_refs",
         "file.txt",
       ]);
+    });
+
+    // Inherited object key reference
+    test("{ a: 1, b: a }", () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              key: "a",
+              value: { type: "Literal", value: 1 },
+              init: true,
+            },
+            {
+              type: "Property",
+              key: "b",
+              value: { type: "Reference", name: "a" },
+              init: true,
+            },
+          ],
+        },
+        [ops.object, null, ["a", 1], ["b", [[ops.inherited, 0], "a"]]],
+      );
     });
   });
 

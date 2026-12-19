@@ -490,11 +490,16 @@ function generateLocalOrGlobalReference(name, context) {
   if (local) {
     const { type, depth } = local;
     if (type === LOCAL_PARAMS) {
-      // The local is a parameter
+      // Arrow function parameter
       return [
         [ops.params, depth],
         [ops.literal, name],
       ];
+    } else if (type === LOCAL_KEYS) {
+      // Inherited object key
+      return [[ops.inherited, depth], name];
+    } else {
+      throw new Error(`Unsupported local type: ${type}`);
     }
   }
 
