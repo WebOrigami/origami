@@ -538,7 +538,7 @@ async function assertCompile(source, expected) {
 // Assert that each of the given labeled source strings in `tests` evaluates to the same result
 // in Origami as it does in JavaScript.
 function assertJsEquivalence(suiteName, tests) {
-  describe(suiteName, async () => {
+  describe(suiteName, () => {
     for (const label in tests) {
       const source = tests[label];
       test(label, async () => assertCompile(source, eval(source)));
