@@ -376,6 +376,25 @@ describe("code generator", () => {
         [ops.object, null, ["a", 1], ["b", [[ops.inherited, 0], "a"]]],
       );
     });
+
+    // Avoid local recursion when referencing a property key that is currently
+    // being defined
+    test("{ a: a }", () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              key: "a",
+              value: { type: "Reference", name: "a" },
+              init: true,
+            },
+          ],
+        },
+        [ops.object, null, ["a", "A"]],
+      );
+    });
   });
 
   describe("PathExpression", () => {

@@ -249,9 +249,12 @@ const generators = {
   // produces the [keyCode, valueCode] needed by ObjectExpression.
   Property(node, context) {
     let keyCode;
+
+    let definingKey = null;
     if (typeof node.key === "string") {
       // Use string key as is
       keyCode = node.key;
+      definingKey = node.key;
     } else if (node.key.type === "Literal") {
       // Convert numeric keys to strings for consistency with JavaScript
       keyCode = String(node.key.value);
@@ -261,7 +264,18 @@ const generators = {
     } else {
       throw new Error(`Unsupported property key type: ${node.key.type}`);
     }
+
+    const keys = context.locals?.at(-1);
+    if (!keys) {
+      throw new Error("No local context available to define key");
+    }
+
+    // Prevent key from being used as a local reference within its own value by
+    // temporarily marking it in the local context as the key being defined.
+    keys.definingKey = definingKey;
     const valueCode = gen(node.value, context);
+    delete keys.definingKey;
+
     return [keyCode, valueCode];
   },
 
@@ -387,13 +401,15 @@ function findLocal(key, context) {
   let paramDepth = 0;
   let inheritedDepth = 0;
   for (let i = locals.length - 1; i >= 0; i--) {
-    const { type, names } = locals[i];
-    const local = names.find(
-      (name) => trailingSlash.remove(name) === normalized,
-    );
-    if (local) {
-      const depth = type === LOCAL_PARAMS ? paramDepth : inheritedDepth;
-      return { type, depth };
+    const { definingKey, names, type } = locals[i];
+    if (key !== definingKey) {
+      const local = names.find(
+        (name) => trailingSlash.remove(name) === normalized,
+      );
+      if (local) {
+        const depth = type === LOCAL_PARAMS ? paramDepth : inheritedDepth;
+        return { type, depth };
+      }
     }
     if (type === LOCAL_PARAMS) {
       paramDepth++;
