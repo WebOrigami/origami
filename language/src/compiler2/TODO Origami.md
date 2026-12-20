@@ -13,14 +13,7 @@
 - Shorthand with path: `{ path/to/file.txt }` → `{ file.txt: path/to/file.txt }`
 - Property getter syntax with `=`: `{ index.html = createPage() }`
 - Properties in parentheses are not enumerable: `{ (computed): value }`
-  - Not included in `Object.keys()` or enumeration
-
-### Local Property References
-
-- Object properties can reference other properties in the same object by name
-- Example: `{ a: 1, b: a }` where `b` gets the value of `a`
-- Avoids recursive self-references (references look up the scope chain)
-- Special handling for spreads
+- Special handling for spreads to create ops.merge
 
 ## Template documents
 

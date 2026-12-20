@@ -7,6 +7,7 @@ import * as ops from "../../src/runtime/ops.js";
 const globals = {
   a: "A",
   b: "B",
+  fn: (x) => x,
   Math: {
     PI: Math.PI,
   },
@@ -831,6 +832,48 @@ describe("code generator", () => {
           globals.more,
           [ops.object, null, ["c", 2]],
         ],
+      );
+    });
+
+    describe("ObjectLiteral getters", () => {
+      // Literal value is inlined
+      test("{ a = 1 }", () => {
+        assertGen(
+          {
+            type: "ObjectExpression",
+            properties: [
+              {
+                type: "Property",
+                kind: "get",
+                key: "a",
+                value: { type: "Literal", value: 1 },
+              },
+            ],
+          },
+          [ops.object, null, ["a", 1]],
+        );
+      });
+    });
+
+    // Complex value becomes getter
+    test("{ a = fn(true) }", () => {
+      assertGen(
+        {
+          type: "ObjectExpression",
+          properties: [
+            {
+              type: "Property",
+              kind: "get",
+              key: "a",
+              value: {
+                type: "CallExpression",
+                callee: { type: "Reference", name: "fn" },
+                arguments: [{ type: "Literal", value: true }],
+              },
+            },
+          ],
+        },
+        [ops.object, null, ["a", [ops.getter, [globals.fn, true]]]],
       );
     });
   });

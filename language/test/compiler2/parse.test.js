@@ -106,6 +106,17 @@ describe("parse Origami extensions", () => {
     });
   });
 
+  describe("ObjectLiteral getters", () => {
+    test("getter with '='", () => {
+      const ast = parseExpression("{ a = 1 }");
+      assert.strictEqual(ast.type, "ObjectExpression");
+      assert.strictEqual(ast.properties.length, 1);
+      assert.strictEqual(ast.properties[0].key, "a");
+      assert.strictEqual(ast.properties[0].kind, "get");
+      assert.strictEqual(ast.properties[0].value.value, 1);
+    });
+  });
+
   describe("PathExpression", () => {
     test("simple path", () => {
       assertAst("a/b/c", {

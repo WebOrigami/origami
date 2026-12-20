@@ -273,8 +273,15 @@ const generators = {
     // Prevent key from being used as a local reference within its own value by
     // temporarily marking it in the local context as the key being defined.
     keys.definingKey = definingKey;
-    const valueCode = gen(node.value, context);
+    let valueCode = gen(node.value, context);
     delete keys.definingKey;
+
+    if (node.kind === "get") {
+      // Only define getter if the value is a complex expression
+      if (valueCode instanceof Array) {
+        valueCode = [ops.getter, valueCode];
+      }
+    }
 
     return [keyCode, valueCode];
   },

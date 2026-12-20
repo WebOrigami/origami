@@ -265,7 +265,7 @@ CallExpression
 // Comma operator (left-associative, lowest precedence)
 CommaExpression
   // The commas are required, but the list can have a single item.
-  = left:PipeLineExpression rest:(__ "," __ @ArrowFunctionExpression)* {
+  = left:PipelineExpression rest:(__ "," __ @ArrowFunctionExpression)* {
       return rest.length === 0
         ? left
         : {
@@ -836,7 +836,7 @@ PathSegment
 
 // A pipeline that starts with a value and optionally applies a series of
 // functions to it. This is syntactic sugar for function calls.
-PipeLineExpression
+PipelineExpression
   = head:ShorthandFunctionExpression tail:(__ SingleArrow __ @ShorthandFunctionExpression)* {
       return tail.reduce((arg, fn) => ({
         type: "CallExpression",
@@ -859,8 +859,8 @@ Program "Origami program"
   = Shebang? __ @Expression __
 
 PropertyDefinition
-  = key:PropertyName __ ":" __ value:AssignmentExpression {
-      return { type: "Property", kind: "init", key, value };
+  = key:PropertyName __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
+      return { type: "Property", kind, key, value };
     }
   // Shorthand property
   / key:Reference {
@@ -875,6 +875,14 @@ PropertyDefinition
 
 PropertyDefinitionList
   = @PropertyDefinition|0.., separator| separator?
+
+PropertyDefinitionKind
+  = ":" {
+      return "init";
+    }
+  / "=" {
+      return "get";
+    }
 
 PropertyName
   = ComputedPropertyName
