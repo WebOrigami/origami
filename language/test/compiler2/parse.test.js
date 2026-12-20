@@ -118,7 +118,7 @@ describe("parse Origami extensions", () => {
       });
     });
 
-    describe.only("shorthand properties", () => {
+    describe("shorthand properties", () => {
       test("reference with slash", () => {
         const ast = parseExpression("{ assets/ }");
         assert.strictEqual(ast.type, "ObjectExpression");
@@ -139,6 +139,17 @@ describe("parse Origami extensions", () => {
         assert.strictEqual(ast.properties[0].value.head.type, "Reference");
         assert.strictEqual(ast.properties[0].value.head.name, "a/");
         assert.deepStrictEqual(ast.properties[0].value.keys, ["b/", "c"]);
+      });
+    });
+
+    describe("non-enumerated properties", () => {
+      test("non-enumerated property", () => {
+        const ast = parseExpression("{ (a): 1 }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "a");
+        assert.strictEqual(ast.properties[0].enumerated, false);
+        assert.strictEqual(ast.properties[0].value.value, 1);
       });
     });
   });

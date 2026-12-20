@@ -253,7 +253,7 @@ const generators = {
     let definingKey = null;
     if (typeof node.key === "string") {
       // Use string key as is
-      keyCode = node.key;
+      keyCode = node.enumerated === false ? `(${node.key})` : node.key;
       definingKey = trailingSlash.remove(node.key);
     } else if (node.key.type === "Literal") {
       // Convert numeric keys to strings for consistency with JavaScript

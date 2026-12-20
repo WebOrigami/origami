@@ -876,6 +876,26 @@ describe("code generator", () => {
         [ops.object, null, ["a", [ops.getter, [globals.fn, true]]]],
       );
     });
+
+    describe("non-enumerated properties", () => {
+      test("{ (a): 1 }", () => {
+        assertGen(
+          {
+            type: "ObjectExpression",
+            properties: [
+              {
+                type: "Property",
+                kind: "init",
+                key: "a",
+                value: { type: "Literal", value: 1 },
+                enumerated: false,
+              },
+            ],
+          },
+          [ops.object, null, ["(a)", 1]],
+        );
+      });
+    });
   });
 
   describe("CallExpression", () => {

@@ -8,19 +8,15 @@
 - URL as expression fetches the resource: `https://example.com/data.json`
 - Use relevant spec to define scheme
 
-## Object Literal Enhancements
+## Miscellaneous
 
-- Properties in parentheses are not enumerable: `{ (computed): value }`
+- Computed properties require comma before them
 - Special handling for spreads to create ops.merge
 
 ## Template documents
 
 - front matter
 - backticks
-
-## Miscellaneous
-
-- Computed properties require comma before them
 
 ## Shell mode
 

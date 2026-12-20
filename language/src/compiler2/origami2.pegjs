@@ -860,6 +860,10 @@ PropertyDefinition
   = key:PropertyName __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
       return { type: "Property", kind, key, value };
     }
+  // Non-enumerated property
+  / "(" __ key:PropertyName __ ")" __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
+      return { type: "Property", kind, key, value, enumerated: false };
+    }
   // Path as shorthand property
   / path:PathExpression {
       const key = path.type === "Reference" ? path.name : path.keys.at(-1);
