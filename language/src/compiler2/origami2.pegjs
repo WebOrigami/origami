@@ -275,10 +275,8 @@ CommaExpression
     }
 
 // Comment: single-line (//) or multi-line (/* */)
-// Note: We don't allow // to start a comment if it's followed by a pattern-like sequence
-// (which might indicate a regex). This is a heuristic that works for most cases.
 comment
-  = !("//" RegExpPatternLike) "//" [^\n\r]*
+  = "//" [^\n\r]*
   / "/*" (!"*/" .)* "*/"
 
 ComputedPropertyName
@@ -862,12 +860,24 @@ PropertyDefinition
   = key:PropertyName __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
       return { type: "Property", kind, key, value };
     }
-  // Shorthand property
+  // Path as shorthand property
+  / path:PathExpression {
+      const key = path.type === "Reference" ? path.name : path.keys.at(-1);
+      return {
+        type: "Property",
+        kind: "init",
+        key,
+        shorthand: true,
+        value: path,
+      };
+    }
+  // Reference as shorthand property
   / key:Reference {
       return {
         type: "Property",
         kind: "init",
         key: key.name,
+        shorthand: true,
         value: key,
       };
     }

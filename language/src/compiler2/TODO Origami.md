@@ -10,8 +10,6 @@
 
 ## Object Literal Enhancements
 
-- Shorthand with path: `{ path/to/file.txt }` → `{ file.txt: path/to/file.txt }`
-- Property getter syntax with `=`: `{ index.html = createPage() }`
 - Properties in parentheses are not enumerable: `{ (computed): value }`
 - Special handling for spreads to create ops.merge
 

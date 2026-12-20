@@ -254,7 +254,7 @@ const generators = {
     if (typeof node.key === "string") {
       // Use string key as is
       keyCode = node.key;
-      definingKey = node.key;
+      definingKey = trailingSlash.remove(node.key);
     } else if (node.key.type === "Literal") {
       // Convert numeric keys to strings for consistency with JavaScript
       keyCode = String(node.key.value);

@@ -88,32 +88,58 @@ describe("parse Origami extensions", () => {
     });
   });
 
-  describe("ObjectLiteral keys can be file names", () => {
-    test("simple file name keys", () => {
-      const ast = parseExpression("{ package-lock.json: 1 }");
-      assert.strictEqual(ast.type, "ObjectExpression");
-      assert.strictEqual(ast.properties.length, 1);
-      assert.strictEqual(ast.properties[0].key, "package-lock.json");
-      assert.strictEqual(ast.properties[0].value.value, 1);
+  describe("ObjectLiteral extensions", () => {
+    describe("keys can be file names", () => {
+      test("simple file name keys", () => {
+        const ast = parseExpression("{ package-lock.json: 1 }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "package-lock.json");
+        assert.strictEqual(ast.properties[0].value.value, 1);
+      });
+
+      test("folder name with trailing slash", () => {
+        const ast = parseExpression("{ folder/: {} }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "folder/");
+        assert.strictEqual(ast.properties[0].value.type, "ObjectExpression");
+      });
     });
 
-    test("folder name with trailing slash", () => {
-      const ast = parseExpression("{ folder/: {} }");
-      assert.strictEqual(ast.type, "ObjectExpression");
-      assert.strictEqual(ast.properties.length, 1);
-      assert.strictEqual(ast.properties[0].key, "folder/");
-      assert.strictEqual(ast.properties[0].value.type, "ObjectExpression");
+    describe("getters", () => {
+      test("getter with '='", () => {
+        const ast = parseExpression("{ a = 1 }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "a");
+        assert.strictEqual(ast.properties[0].kind, "get");
+        assert.strictEqual(ast.properties[0].value.value, 1);
+      });
     });
-  });
 
-  describe("ObjectLiteral getters", () => {
-    test("getter with '='", () => {
-      const ast = parseExpression("{ a = 1 }");
-      assert.strictEqual(ast.type, "ObjectExpression");
-      assert.strictEqual(ast.properties.length, 1);
-      assert.strictEqual(ast.properties[0].key, "a");
-      assert.strictEqual(ast.properties[0].kind, "get");
-      assert.strictEqual(ast.properties[0].value.value, 1);
+    describe.only("shorthand properties", () => {
+      test("reference with slash", () => {
+        const ast = parseExpression("{ assets/ }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "assets/");
+        assert.strictEqual(ast.properties[0].shorthand, true);
+        assert.strictEqual(ast.properties[0].value.type, "Reference");
+        assert.strictEqual(ast.properties[0].value.name, "assets/");
+      });
+
+      test("path", () => {
+        const ast = parseExpression("{ a/b/c }");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "c");
+        assert.strictEqual(ast.properties[0].shorthand, true);
+        assert.strictEqual(ast.properties[0].value.type, "PathExpression");
+        assert.strictEqual(ast.properties[0].value.head.type, "Reference");
+        assert.strictEqual(ast.properties[0].value.head.name, "a/");
+        assert.deepStrictEqual(ast.properties[0].value.keys, ["b/", "c"]);
+      });
     });
   });
 
