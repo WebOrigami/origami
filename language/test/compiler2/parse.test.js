@@ -76,7 +76,7 @@ describe("parse Origami extensions", () => {
     });
 
     test("in object literal", () => {
-      const ast = parseExpression("{ a: 1\nb: 2\nc: 3 }", { mode: "shell" });
+      const ast = parseExpression("{ a: 1\nb: 2\nc: 3 }");
       assert.strictEqual(ast.type, "ObjectExpression");
       assert.strictEqual(ast.properties.length, 3);
       assert.strictEqual(ast.properties[0].key, "a");

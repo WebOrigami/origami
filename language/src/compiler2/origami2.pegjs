@@ -123,7 +123,7 @@ ArrayLiteral
     }
 
 // Arrow function: (params) => body or single => body
-ArrowFunctionExpression
+ArrowFunction
   = async:AsyncToken? __ "(" __ params:ArrowParameterList __ ")" __ DoubleArrow __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
@@ -145,12 +145,11 @@ ArrowFunctionExpression
 ArrowParameterList
   = FormalParameter|0.., separator|
 
-// Origami only supports expressions, not statements, so the only form allowed
-// is ConditionalExpression. We keep the term AssignmentExpression in the
-// grammar so that the definition of other grammar terms that reference this can
-// match the ECMAScript spec.
+// Origami only supports expressions, not statements, but we keep
+// AssignmentExpression in the grammar so that the definition of other grammar
+// terms that reference this can match the ECMAScript spec.
 AssignmentExpression
-  = ConditionalExpression
+  = ArrowFunction
 
 AsyncToken
   = "async" !IdentifierPart
@@ -262,25 +261,13 @@ CallExpression
       return wrapInChainExpression(result);
     }
 
-// Comma operator (left-associative, lowest precedence)
-CommaExpression
-  // The commas are required, but the list can have a single item.
-  = left:PipelineExpression rest:(__ "," __ @ArrowFunctionExpression)* {
-      return rest.length === 0
-        ? left
-        : {
-          type: "SequenceExpression",
-          expressions: [left, ...rest]
-        };
-    }
-
 // Comment: single-line (//) or multi-line (/* */)
 comment
   = "//" [^\n\r]*
   / "/*" (!"*/" .)* "*/"
 
 ComputedPropertyName
-  = "[" __ expression:AssignmentExpression __ "]" {
+  = "[" __ expression:Expression __ "]" {
       return { type: "ComputedPropertyName", expression };
     }
 
@@ -397,10 +384,16 @@ ExponentiationExpression
 ExponentPart
   = $([eE] [+\-]? DecimalDigit+)
 
-// Main expression entry point. The ECMAScript spec defines this as
-// AssignmentExpression, but Origami doesn't have assignments.
+// Main expression entry point, implements comma operator (left-associative)
 Expression
-  = CommaExpression
+  = terms:PipelineExpression|1.., (__ "," __)| {
+      return terms.length === 1
+        ? terms[0]
+        : {
+          type: "SequenceExpression",
+          expressions: terms
+        };
+    }
 
 FalseToken
   = "false" !IdentifierPart
@@ -467,11 +460,11 @@ ImplicitParenthesesArgumentList
 // `ArgumentListItem` in that the term can't be a pipeline.
 ImplicitParenthesesArgumentListItem
   = SpreadElement
-  / ShorthandFunctionExpression
+  / ShorthandFunction
 
 // Interprets `foo bar` as `foo(bar)` in shell mode
 ImplicitParenthesesCallExpression
-  = head:ArrowFunctionExpression args:(shellMode inlineSpace+ @ImplicitParenthesesArgumentList)? {
+  = head:AssignmentExpression args:(shellMode inlineSpace+ @ImplicitParenthesesArgumentList)? {
     return args
       ? {
         type: "CallExpression",
@@ -835,7 +828,7 @@ PathSegment
 // A pipeline that starts with a value and optionally applies a series of
 // functions to it. This is syntactic sugar for function calls.
 PipelineExpression
-  = head:ShorthandFunctionExpression tail:(__ SingleArrow __ @ShorthandFunctionExpression)* {
+  = head:ShorthandFunction tail:(__ SingleArrow __ @ShorthandFunction)* {
       return tail.reduce((arg, fn) => ({
         type: "CallExpression",
         callee: fn,
@@ -857,11 +850,11 @@ Program "Origami program"
   = Shebang? __ @Expression __
 
 PropertyDefinition
-  = key:PropertyName __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
+  = key:PropertyName __ kind:PropertyDefinitionKind __ value:PipelineExpression {
       return { type: "Property", kind, key, value };
     }
   // Non-enumerated property
-  / "(" __ key:PropertyName __ ")" __ kind:PropertyDefinitionKind __ value:AssignmentExpression {
+  / "(" __ key:PropertyName __ ")" __ kind:PropertyDefinitionKind __ value:PipelineExpression {
       return { type: "Property", kind, key, value, enumerated: false };
     }
   // Path as shorthand property
@@ -1016,7 +1009,7 @@ ShiftOperator
   / "<<"
   / ">>"
 
-ShorthandFunctionExpression
+ShorthandFunction
   = ImplicitParenthesesCallExpression
 
 SingleArrow
