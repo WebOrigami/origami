@@ -439,6 +439,14 @@ FormalParameter
 HexDigit
   = [0-9a-fA-F]
 
+// Shell mode guillemet strings with « and » as delimiters
+GuillemetString "guillemet string"
+  = "«" @$GuillemetStringChar* "»"
+  / "»" @$GuillemetStringChar* "«"
+
+GuillemetStringChar
+  = !("«" / "»" / newLine) (EscapedChar / .)
+
 inlineSpace
   = [ \t]
 
@@ -1078,7 +1086,6 @@ SpreadElement
       return { type: "SpreadElement", argument };
     }
 
-// Single-quoted or double-quoted string
 StringLiteral
   = "\"" chars:DoubleQuoteStringChar* "\"" {
       return { type: "Literal", value: chars.join(""), raw: text() };
@@ -1086,6 +1093,9 @@ StringLiteral
   / "'" chars:SingleQuoteStringChar* "'" {
       return { type: "Literal", value: chars.join(""), raw: text() };
     }
+  / shellMode text:GuillemetString {
+      return { type: "Literal", value: text, raw: text };
+  }
 
 // Required whitespace (one or more spaces, comments, or newlines)
 space

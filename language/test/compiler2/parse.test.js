@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { describe, test } from "node:test";
-import { assertAst, parseExpression } from "./helpers.js";
+import { assertAst, assertAstShape, parseExpression } from "./helpers.js";
 
 /**
  * Tests for parsing Origami extensions to JavaScript
@@ -292,6 +292,15 @@ describe("parse Origami extensions", () => {
         scheme: "files:",
         path: ["assets"],
       });
+    });
+  });
+
+  describe("GuillemetString", () => {
+    test("left guillemet first", () => {
+      assertAstShape("«hello»", "hello", { mode: "shell" });
+    });
+    test("right guillemet first", () => {
+      assertAstShape("»hello«", "hello", { mode: "shell" });
     });
   });
 });
