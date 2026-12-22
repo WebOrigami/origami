@@ -3,10 +3,6 @@
 - Angle bracket paths with any characters: `<file name with spaces>`
 - Windows paths: `.\\relative\\path`, `C:\\Users\\path`, `\\\\server\\share\\path`
 
-## Shorthand functions
-
-- `=fn(_)`
-
 ## File and URL as Expressions
 
 - URL as expression fetches the resource: `https://example.com/data.json`
@@ -28,5 +24,5 @@
 ## Shell mode
 
 - Spacing rules
-- Shorthand functions
+- Shorthand functions `=fn(_)`
 - Guillemet strings

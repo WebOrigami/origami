@@ -498,6 +498,7 @@ Literal
   / StringLiteral
   / UndefinedLiteral
   / NumericLiteral
+  / UriLiteral
 
 // Binary && (left-associative, short-circuits)
 LogicalANDExpression
@@ -993,6 +994,13 @@ Shebang
 shellMode
   = &{ return options.mode === "shell" }
 
+// Check whether next character is a slash without consuming input
+slashFollows
+  // This expression returned `undefined` if successful; we convert to `true`
+  = &"/" {
+      return true;
+    }
+
 // Binary <<, >>, >>> (left-associative)
 ShiftExpression
   = left:AdditiveExpression rest:(space @ShiftOperator space @AdditiveExpression)* {
@@ -1147,6 +1155,57 @@ UnicodeEscapeSequence
 // doesn't support ++/-- since it's strictly an expression language)
 UpdateExpression
   = UnaryExpression
+
+// A host identifier that may include a colon and port number: `example.com:80`.
+// This is used as a special case at the head of a path, where we want to
+// interpret a colon as part of a text identifier.
+UriAuthority "host and port"
+  = host:PathKey port:UriPort? slashFollows:slashFollows? {
+      return { host, port };
+    }
+
+// A single key in a path, possibly with trailing slash: `a/`, `b`
+UriKey
+  = $(chars:UriKeyChar+ "/"?)
+  / "/"
+
+// A single character in a URI key
+UriKeyChar
+  // Accept anything except whitespace (see notes for `whitespace` term),
+  // brackets, comma, or slash
+  = char:[^/,\(\[\{\)\]\}] !&{ return /\s/.test(char); } { return char; }
+  / EscapedChar
+
+UriLiteral
+  // Double slashes after colon: `https://example.com/index.html`
+  = scheme:UriScheme "//" authority:UriAuthority path:("/" @UriPath)? {
+      return {
+        type: "UriLiteral",
+        scheme,
+        authority,
+        path
+      }
+    }
+  // No slashes after colon: `files:assets`
+  / scheme:UriScheme path:UriPath {
+      return {
+        type: "UriLiteral",
+        scheme,
+        path,
+      }
+    }
+
+// A slash-separated path of keys: `a/b/c`
+UriPath "slash-separated path"
+  = keys:UriKey|1..|
+
+UriPort
+  = $(":" [0-9]+)
+
+// URI scheme, commonly called a protocol
+// See https://datatracker.ietf.org/doc/html/rfc3986#section-3.1
+UriScheme
+  = $([a-z][a-z0-9+-.]*[:])
 
 VoidToken
   = "void" !IdentifierPart

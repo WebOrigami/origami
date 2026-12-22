@@ -345,6 +345,25 @@ const generators = {
     const argCode = gen(argument, context);
     return [unaryOp, argCode];
   },
+
+  UriLiteral(node, context) {
+    const { scheme, authority, path } = node;
+    const globals = context.globals ?? {};
+    const callee = globals[scheme];
+    if (!callee) {
+      throw new Error(`No handler for URI scheme: ${scheme}`);
+    }
+    const authorityText = authority
+      ? `${authority.host}${authority.port ? `:${authority.port}` : ""}`
+      : null;
+
+    const keys = path?.slice() ?? [];
+    if (authorityText) {
+      keys.unshift(authorityText);
+    }
+    const args = keys.map((key) => [ops.literal, key]);
+    return [callee, ...args];
+  },
 };
 
 /**

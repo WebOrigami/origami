@@ -257,4 +257,23 @@ describe("parse Origami extensions", () => {
       );
     });
   });
+
+  describe("UriLiteral", () => {
+    test("with double slashes", () => {
+      assertAst("https://example.com/about/index.html", {
+        type: "UriLiteral",
+        scheme: "https:",
+        authority: { host: "example.com", port: undefined },
+        path: ["about/", "index.html"],
+      });
+    });
+
+    test("without double slashes", () => {
+      assertAst("files:assets", {
+        type: "UriLiteral",
+        scheme: "files:",
+        path: ["assets"],
+      });
+    });
+  });
 });

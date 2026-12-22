@@ -7,7 +7,8 @@ import * as ops from "../../src/runtime/ops.js";
 const globals = {
   a: "A",
   b: "B",
-  fn: (x) => x,
+  fn: () => true,
+  "https:": () => true,
   Math: {
     PI: Math.PI,
   },
@@ -2882,6 +2883,25 @@ describe("code generator", () => {
           },
         },
         [ops.logicalNot, [ops.logicalNot, 1]],
+      );
+    });
+  });
+
+  describe.only("UriLiteral", () => {
+    test("https://example.com/path", () => {
+      assertGen(
+        {
+          type: "UriLiteral",
+          scheme: "https:",
+          authority: { host: "example.com" },
+          path: ["about/", "index.html"],
+        },
+        [
+          globals["https:"],
+          [ops.literal, "example.com"],
+          [ops.literal, "about/"],
+          [ops.literal, "index.html"],
+        ],
       );
     });
   });

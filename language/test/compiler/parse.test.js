@@ -346,7 +346,7 @@ describe("Origami parser", () => {
       ]);
     });
 
-    test.only("immediately invoked arrow function", () => {
+    test("immediately invoked arrow function", () => {
       assertParse("arrowFunction", "(() => 1)()", [
         [ops.lambda, 0, [], [ops.literal, 1]],
       ]);
