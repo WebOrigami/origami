@@ -18,4 +18,3 @@
 ## Shell mode
 
 - Shorthand functions `=fn(_)`
-- Guillemet strings

@@ -76,35 +76,9 @@ AdditiveOperator
   = "+"
   / "-"
 
-// Single key in an angle bracket path, possibly with a trailing slash
-AngleBracketKey
-  = chars:AngleBracketKeyChar+ slashFollows:slashFollows? {
-      // Append a trailing slash if one follows (but don't consume it)
-      return chars.join("") + (slashFollows ? "/" : "");
-    }
-  / "/"
-
-// A single character in an angle bracket key
-AngleBracketKeyChar
-  // Accept anything that doesn't end the angle bracket key or path
-  = [^/>\t\n\r]
-  / EscapedChar
-
+// A path in angle brackets
 AngleBracketLiteral
-  = "<" @UriLiteral ">"
-  // / "<" path:windowsPath ">" {
-  //     // Expand location to cover the angle brackets
-  //     return annotate(path.slice(), location());
-  //   }
-  / "<" path:AngleBracketPath ">" {
-      return {
-        type: "FileReference",
-        path
-      }
-    }
-
-AngleBracketPath
-  = @AngleBracketKey|0.., "/"| "/"?
+  = "<" @(UriLiteral / WindowsPathLiteral / FilePath) ">"
 
 // Individual argument in a function call
 ArgumentListItem
@@ -431,6 +405,29 @@ Expression
 FalseToken
   = "false" !IdentifierPart
 
+// An external file path in angle brackets: <path/to/file.txt>
+FilePath
+  = path:FilePathKey|0.., "/"| "/"?  {
+      return {
+        type: "FileReference",
+        path
+      }
+    }
+
+// Single key in an angle bracket file path, possibly trailing slash
+FilePathKey
+  = chars:FilePathKeyChar+ slashFollows:slashFollows? {
+      // Append a trailing slash if one follows (but don't consume it)
+      return chars.join("") + (slashFollows ? "/" : "");
+    }
+  / "/"
+
+// A single character in an angle bracket key
+FilePathKeyChar
+  // Accept anything that doesn't end the angle bracket key or path
+  = [^/>\t\n\r]
+  / EscapedChar
+
 // Parameter in an arrow function
 FormalParameter
   = RestElement
@@ -538,6 +535,7 @@ Literal
   / NumericLiteral
   / AngleBracketLiteral
   / UriLiteral
+  / WindowsPathLiteral
 
 // Binary && (left-associative, short-circuits)
 LogicalANDExpression
@@ -901,6 +899,17 @@ PropertyDefinition
   / "(" __ key:PropertyName __ ")" __ kind:PropertyDefinitionKind __ value:PipelineExpression {
       return { type: "Property", kind, key, value, enumerated: false };
     }
+  // Windows path as shorthand property
+  / literal:WindowsPathLiteral {
+      const key = literal.path.at(-1);
+      return {
+        type: "Property",
+        kind: "init",
+        key,
+        shorthand: true,
+        value: literal,
+      };
+    }
   // Path as shorthand property
   / path:PathExpression {
       const key = path.type === "Reference" ? path.name : path.keys.at(-1);
@@ -1250,6 +1259,61 @@ UriScheme
 
 VoidToken
   = "void" !IdentifierPart
+
+// Windows drive letter: `C:\`
+WindowsDriveLetter
+  = head:[a-zA-Z] ":" slash:"\\"+ {
+    return head + ":/";
+  }
+
+WindowsOptionalBackslash
+  // Any number of backslashes get mapped to forward slash
+  = "\\"+ {
+    return "/";
+  }
+  / !"\\" {
+    return "";
+  }
+
+WindowsPathHead
+  = WindowsDriveLetter
+  / WindowsRelativePathHead
+  / WindowsUncPathHead
+
+WindowsPathKey
+  = @$WindowsPathKeyChar+
+
+// A character in a Windows path, which rejects:
+// - Path separators: \ /
+// - Invalid Windows filename characters: : * ? " < > |
+// - ASCII control characters: U+0000–U+001F
+WindowsPathKeyChar
+  = [^\\/:*?"<>|\x00-\x1F]
+  
+WindowsPathLiteral
+  = head:WindowsPathHead tail:WindowsPathSegment|0..| {
+      return {
+        type: "FileReference",
+        path: [head, ...tail]
+      };
+    }
+
+WindowsPathSegment
+  = key:WindowsPathKey slash:WindowsOptionalBackslash {
+    return key + slash;
+  }
+
+WindowsRelativePathHead
+  // The longer `..` must come before `.`.
+  = head:(".." / ".") slash:"\\"+ {
+      return head + "/";
+    }
+
+// The start of a UNC path: `\\server`
+WindowsUncPathHead
+  = "\\\\" server:WindowsPathKey "\\" {
+      return `//${server}/`;
+    }
 
 whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the

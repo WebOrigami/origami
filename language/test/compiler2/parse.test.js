@@ -140,6 +140,21 @@ describe("parse Origami extensions", () => {
         assert.strictEqual(ast.properties[0].value.head.name, "a/");
         assert.deepStrictEqual(ast.properties[0].value.keys, ["b/", "c"]);
       });
+
+      test("Windows path", () => {
+        const ast = parseExpression("{\n.\\path\\to\\file.txt\n}");
+        assert.strictEqual(ast.type, "ObjectExpression");
+        assert.strictEqual(ast.properties.length, 1);
+        assert.strictEqual(ast.properties[0].key, "file.txt");
+        assert.strictEqual(ast.properties[0].shorthand, true);
+        assert.strictEqual(ast.properties[0].value.type, "FileReference");
+        assert.deepStrictEqual(ast.properties[0].value.path, [
+          "./",
+          "path/",
+          "to/",
+          "file.txt",
+        ]);
+      });
     });
 
     describe("non-enumerated properties", () => {
@@ -274,6 +289,20 @@ describe("parse Origami extensions", () => {
         path: ["path/", "to/", "file.txt"],
       });
     });
+
+    test("external file with trailing slash", () => {
+      assertAst("<path/to/directory/>", {
+        type: "FileReference",
+        path: ["path/", "to/", "directory/"],
+      });
+    });
+
+    test("Windows relative path", () => {
+      assertAst("<.\\path\\to\\file.txt>", {
+        type: "FileReference",
+        path: ["./", "path/", "to/", "file.txt"],
+      });
+    });
   });
 
   describe("UriLiteral", () => {
@@ -291,6 +320,29 @@ describe("parse Origami extensions", () => {
         type: "UriLiteral",
         scheme: "files:",
         path: ["assets"],
+      });
+    });
+  });
+
+  describe("WindowsPathLiteral", () => {
+    test("relative path with dot", () => {
+      assertAst(".\\path\\to\\file.txt", {
+        type: "FileReference",
+        path: ["./", "path/", "to/", "file.txt"],
+      });
+    });
+
+    test("absolute path with drive letter", () => {
+      assertAst("C:\\path\\to\\file.txt", {
+        type: "FileReference",
+        path: ["C:/", "path/", "to/", "file.txt"],
+      });
+    });
+
+    test("UNC path", () => {
+      assertAst("\\\\server\\share\\file.txt", {
+        type: "FileReference",
+        path: ["//server/", "share/", "file.txt"],
       });
     });
   });
