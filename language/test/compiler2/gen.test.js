@@ -2887,7 +2887,7 @@ describe("code generator", () => {
     });
   });
 
-  describe.only("UriLiteral", () => {
+  describe("UriLiteral", () => {
     test("https://example.com/path", () => {
       assertGen(
         {
@@ -2901,6 +2901,22 @@ describe("code generator", () => {
           [ops.literal, "example.com"],
           [ops.literal, "about/"],
           [ops.literal, "index.html"],
+        ],
+      );
+    });
+  });
+
+  describe("FileReference", () => {
+    test("<path/to/file.txt>", () => {
+      assertGen(
+        {
+          type: "FileReference",
+          path: ["path/", "to/", "file.txt"],
+        },
+        [
+          [ops.scope, "test.ori/_refs", "path/"],
+          [ops.literal, "to/"],
+          [ops.literal, "file.txt"],
         ],
       );
     });

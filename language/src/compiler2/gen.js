@@ -151,6 +151,13 @@ const generators = {
     return [ops.conditional, testCode, consequentCode, alternateCode];
   },
 
+  FileReference(node, context) {
+    const [head, ...tail] = node.path;
+    const headCode = generateScopeReference(head, context);
+    const tailCodes = tail.map((key) => [ops.literal, key]);
+    return [headCode, ...tailCodes];
+  },
+
   Literal(node, context) {
     return node.value;
   },

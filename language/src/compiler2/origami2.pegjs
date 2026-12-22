@@ -76,6 +76,36 @@ AdditiveOperator
   = "+"
   / "-"
 
+// Single key in an angle bracket path, possibly with a trailing slash
+AngleBracketKey
+  = chars:AngleBracketKeyChar+ slashFollows:slashFollows? {
+      // Append a trailing slash if one follows (but don't consume it)
+      return chars.join("") + (slashFollows ? "/" : "");
+    }
+  / "/"
+
+// A single character in an angle bracket key
+AngleBracketKeyChar
+  // Accept anything that doesn't end the angle bracket key or path
+  = [^/>\t\n\r]
+  / EscapedChar
+
+AngleBracketLiteral
+  = "<" @UriLiteral ">"
+  // / "<" path:windowsPath ">" {
+  //     // Expand location to cover the angle brackets
+  //     return annotate(path.slice(), location());
+  //   }
+  / "<" path:AngleBracketPath ">" {
+      return {
+        type: "FileReference",
+        path
+      }
+    }
+
+AngleBracketPath
+  = @AngleBracketKey|0.., "/"| "/"?
+
 // Individual argument in a function call
 ArgumentListItem
   = SpreadElement
@@ -498,6 +528,7 @@ Literal
   / StringLiteral
   / UndefinedLiteral
   / NumericLiteral
+  / AngleBracketLiteral
   / UriLiteral
 
 // Binary && (left-associative, short-circuits)
@@ -1173,7 +1204,7 @@ UriKey
 UriKeyChar
   // Accept anything except whitespace (see notes for `whitespace` term),
   // brackets, comma, or slash
-  = char:[^/,\(\[\{\)\]\}] !&{ return /\s/.test(char); } { return char; }
+  = char:[^/,\(\[\{\)\]\}] !whitespaceChar { return char; }
   / EscapedChar
 
 UriLiteral
@@ -1183,7 +1214,7 @@ UriLiteral
         type: "UriLiteral",
         scheme,
         authority,
-        path
+        path: path ?? []
       }
     }
   // No slashes after colon: `files:assets`

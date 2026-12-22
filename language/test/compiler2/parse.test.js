@@ -258,12 +258,30 @@ describe("parse Origami extensions", () => {
     });
   });
 
+  describe("AngleBracketLiteral", () => {
+    test("URI", () => {
+      assertAst("<https://example.com>", {
+        type: "UriLiteral",
+        scheme: "https:",
+        authority: { host: "example.com", port: null },
+        path: [],
+      });
+    });
+
+    test("external file", () => {
+      assertAst("<path/to/file.txt>", {
+        type: "FileReference",
+        path: ["path/", "to/", "file.txt"],
+      });
+    });
+  });
+
   describe("UriLiteral", () => {
     test("with double slashes", () => {
       assertAst("https://example.com/about/index.html", {
         type: "UriLiteral",
         scheme: "https:",
-        authority: { host: "example.com", port: undefined },
+        authority: { host: "example.com", port: null },
         path: ["about/", "index.html"],
       });
     });
