@@ -2099,7 +2099,12 @@ function peg$parse(input, options) {
       s2 = [];
       for (;;) {
         s3 = peg$currPos;
-        s4 = peg$parse__();
+        s4 = [];
+        for (;;) {
+          s5 = peg$parseinlineSpace();
+          if (s5 === peg$FAILED) { break; }
+          s4.push(s5);
+        }
         s5 = peg$parseArguments();
         if (s5 !== peg$FAILED) {
           peg$savedPos = s3;
@@ -4643,7 +4648,12 @@ function peg$parse(input, options) {
           }
           if (s1 === peg$FAILED) {
             s1 = peg$currPos;
-            s2 = peg$parse__();
+            s2 = [];
+            for (;;) {
+              s3 = peg$parseinlineSpace();
+              if (s3 === peg$FAILED) { break; }
+              s2.push(s3);
+            }
             s3 = peg$parseArguments();
             if (s3 !== peg$FAILED) {
               peg$savedPos = s1;

@@ -235,13 +235,16 @@ BooleanLiteral
       return { type: "Literal", value: false, raw: "false" };
     }
 
-// Function calls and member access chains
-// Can be just a MemberExpression, or MemberExpression with calls/member access after
-// e.g., fn(), fn(a, b), obj.method(), fn().prop, x.y.z, etc.
+// Function calls and member access chains: `fn(a, b)`, `obj.method()`, `x.y.z`,
+// etc. Note that Origami requires that, if there is space between the function
+// name and parenthetical arguments, the space is only inline (no newlines). In
+// an object literal with newline separators and non-enumerable properties `{ a:
+// 1\n(b): 2 }`, this prevents the `1\n(b)` from being misinterpreted as a
+// function call
 CallExpression
   = head:MemberExpression
     tail:(
-        __ args:Arguments {
+        inlineSpace* args:Arguments {
           return { type: "CallExpression", arguments: args };
         }
       / MemberAccessOrTemplate
@@ -752,7 +755,8 @@ OptionalChain
       / __ "?." __ property:Identifier {
         return { type: "MemberExpression", property, optional: true };
       }
-      / __ args:Arguments {
+      // See notes at CallExpression regarding inline space
+      / inlineSpace* args:Arguments {
         return { type: "CallExpression", arguments: args };
       }
       / __ "[" __ property:Expression __ "]" {
