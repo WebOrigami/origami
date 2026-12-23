@@ -1,7 +1,1 @@
-## Miscellaneous
-
-- Computed properties require comma before them
-- Computed property inline space now allowed in shell mode
 - Special handling for spreads to create ops.merge
-- Minus doesn't match front matter delimiter or pipeline operator
-- No newline before relational operator

@@ -473,4 +473,26 @@ describe("parse Origami extensions", () => {
       assert.strictEqual(ast.body.right.value, 1);
     });
   });
+
+  describe("whitespace exceptions", () => {
+    test("shell mode requires no space in property access", () => {
+      const ast = parseExpression("foo .bar", { mode: "shell" });
+      assert.strictEqual(ast.type, "CallExpression");
+      assert.strictEqual(ast.callee.type, "Reference");
+      assert.strictEqual(ast.callee.name, "foo");
+      assert.strictEqual(ast.arguments.length, 1);
+      assert.strictEqual(ast.arguments[0].type, "Reference");
+      assert.strictEqual(ast.arguments[0].name, ".bar");
+    });
+
+    test("shell mode requires no space in computed property access", () => {
+      // Should parse as a function call with an array argument
+      const ast = parseExpression("foo [bar]", { mode: "shell" });
+      assert.strictEqual(ast.type, "CallExpression");
+      assert.strictEqual(ast.callee.type, "Reference");
+      assert.strictEqual(ast.callee.name, "foo");
+      assert.strictEqual(ast.arguments.length, 1);
+      assert.strictEqual(ast.arguments[0].type, "ArrayExpression");
+    });
+  });
 });

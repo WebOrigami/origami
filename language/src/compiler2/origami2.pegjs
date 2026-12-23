@@ -317,6 +317,15 @@ ComputedPropertyName
       return { type: "ComputedPropertyName", expression };
     }
 
+// An inline space before a computed property access. This is allowed when not
+// in shell mode. In shell mode `foo [bar]` should parse as a function call with
+// a single argument of an array, not as a property access. In program made, we
+// allow an inline space per JavaScript. JavaScript also allows newlines, but we
+// disallow those to avoid confusion with array/list/object entry separators.
+computedPropertySpace
+  = shellMode !inlineSpace
+  / programMode inlineSpace?
+
 // Conditional (ternary) expressions: condition ? trueExpr : falseExpr (right-associative)
 ConditionalExpression
   = condition:LogicalORExpression operands:(space "?" space @LogicalORExpression space ":" space @ConditionalExpression)? {
@@ -624,7 +633,7 @@ LogicalORExpression
 
 // Returns a partial MemberExpression node
 MemberAccess
-  = __ "?." __ property:IdentifierName {
+  = __ "?." whitespaceOptionalForProgram property:IdentifierName {
       return {
         type: "MemberExpression",
         property: { type: "Identifier", name: property },
@@ -639,13 +648,13 @@ MemberAccess
         optional: true
       };
     }
-  / __ "." __ property:IdentifierName {
+  / whitespaceOptionalForProgram "." whitespaceOptionalForProgram property:IdentifierName {
       return {
         type: "MemberExpression",
         property: { type: "Identifier", name: property }
       };
     }
-  / __ "[" __ property:Expression __ "]" {
+  / computedPropertySpace "[" __ property:Expression __ "]" {
       return {
         type: "MemberExpression",
         property,
@@ -656,10 +665,10 @@ MemberAccess
 // A single member access or tagged template operation in the tail of a
 // MemberExpression and CallExpression
 MemberAccessOrTemplate
-  = __ "[" __ property:Expression __ "]" {
+  = computedPropertySpace "[" __ property:Expression __ "]" {
       return { type: "MemberExpression", property, computed: true };
     }
-  / __ "." __ property:Identifier {
+  / whitespaceOptionalForProgram "." whitespaceOptionalForProgram property:Identifier {
       return { type: "MemberExpression", property, computed: false };
     }
   / template:TemplateLiteral {
@@ -691,9 +700,11 @@ MemberExpression
       return wrapInChainExpression(result);
     }
 
-// TODO: Negative lookahead for pipeline or front matter delimiter
+// Unary or binary minus operator
 Minus
-  = "-"
+  // Don't match a front matter delimiter or pipeline operator. For some reason,
+  // the negative lookahead !"--\n" doesn't work.
+  = @"-" !"-\n" !">"
 
 // Binary *, /, % (left-associative)
 MultiplicativeExpression
@@ -852,10 +863,10 @@ OptionalChain
       / inlineSpace* args:Arguments {
         return { type: "CallExpression", arguments: args };
       }
-      / __ "[" __ property:Expression __ "]" {
+      / computedPropertySpace "[" __ property:Expression __ "]" {
         return { type: "MemberExpression", property, computed: true };
       }
-      / __ "." __ property:Identifier {
+      / whitespaceOptionalForProgram "." whitespaceOptionalForProgram property:Identifier {
         return { type: "MemberExpression", property };
       }
     )*
@@ -946,6 +957,11 @@ PrimaryExpression
 // beginning, which is ignored.
 Program "Origami program"
   = Shebang? __ @Expression __
+
+programMode
+  = &{
+      return options.mode !== "shell";
+    }
 
 PropertyDefinition
   = key:PropertyName __ kind:PropertyDefinitionKind __ value:PipelineExpression {
@@ -1045,7 +1061,13 @@ RegExpPatternLike
 
 // Binary relational expressions: <, >, <=, >=, in, instanceof (left-associative)
 RelationalExpression
-  = left:ShiftExpression rest:(space @RelationalOperator space @ShiftExpression)* {
+  // We disallow a newline before the relational operator to support a newline
+  // as a separator in an object literal that has an object shorthand property
+  // with an angle bracket path. Otherwise the opening angle bracket would be
+  // interpreted as a relational operator. In shell mode we require a space to
+  // avoid ambiguity with an angle bracket literal as an argument in an implicit
+  // parentheses call.
+  = left:ShiftExpression rest:(space @RelationalOperator whitespaceRequiredForShell @ShiftExpression)* {
       let result = left;
       for (const [operator, right] of rest) {
         result = {
@@ -1388,6 +1410,16 @@ whitespaceChar
   // JavaScript considers a large number of characters whitespace so we use the
   // `/s` definition to avoid missing any.
   = char:. &{ return /\s/.test(char); } { return char; }
+
+// In some cases whitespace isn't allowed in shell mode but is allowed in
+// program mode
+whitespaceOptionalForProgram
+  = programMode __
+  / shellMode
+
+whitespaceRequiredForShell
+  = shellMode space
+  / programMode __
 
 whitespaceWithNewline
   = inlineSpace* comment? newLine __
