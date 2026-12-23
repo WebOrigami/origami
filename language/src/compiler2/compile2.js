@@ -54,9 +54,9 @@ export function program(source, options = {}) {
   });
 }
 
-// export function templateDocument(source, options = {}) {
-//   return compile2(source, {
-//     ...options,
-//     startRule: "templateDocument",
-//   });
-// }
+export function templateDocument(source, options = {}) {
+  return compile2(source, {
+    ...options,
+    startRule: "TemplateDocument",
+  });
+}

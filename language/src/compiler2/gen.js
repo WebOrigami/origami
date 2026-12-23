@@ -296,6 +296,11 @@ const generators = {
   Reference(node, context) {
     const { name } = node;
 
+    if (name === "_template" && context._template) {
+      // Special case of a `_template` reference in a template document
+      return gen(context._template, context);
+    }
+
     // Try the whole name as a local or global reference
     let code = generateLocalOrGlobalReference(name, context);
     if (code) {
@@ -328,11 +333,54 @@ const generators = {
     return templateCode;
   },
 
+  TemplateDocument(node, context) {
+    const { front, template } = node;
+
+    // Add the template to the context as `_template` and then generate the code
+    // for the front expression.
+    const _template =
+      front?.type && front.type !== "DataExpression" ? template : null;
+    const newContext = { ...context, _template };
+
+    if (front === null) {
+      // Simple template with no front matter
+      return gen(template, newContext);
+    } else if (front.type === "DataElement") {
+      // YAML object, convert an ObjectExpression AST node
+      const properties = Object.entries(front.data).map(([key, value]) => ({
+        type: "Property",
+        kind: "init",
+        key,
+        value: {
+          type: "Literal",
+          value,
+        },
+      }));
+      // Add a property for the body
+      properties.push({
+        type: "Property",
+        kind: "init",
+        key: "_body",
+        value: template,
+      });
+      const objectAst = { type: "ObjectExpression", properties };
+      // Generate the code for the object
+      return gen(objectAst, newContext);
+    } else {
+      // Template with Origami front matter expression
+      return gen(front, newContext);
+    }
+  },
+
   TemplateLiteral(node, context) {
     const { quasis, expressions } = node;
     const quasisCodes = quasis.map((quasi) => quasi.value.raw);
     const expressionsCodes = expressions.map((expr) => gen(expr, context));
-    return [ops.templateText, [ops.literal, quasisCodes], ...expressionsCodes];
+
+    const templateOp =
+      "_template" in context ? ops.templateIndent : ops.templateText;
+
+    return [templateOp, [ops.literal, quasisCodes], ...expressionsCodes];
   },
 
   UnaryExpression(node, context) {

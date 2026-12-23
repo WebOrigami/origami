@@ -2921,6 +2921,116 @@ describe("code generator", () => {
       );
     });
   });
+
+  describe("TemplateDocument", () => {
+    test("substitutions with no front matter", () => {
+      assertGen(
+        {
+          type: "TemplateDocument",
+          front: null,
+          template: {
+            type: "TemplateLiteral",
+            quasis: [
+              { type: "TemplateElement", value: { raw: "Hello " } },
+              { type: "TemplateElement", value: { raw: "!" } },
+            ],
+            expressions: [{ type: "Literal", value: "World" }],
+          },
+        },
+        [ops.templateIndent, [ops.literal, ["Hello ", "!"]], "World"],
+      );
+    });
+
+    test("YAML front matter", () => {
+      assertGen(
+        {
+          type: "TemplateDocument",
+          front: {
+            type: "DataElement",
+            data: { key1: "value1", key2: "value2" },
+          },
+          template: {
+            type: "TemplateLiteral",
+            quasis: [
+              { type: "TemplateElement", value: { raw: "Content " } },
+              { type: "TemplateElement", value: { raw: "!" } },
+            ],
+            expressions: [{ type: "Literal", value: "here" }],
+          },
+        },
+        [
+          ops.object,
+          null,
+          ["key1", "value1"],
+          ["key2", "value2"],
+          [
+            "_body",
+            [ops.templateIndent, [ops.literal, ["Content ", "!"]], "here"],
+          ],
+        ],
+      );
+    });
+
+    test("Origami front matter", () => {
+      // Template document:
+
+      // ---
+      // {
+      //   title: "Title"
+      //   _body: _template()
+      // }
+      // ---
+      // <h1>\${ title }</h1>
+
+      assertGen(
+        {
+          type: "TemplateDocument",
+          front: {
+            type: "ObjectExpression",
+            properties: [
+              {
+                type: "Property",
+                key: "title",
+                value: { type: "Literal", value: "Title" },
+              },
+              {
+                type: "Property",
+                key: "_body",
+                value: {
+                  type: "CallExpression",
+                  callee: { type: "Reference", name: "_template" },
+                  arguments: [],
+                },
+              },
+            ],
+          },
+          template: {
+            type: "TemplateLiteral",
+            quasis: [
+              { type: "TemplateElement", value: { raw: "<h1>" } },
+              { type: "TemplateElement", value: { raw: "</h1>" } },
+            ],
+            expressions: [{ type: "Reference", name: "title" }],
+          },
+        },
+        [
+          ops.object,
+          null,
+          ["title", "Title"],
+          [
+            "_body",
+            [
+              [
+                ops.templateIndent,
+                [ops.literal, ["<h1>", "</h1>"]],
+                [[ops.inherited, 0], "title"],
+              ],
+            ],
+          ],
+        ],
+      );
+    });
+  });
 });
 
 function assertGen(ast, expected) {

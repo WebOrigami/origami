@@ -41,7 +41,9 @@ export default function handleExtension(value, key, handlers, parent = null) {
     // Special cases: `.ori.<ext>` extensions are Origami documents
     let extname = normalized.match(/\.ori\.\S+$/)
       ? ".oridocument"
-      : extension.extname(normalized);
+      : normalized.match(/\.ori2\.\S+$/)
+        ? ".ori2document"
+        : extension.extname(normalized);
 
     if (!extname && /** @type {any} */ (value)?.mediaType) {
       extname = extensionFromMediaType(/** @type {any} */ (value).mediaType);

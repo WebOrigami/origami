@@ -355,4 +355,106 @@ describe("parse Origami extensions", () => {
       assertAstShape("»hello«", "hello", { mode: "shell" });
     });
   });
+
+  describe("front matter", () => {
+    test("front matter with Origami", () => {
+      assertAst(
+        "---\n(x) => x\n---\n",
+        {
+          type: "ArrowFunctionExpression",
+          params: [{ type: "Identifier", name: "x" }],
+          body: { type: "Reference", name: "x" },
+          expression: true,
+        },
+        { startRule: "FrontMatter" },
+      );
+    });
+
+    test("front matter with YAML", () => {
+      assertAst(
+        "---\ntitle: Test\n---\n",
+        {
+          type: "DataElement",
+          data: {
+            title: "Test",
+          },
+        },
+        { startRule: "FrontMatter" },
+      );
+    });
+  });
+
+  describe("TemplateDocument", () => {
+    test("no front matter", () => {
+      const ast = parseExpression("Documents can contain ` backticks", {
+        startRule: "TemplateDocument",
+      });
+      assert.strictEqual(ast.type, "TemplateDocument");
+      assert.strictEqual(ast.front, null);
+      assert.strictEqual(ast.template.type, "TemplateLiteral");
+      assert.strictEqual(ast.template.quasis.length, 1);
+      assert.deepStrictEqual(
+        ast.template.quasis[0].value.raw,
+        "Documents can contain ` backticks",
+      );
+      assert.deepStrictEqual(ast.template.expressions, []);
+    });
+
+    test("with substitutions", () => {
+      const ast = parseExpression("hello${foo}world", {
+        startRule: "TemplateDocument",
+      });
+      assert.strictEqual(ast.type, "TemplateDocument");
+      assert.strictEqual(ast.front, null);
+      assert.strictEqual(ast.template.type, "TemplateLiteral");
+      assert.strictEqual(ast.template.quasis.length, 2);
+      assert.deepStrictEqual(ast.template.quasis[0].value.raw, "hello");
+      assert.deepStrictEqual(ast.template.quasis[1].value.raw, "world");
+      assert.strictEqual(ast.template.expressions.length, 1);
+      assert.strictEqual(ast.template.expressions[0].type, "Reference");
+      assert.strictEqual(ast.template.expressions[0].name, "foo");
+    });
+
+    test("templateDocument with YAML front matter", () => {
+      const ast = parseExpression(
+        `---
+    title: Title goes here
+    ---
+    Body text`,
+        { startRule: "TemplateDocument" },
+      );
+      assert.strictEqual(ast.type, "TemplateDocument");
+      assert.strictEqual(ast.front.type, "DataElement");
+      assert.strictEqual(ast.front.data.title, "Title goes here");
+      assert.strictEqual(ast.template.type, "TemplateLiteral");
+      assert.strictEqual(ast.template.quasis.length, 1);
+      assert.strictEqual(ast.template.quasis[0].value.raw, "Body text");
+      assert.deepStrictEqual(ast.template.expressions, []);
+    });
+
+    test("templateDocument with Origami front matter", () => {
+      const ast = parseExpression(
+        `---
+    {
+      title: "Title"
+      _body: _template()
+    }
+    ---
+    <h1>\${ title }</h1>
+    `,
+        { startRule: "TemplateDocument" },
+      );
+      assert.strictEqual(ast.type, "TemplateDocument");
+      assert.strictEqual(ast.front.type, "ObjectExpression");
+      assert.strictEqual(ast.front.properties.length, 2);
+      assert.strictEqual(ast.front.properties[0].key, "title");
+      assert.strictEqual(ast.front.properties[0].value.value, "Title");
+      assert.strictEqual(ast.template.type, "TemplateLiteral");
+      assert.strictEqual(ast.template.quasis.length, 2);
+      assert.strictEqual(ast.template.quasis[0].value.raw, "<h1>");
+      assert.deepStrictEqual(ast.template.expressions.length, 1);
+      assert.strictEqual(ast.template.expressions[0].type, "Reference");
+      assert.strictEqual(ast.template.expressions[0].name, "title");
+    });
+  });
 });

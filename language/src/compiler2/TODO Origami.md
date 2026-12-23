@@ -1,7 +1,3 @@
-## Paths
-
-- Windows paths: `.\\relative\\path`, `C:\\Users\\path`, `\\\\server\\share\\path`
-
 ## Miscellaneous
 
 - Computed properties require comma before them

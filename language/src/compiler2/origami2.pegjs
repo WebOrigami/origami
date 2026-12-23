@@ -25,6 +25,9 @@
 //
 // @ts-nocheck
 
+import parseYamlFrontMatter from "./parseYamlFrontMatter.js";
+
+
 // This section contains helpers used to by grammar terms to generate the AST
 
 // Check if a node or any of its descendants has optional: true
@@ -39,6 +42,39 @@ function containsOptional(node) {
 
 function stripSeparators(digits) {
   return digits.replace(/_/g, "");
+}
+
+// Construct a template literal from its boilerplate strings ("quasis") and
+// substitution expressions
+function templateLiteralFromParts(parts) {
+  const quasis = [];
+  const expressions = [];
+
+  const empty = { type: "TemplateElement", value: { raw: "", cooked: "" } };
+  
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (typeof part === "object" && part.type === "TemplateElement") {
+      quasis.push(part);
+    } else {
+      if (i === 0) {
+        quasis.push(empty); // Empty initial quasi before first expression
+      }
+      expressions.push(part);
+      if (i === parts.length - 1) {
+        quasis.push(empty); // Empty final quasi after last expression
+      }
+    }
+  }
+
+  if (quasis.length === 0) {
+    quasis.push(empty); // Ensure at least one quasi exists
+  }
+
+  // Mark last quasi as tail
+  quasis.at(-1).tail = true;
+
+  return { type: "TemplateLiteral", quasis, expressions };
 }
 
 // Wrap expression in ChainExpression if it contains optional chaining
@@ -128,6 +164,10 @@ ArrayLiteral
 
 // Arrow function: (params) => body or single => body
 ArrowFunction
+  = ArrowFunctionDefinition
+  / ConditionalExpression
+
+ArrowFunctionDefinition
   = async:AsyncToken? __ "(" __ params:ArrowParameterList __ ")" __ DoubleArrow __ body:AssignmentExpression {
       return {
         type: "ArrowFunctionExpression",
@@ -144,7 +184,6 @@ ArrowFunction
         expression: true
       };
     }
-  / ConditionalExpression
 
 ArrowParameterList
   = FormalParameter|0.., separator|
@@ -432,6 +471,22 @@ FilePathKeyChar
 FormalParameter
   = RestElement
   / BindingElement
+
+FrontMatterDelimiter
+  = "---\n"
+
+FrontMatter
+  = FrontMatterDelimiter __ @(FrontMatterOrigami / FrontMatterYaml) __ FrontMatterDelimiter
+
+FrontMatterOrigami
+  = ArrowFunctionDefinition
+  / ObjectLiteral
+
+FrontMatterYaml
+  = text:$(!FrontMatterDelimiter .)* {
+      const data = parseYamlFrontMatter(text);
+      return { type: "DataElement", data };
+    }
 
 HexDigit
   = [0-9a-fA-F]
@@ -887,7 +942,8 @@ PrimaryExpression
   / "(" __ @Expression __ ")"
   / Reference
 
-// Top-level Origami progam with possible shebang directive (which is ignored)
+// Entry point for an Origami progam. Can include a shebang directive at the
+// beginning, which is ignored.
 Program "Origami program"
   = Shebang? __ @Expression __
 
@@ -1110,49 +1166,53 @@ StringLiteral
 space
   = (whitespaceChar / comment)+
 
-// Character in a template literal (not $ or `)
-TemplateChar
-  = !("`" / "$" "{") @.
-  / $("$") !"{"
-  / $("\\" char:. )
+// Entry point for an Origami template document
+TemplateDocument
+  = front:FrontMatter? __ template:TemplateDocumentBody {
+      return {type: "TemplateDocument", front, template };
+    }
+
+// The body of a template document is a kind of template literal that can
+// contain backticks at the top level.
+TemplateDocumentBody "template"
+  = parts:TemplateDocumentPart* {
+      return templateLiteralFromParts(parts);
+    }
+
+// Template document bodies can contain backticks at the top level
+TemplateDocumentChar
+  = !("${") @(EscapedChar / .)
+
+// Like TemplateLiteralPart, but allow backticks in text
+TemplateDocumentPart
+  = "${" __ @Expression __ "}"
+  / $TemplateDocumentChar+ {
+    return {
+      type: "TemplateElement",
+      value: { raw: text(), cooked: text() },
+      tail: false
+    }
+  }
+
+TemplateDocumentText
+  = $TemplateDocumentChar*
 
 // Template literal: `foo ${expr} bar`
 TemplateLiteral
   = "`" parts:TemplateLiteralPart* "`" {
-      const quasis = [];
-      const expressions = [];
-
-      const empty = { type: "TemplateElement", value: { raw: "", cooked: "" } };
-     
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        if (typeof part === "object" && part.type === "TemplateElement") {
-          quasis.push(part);
-        } else {
-          if (i === 0) {
-            quasis.push(empty); // Empty initial quasi before first expression
-          }
-          expressions.push(part);
-          if (i === parts.length - 1) {
-            quasis.push(empty); // Empty final quasi after last expression
-          }
-        }
-      }
-
-      if (quasis.length === 0) {
-        quasis.push(empty); // Ensure at least one quasi exists
-      }
-
-      // Mark last quasi as tail
-      quasis.at(-1).tail = true;
-
-      return { type: "TemplateLiteral", quasis, expressions };
+      return templateLiteralFromParts(parts);
     }
+
+// Character in a template literal (not $ or `)
+TemplateLiteralChar
+  = !("`" / "$" "{") @.
+  / $("$") !"{"
+  / $("\\" char:. )
 
 // A ${...} expression or raw text
 TemplateLiteralPart
   = "${" __ @Expression __ "}"
-  / $TemplateChar+ {
+  / $TemplateLiteralChar+ {
     return {
       type: "TemplateElement",
       value: { raw: text(), cooked: text() },

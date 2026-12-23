@@ -14,6 +14,7 @@ export { default as ts_handler } from "./ts_handler.js";
 
 export { default as ori_handler } from "./ori_handler.js";
 
+export { default as ori2document_handler } from "./ori2document_handler.js";
 export { default as oridocument_handler } from "./oridocument_handler.js";
 
 export { default as txt_handler } from "./txt_handler.js";
