@@ -1126,7 +1126,16 @@ ShiftOperator
   / ">>"
 
 ShorthandFunction
-  = ImplicitParenthesesCallExpression
+  // Avoid a following equal sign (for an equality)
+  = shellMode "=" !"=" __ body:ImplicitParenthesesCallExpression {
+      return {
+        type: "ArrowFunctionExpression",
+        params: [{ type: "Identifier", name: "_" }],
+        body,
+        expression: true
+      }
+    }
+  / ImplicitParenthesesCallExpression
 
 SingleArrow
   = "->"

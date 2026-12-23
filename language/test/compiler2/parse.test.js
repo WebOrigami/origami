@@ -457,4 +457,20 @@ describe("parse Origami extensions", () => {
       assert.strictEqual(ast.template.expressions[0].name, "title");
     });
   });
+
+  describe("ShorthandFunction", () => {
+    test("basic shorthand function", () => {
+      const ast = parseExpression("=_ + 1", { mode: "shell" });
+      assert.strictEqual(ast.type, "ArrowFunctionExpression");
+      assert.strictEqual(ast.params.length, 1);
+      assert.strictEqual(ast.params[0].type, "Identifier");
+      assert.strictEqual(ast.params[0].name, "_");
+      assert.strictEqual(ast.body.type, "BinaryExpression");
+      assert.strictEqual(ast.body.operator, "+");
+      assert.strictEqual(ast.body.left.type, "Reference");
+      assert.strictEqual(ast.body.left.name, "_");
+      assert.strictEqual(ast.body.right.type, "Literal");
+      assert.strictEqual(ast.body.right.value, 1);
+    });
+  });
 });
