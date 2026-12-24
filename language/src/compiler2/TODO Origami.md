@@ -1,1 +1,0 @@
-- Special handling for spreads to create ops.merge

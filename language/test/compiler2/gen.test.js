@@ -828,10 +828,33 @@ describe("code generator", () => {
           ],
         },
         [
-          ops.merge,
-          [ops.object, null, ["a", 1]],
-          globals.more,
-          [ops.object, null, ["c", 2]],
+          ops.reparent,
+          [
+            [
+              ops.object,
+              null,
+              ["a", 1],
+              ["c", 2],
+              [
+                "_result",
+                [
+                  ops.merge,
+                  [
+                    ops.object,
+                    null,
+                    ["a", [ops.getter, [[ops.inherited, 1], "a"]]],
+                  ],
+                  globals.more,
+                  [
+                    ops.object,
+                    null,
+                    ["c", [ops.getter, [[ops.inherited, 1], "c"]]],
+                  ],
+                ],
+              ],
+            ],
+            "_result",
+          ],
         ],
       );
     });

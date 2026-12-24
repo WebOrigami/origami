@@ -614,16 +614,56 @@ function generateLocalOrGlobalReference(name, context) {
 }
 
 /**
- * Given codes for multiple objects or spreads, return the code to create a
- * merged object.
+ * From the given groupings of object properties, which represents either
+ * spreads or grouped consecutive properties, return the merge.
+ *
+ * Example:
+ *
+ *      {
+ *        a: 1
+ *        ...more
+ *        b: 2
+ *      }
+ *
+ *  will be treated as:
+ *
+ *      {
+ *        a: 1
+ *        b: 2
+ *        _result: ops.merge(
+ *          { a }
+ *          more
+ *          { b }
+ *        )
+ *      }._result
+ *
+ * This allows object properties in different groups to reference each other. In
+ * the code below, the top-level object is the "outer" object and the ones
+ * inside the merge are "inner" objects.
  */
 function generateMergedObject(codes) {
-  const mergedCodes = codes.map((code) =>
-    code instanceof Array && code[0] === ops.array
-      ? [ops.object, null, ...code.slice(1)]
-      : code,
-  );
-  return [ops.merge, ...mergedCodes];
+  const outerProperties = [];
+  const mergeArguments = [];
+
+  for (const code of codes) {
+    if (code instanceof Array && code[0] === ops.array) {
+      outerProperties.push(...code.slice(1));
+      const refCodes = code
+        .slice(1)
+        .map(([key]) => [key, [ops.getter, [[ops.inherited, 1], key]]]);
+      const innerObject = [ops.object, null, ...refCodes];
+      mergeArguments.push(innerObject);
+    } else {
+      mergeArguments.push(code);
+    }
+  }
+
+  outerProperties.push(["_result", [ops.merge, ...mergeArguments]]);
+
+  const resultCode = [[ops.object, null, ...outerProperties], "_result"];
+
+  // Final result needs to be reparented to the runtime context parent
+  return [ops.reparent, resultCode];
 }
 
 function generateObjectBindings(properties, baseCode, context) {
